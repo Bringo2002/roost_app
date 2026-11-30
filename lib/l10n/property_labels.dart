@@ -20,4 +20,18 @@ extension PropertyLocalizedLabels on Property {
     }
     return l10n.propertyBedroomCount(bedrooms);
   }
+
+  /// The management-role badge shown on listing cards and the host card:
+  /// "Direct Owner", "Caretaker Managed", "Landlord Endorsed Agent", ...
+  String managementRoleLabel(AppLocalizations l10n) {
+    if (isDirectLandlord) return l10n.propertyDetailRoleDirectOwner;
+    if (isCaretaker) {
+      return landlordEndorsed
+          ? l10n.propertyDetailRoleEndorsedCaretaker
+          : l10n.propertyDetailRoleCaretaker;
+    }
+    return landlordEndorsed
+        ? l10n.propertyDetailRoleEndorsedAgent
+        : l10n.propertyDetailRoleAgent;
+  }
 }

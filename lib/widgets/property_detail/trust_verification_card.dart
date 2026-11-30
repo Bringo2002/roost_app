@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
+import 'package:roost_app/l10n/property_labels.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
@@ -23,7 +24,8 @@ class TrustVerificationCard extends StatelessWidget {
 
   final Property property;
 
-  String get _name => property.landlordName ?? (property.owner?.name ?? 'Landlord');
+  String _name(AppLocalizations l10n) =>
+      property.landlordName ?? (property.owner?.name ?? l10n.propertyDetailHostFallbackName);
 
   /// Formats the response-time label defensively.
   ///
@@ -31,15 +33,21 @@ class TrustVerificationCard extends StatelessWidget {
   /// pre-formatted string (e.g. `"Usually responds within 15 min"`).
   /// Without this guard, the old code would produce the doubled text
   /// "Usually responds within Usually responds within 15 min".
-  String get _responseTimeLabel {
+  ///
+  /// The duration itself is backend text and is shown as received; only the
+  /// sentence around it is localized. A backend-supplied "Usually ..."
+  /// sentence is passed through untouched.
+  String _responseTimeLabel(AppLocalizations l10n) {
     final raw = property.owner?.responseTime;
-    if (raw == null || raw.isEmpty) return 'Response time unavailable';
+    if (raw == null || raw.isEmpty) return l10n.propertyDetailResponseTimeUnavailable;
     if (raw.toLowerCase().startsWith('usually')) return raw;
-    return 'Usually responds within $raw';
+    return l10n.propertyDetailResponseTimeUsually(raw);
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final name = _name(l10n);
     final avatarUrl = property.owner?.avatarUrl;
     final gpsOk = property.gpsVerified || property.verified;
     final docOk = property.documentVerified || property.hasSubmittedDocuments || property.verified;
@@ -61,7 +69,7 @@ class TrustVerificationCard extends StatelessWidget {
                 MaterialPageRoute(
                   builder: (_) => PublicHostProfilePage(
                     hostId: property.landlordId?.toString() ?? '',
-                    hostName: _name,
+                    hostName: name,
                     hostPhone: property.landlordPhone,
                     hostRole: 'LANDLORD',
                     hostAvatarUrl: property.owner?.avatarUrl,
@@ -79,7 +87,7 @@ class TrustVerificationCard extends StatelessWidget {
                 children: [
                   // ── Avatar — tappable to view full-screen when a photo exists ──
                   _HostAvatar(
-                    name: _name,
+                    name: name,
                     avatarUrl: avatarUrl,
                   ),
                   const SizedBox(width: 14),
@@ -91,7 +99,7 @@ class TrustVerificationCard extends StatelessWidget {
                           children: [
                             Flexible(
                               child: Text(
-                                _name,
+                                name,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 16),
                               ),
@@ -111,7 +119,7 @@ class TrustVerificationCard extends StatelessWidget {
                             const SizedBox(width: 4),
                             Flexible(
                               child: Text(
-                                _responseTimeLabel,
+                                _responseTimeLabel(l10n),
                                 style: const TextStyle(color: AppColors.grey500, fontSize: 12),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -131,15 +139,15 @@ class TrustVerificationCard extends StatelessWidget {
           const Divider(height: 1, color: AppColors.divider),
           const SizedBox(height: 14),
 
-          const Text('Landlord Verification Proof', style: TextStyle(color: AppColors.grey400, fontSize: 12, fontWeight: FontWeight.bold)),
+          Text(l10n.propertyDetailTrustHeading, style: TextStyle(color: AppColors.grey400, fontSize: 12, fontWeight: FontWeight.bold)),
           const SizedBox(height: 10),
           Row(
             children: [
-              Expanded(child: _TrustCheckpointPill(icon: Icons.phone_android_rounded, title: 'Phone SMS', isVerified: true, onTap: () => showDetails(context, property))),
+              Expanded(child: _TrustCheckpointPill(icon: Icons.phone_android_rounded, title: l10n.propertyDetailTrustPhone, isVerified: true, onTap: () => showDetails(context, property))),
               const SizedBox(width: 8),
-              Expanded(child: _TrustCheckpointPill(icon: Icons.my_location_rounded, title: 'GPS Location', isVerified: gpsOk, onTap: () => showDetails(context, property))),
+              Expanded(child: _TrustCheckpointPill(icon: Icons.my_location_rounded, title: l10n.propertyDetailTrustGps, isVerified: gpsOk, onTap: () => showDetails(context, property))),
               const SizedBox(width: 8),
-              Expanded(child: _TrustCheckpointPill(icon: Icons.description_outlined, title: 'Doc Proof', isVerified: docOk, onTap: () => showDetails(context, property))),
+              Expanded(child: _TrustCheckpointPill(icon: Icons.description_outlined, title: l10n.propertyDetailTrustDoc, isVerified: docOk, onTap: () => showDetails(context, property))),
             ],
           ),
 
@@ -149,14 +157,14 @@ class TrustVerificationCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(10)),
-              child: const Row(
+              child: Row(
                 children: [
-                  Icon(Icons.verified_user_rounded, color: AppColors.black, size: 16),
-                  SizedBox(width: 8),
+                  const Icon(Icons.verified_user_rounded, color: AppColors.black, size: 16),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '100% Verified Listing & Landlord — identity, location & document proofs confirmed.',
-                      style: TextStyle(color: AppColors.black, fontSize: 11, fontWeight: FontWeight.w700),
+                      l10n.propertyDetailTrustVerifiedBanner,
+                      style: const TextStyle(color: AppColors.black, fontSize: 11, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ],
@@ -172,35 +180,36 @@ class TrustVerificationCard extends StatelessWidget {
   /// so it can be triggered from the verification badges row too,
   /// without those badges needing to hold a reference to this widget.
   static void showDetails(BuildContext context, Property property) {
+    final l10n = AppLocalizations.of(context)!;
     final gpsOk = property.gpsVerified || property.verified;
     final docOk = property.documentVerified || property.hasSubmittedDocuments || property.verified;
 
     RoostBottomSheet.show(
       context: context,
-      title: 'Roost Trust & Verification Proof',
-      subtitle: 'Roost protects tenants by verifying landlord identity, location, and property authorization.',
+      title: l10n.propertyDetailTrustSheetTitle,
+      subtitle: l10n.propertyDetailTrustSheetSubtitle,
       builder: (ctx) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _ProofModalRow(
             icon: Icons.phone_android_rounded,
-            title: 'Phone Authenticated',
-            subtitle: 'Landlord phone number verified via SMS OTP.',
+            title: l10n.propertyDetailTrustPhoneTitle,
+            subtitle: l10n.propertyDetailTrustPhoneBody,
             isVerified: true,
           ),
           const SizedBox(height: 14),
           _ProofModalRow(
             icon: Icons.my_location_rounded,
-            title: 'On-Site GPS Location',
-            subtitle: 'Landlord captured live coordinates physically at the property.',
+            title: l10n.propertyDetailTrustGpsTitle,
+            subtitle: l10n.propertyDetailTrustGpsBody,
             isVerified: gpsOk,
           ),
           const SizedBox(height: 14),
           _ProofModalRow(
             icon: Icons.description_outlined,
-            title: 'Ownership / Utility Proof',
-            subtitle: 'Title deed, utility bill or ID photo uploaded for review.',
+            title: l10n.propertyDetailTrustDocTitle,
+            subtitle: l10n.propertyDetailTrustDocBody,
             isVerified: docOk,
           ),
           const SizedBox(height: 22),
@@ -214,7 +223,7 @@ class TrustVerificationCard extends StatelessWidget {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Got It', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+              child: Text(l10n.propertyDetailTrustGotIt, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
             ),
           ),
         ],
@@ -336,7 +345,7 @@ class _ManagementRoleBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        property.managementBadgeLabel,
+        property.managementRoleLabel(AppLocalizations.of(context)!),
         style: TextStyle(
           color: endorsed ? AppColors.black : AppColors.grey400,
           fontSize: 10,

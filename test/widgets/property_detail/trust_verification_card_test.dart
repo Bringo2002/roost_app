@@ -13,6 +13,9 @@ Property _property({
   bool gpsVerified = false,
   bool documentVerified = false,
   int documentCount = 0,
+  String? landlordName,
+  String managerRole = 'LANDLORD',
+  bool endorsed = false,
 }) {
   return Property(
     id: 1,
@@ -31,7 +34,9 @@ Property _property({
     riskFlags: const [],
     imageUrls: const [],
     bathrooms: 1,
-    managerRole: 'LANDLORD',
+    managerRole: managerRole,
+    landlordEndorsed: endorsed,
+    landlordName: landlordName,
     owner: owner,
   );
 }
@@ -156,7 +161,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the state words are localized to Swahili', (tester) async {
+    testWidgets('the checkpoint names and state words are localized to Swahili', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(
         _wrap(
@@ -165,8 +170,10 @@ void main() {
         ),
       );
 
-      expect(find.bySemanticsLabel('Phone SMS, Imethibitishwa'), findsOneWidget);
-      expect(find.bySemanticsLabel('GPS Location, Inasubiri'), findsOneWidget);
+      expect(find.bySemanticsLabel('SMS ya Simu, Imethibitishwa'), findsOneWidget);
+      expect(find.bySemanticsLabel('Mahali (GPS), Inasubiri'), findsOneWidget);
+      expect(find.bySemanticsLabel('Hati, Inasubiri'), findsOneWidget);
+      expect(find.bySemanticsLabel('Phone SMS, Imethibitishwa'), findsNothing);
       handle.dispose();
     });
 
@@ -188,6 +195,150 @@ void main() {
       );
       expect(
         find.bySemanticsLabel(RegExp(r'^Phone Authenticated, Verified\.')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
+  });
+
+  group('TrustVerificationCard host line', () {
+    final owner = User(id: 1, name: 'Brian H', email: 'b@example.com', role: 'LANDLORD', responseTime: '15 min');
+
+    testWidgets('wraps a bare duration in a localized sentence', (tester) async {
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property(owner: owner))));
+      expect(find.text('Usually responds within 15 min'), findsOneWidget);
+    });
+
+    testWidgets('does not double a duration the backend already phrased', (tester) async {
+      final phrased = User(
+        id: 1,
+        name: 'Brian H',
+        email: 'b@example.com',
+        role: 'LANDLORD',
+        responseTime: 'Usually responds within 15 min',
+      );
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property(owner: phrased))));
+      expect(find.text('Usually responds within 15 min'), findsOneWidget);
+      expect(find.textContaining('within Usually'), findsNothing);
+    });
+
+    testWidgets('says the response time is unavailable when there is none', (tester) async {
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property(owner: User(id: 1, name: 'Brian H', email: 'b@example.com', role: 'LANDLORD')))));
+      expect(find.text('Response time unavailable'), findsOneWidget);
+    });
+
+    testWidgets('the response sentence is Swahili, with the backend duration kept as sent', (tester) async {
+      await tester.pumpWidget(
+        _wrap(TrustVerificationCard(property: _property(owner: owner)), locale: const Locale('sw')),
+      );
+      expect(find.text('Kwa kawaida hujibu ndani ya 15 min'), findsOneWidget);
+      expect(find.text('Usually responds within 15 min'), findsNothing);
+    });
+
+    testWidgets('falls back to a localized host name when the listing has none', (tester) async {
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property())));
+      expect(find.text('Landlord'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _wrap(TrustVerificationCard(property: _property()), locale: const Locale('sw')),
+      );
+      expect(find.text('Mwenye nyumba'), findsOneWidget);
+      expect(find.text('Landlord'), findsNothing);
+    });
+
+    testWidgets('the role badge follows the listing and the locale', (tester) async {
+      await tester.pumpWidget(
+        _wrap(TrustVerificationCard(property: _property(managerRole: 'CARETAKER', endorsed: true))),
+      );
+      expect(find.text('Landlord Endorsed Caretaker'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _wrap(
+          TrustVerificationCard(property: _property(managerRole: 'CARETAKER', endorsed: true)),
+          locale: const Locale('sw'),
+        ),
+      );
+      expect(find.text('Landlord Endorsed Caretaker'), findsNothing);
+      expect(find.text('Msimamizi Aliyeidhinishwa na Mwenye Nyumba'), findsOneWidget);
+    });
+  });
+
+  group('TrustVerificationCard visible text', () {
+    testWidgets('shows the heading and the three checkpoint names', (tester) async {
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property())));
+
+      expect(find.text('Landlord Verification Proof'), findsOneWidget);
+      expect(find.text('Phone SMS'), findsOneWidget);
+      expect(find.text('GPS Location'), findsOneWidget);
+      expect(find.text('Doc Proof'), findsOneWidget);
+    });
+
+    testWidgets('the verified banner shows only for a verified listing', (tester) async {
+      const banner = '100% Verified Listing & Landlord — identity, location & document proofs confirmed.';
+
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property())));
+      expect(find.text(banner), findsOneWidget);
+
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property(verified: false))));
+      expect(find.text(banner), findsNothing);
+    });
+
+    testWidgets('heading, checkpoints and banner are Swahili', (tester) async {
+      await tester.pumpWidget(
+        _wrap(TrustVerificationCard(property: _property()), locale: const Locale('sw')),
+      );
+
+      expect(find.text('Uthibitisho wa Mwenye Nyumba'), findsOneWidget);
+      expect(find.text('SMS ya Simu'), findsOneWidget);
+      expect(find.text('Mahali (GPS)'), findsOneWidget);
+      expect(find.text('Hati'), findsOneWidget);
+      expect(find.textContaining('100% Verified'), findsNothing);
+      expect(find.textContaining('Wamethibitishwa 100%'), findsOneWidget);
+    });
+  });
+
+  group('TrustVerificationCard details sheet', () {
+    testWidgets('shows the English explanation and closes with Got It', (tester) async {
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property(verified: false))));
+
+      await tester.tap(find.text('GPS Location'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Roost Trust & Verification Proof'), findsOneWidget);
+      expect(
+        find.text('Roost protects tenants by verifying landlord identity, location, and property authorization.'),
+        findsOneWidget,
+      );
+      expect(find.text('Phone Authenticated'), findsOneWidget);
+      expect(find.text('Landlord phone number verified via SMS OTP.'), findsOneWidget);
+      expect(find.text('On-Site GPS Location'), findsOneWidget);
+      expect(find.text('Landlord captured live coordinates physically at the property.'), findsOneWidget);
+      expect(find.text('Ownership / Utility Proof'), findsOneWidget);
+      expect(find.text('Title deed, utility bill or ID photo uploaded for review.'), findsOneWidget);
+
+      await tester.tap(find.text('Got It'));
+      await tester.pumpAndSettle();
+      expect(find.text('Roost Trust & Verification Proof'), findsNothing);
+    });
+
+    testWidgets('is fully Swahili, rows included', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap(TrustVerificationCard(property: _property(verified: false)), locale: const Locale('sw')),
+      );
+
+      await tester.tap(find.text('Mahali (GPS)'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Uthibitisho wa Uaminifu wa Roost'), findsOneWidget);
+      expect(find.text('Simu Imethibitishwa'), findsOneWidget);
+      expect(find.text('Mahali Halisi (GPS)'), findsOneWidget);
+      expect(find.text('Uthibitisho wa Umiliki / Huduma'), findsOneWidget);
+      expect(find.text('Nimeelewa'), findsOneWidget);
+      expect(find.text('Got It'), findsNothing);
+      expect(find.text('Roost Trust & Verification Proof'), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Mahali Halisi \(GPS\), Inasubiri\.')),
         findsOneWidget,
       );
       handle.dispose();

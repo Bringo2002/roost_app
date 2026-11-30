@@ -5,7 +5,12 @@ import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/l10n/property_labels.dart';
 import 'package:roost_app/models/property.dart';
 
-Property _property({int bedrooms = 1, String houseType = 'BEDSITTER'}) {
+Property _property({
+  int bedrooms = 1,
+  String houseType = 'BEDSITTER',
+  String managerRole = 'LANDLORD',
+  bool endorsed = false,
+}) {
   return Property(
     title: 'Test listing',
     description: 'Test',
@@ -16,6 +21,8 @@ Property _property({int bedrooms = 1, String houseType = 'BEDSITTER'}) {
     landlordPhone: '+254712345678',
     available: true,
     houseType: houseType,
+    managerRole: managerRole,
+    landlordEndorsed: endorsed,
   );
 }
 
@@ -53,6 +60,41 @@ void main() {
     test('is actually translated, not the English fallback', () {
       expect(_property(bedrooms: 1).bedroomLabel(l10n), 'chumba 1');
       expect(_property(bedrooms: 3).bedroomLabel(l10n), 'vyumba 3');
+    });
+  });
+
+  group('Property.managementRoleLabel', () {
+    late AppLocalizations en;
+    late AppLocalizations sw;
+
+    setUpAll(() async {
+      en = await AppLocalizations.delegate.load(const Locale('en'));
+      sw = await AppLocalizations.delegate.load(const Locale('sw'));
+    });
+
+    test('English wording for every role', () {
+      expect(_property(managerRole: 'LANDLORD').managementRoleLabel(en), 'Direct Owner');
+      expect(_property(managerRole: 'CARETAKER').managementRoleLabel(en), 'Caretaker Managed');
+      expect(_property(managerRole: 'CARETAKER', endorsed: true).managementRoleLabel(en), 'Landlord Endorsed Caretaker');
+      expect(_property(managerRole: 'AGENT').managementRoleLabel(en), 'Authorized Agent');
+      expect(_property(managerRole: 'AGENT', endorsed: true).managementRoleLabel(en), 'Landlord Endorsed Agent');
+    });
+
+    test('a direct owner is never shown as endorsed', () {
+      expect(_property(managerRole: 'LANDLORD', endorsed: true).managementRoleLabel(en), 'Direct Owner');
+    });
+
+    test('every role is actually translated, and each reads differently', () {
+      final labels = {
+        _property(managerRole: 'LANDLORD').managementRoleLabel(sw),
+        _property(managerRole: 'CARETAKER').managementRoleLabel(sw),
+        _property(managerRole: 'CARETAKER', endorsed: true).managementRoleLabel(sw),
+        _property(managerRole: 'AGENT').managementRoleLabel(sw),
+        _property(managerRole: 'AGENT', endorsed: true).managementRoleLabel(sw),
+      };
+      expect(labels, hasLength(5));
+      expect(labels, contains('Mmiliki wa Moja kwa Moja'));
+      expect(labels, isNot(contains('Direct Owner')));
     });
   });
 }

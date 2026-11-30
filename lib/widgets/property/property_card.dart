@@ -541,7 +541,7 @@ class _PropertyCardState extends State<PropertyCard> {
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Text(
-                        property.managementBadgeLabel,
+                        property.managementRoleLabel(l10n),
                         style: TextStyle(
                           color: property.landlordEndorsed ? AppColors.black : AppColors.grey400,
                           fontSize: 9,
