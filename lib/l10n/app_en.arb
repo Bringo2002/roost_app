@@ -679,5 +679,174 @@
   "propertyDetailTrustGotIt": "Got It",
   "@propertyDetailTrustGotIt": {
     "description": "Button that closes the verification sheet."
+  },
+  "moveInTitle": "Move-in calculator",
+  "@moveInTitle": {
+    "description": "Title of the move-in cost calculator card."
+  },
+  "moveInSubtitle": "Rent, deposit & recurring fees",
+  "@moveInSubtitle": {
+    "description": "Subtitle under the calculator title."
+  },
+  "moveInCopyLabel": "Copy cost summary",
+  "@moveInCopyLabel": {
+    "description": "Screen-reader label of the icon button that copies the cost breakdown as text."
+  },
+  "moveInCopied": "Expense summary copied to clipboard! Ready to share.",
+  "@moveInCopied": {
+    "description": "Snackbar after the cost summary was copied."
+  },
+  "moveInTabMoveIn": "Move-in",
+  "@moveInTabMoveIn": {
+    "description": "Duration tab: only the initial move-in cost."
+  },
+  "moveInTab6Months": "6 months",
+  "@moveInTab6Months": {
+    "description": "Duration tab: projected cost over 6 months."
+  },
+  "moveInTab1Year": "1 year",
+  "@moveInTab1Year": {
+    "description": "Duration tab: projected cost over 12 months."
+  },
+  "moveInTotalInitial": "Total initial move-in capital",
+  "@moveInTotalInitial": {
+    "description": "Label above the total when the Move-in tab is selected. Shown in capitals by the app."
+  },
+  "moveInTotalProjected": "Projected {months}-month total",
+  "@moveInTotalProjected": {
+    "description": "Label above the total for a projection. months is 6 or 12. Shown in capitals by the app.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "moveInSuffixInitial": "initial total",
+  "@moveInSuffixInitial": {
+    "description": "Small caption under the total on the Move-in tab."
+  },
+  "moveInSuffixOver": "over {months} months",
+  "@moveInSuffixOver": {
+    "description": "Small caption under the total on a projection tab. months is 6 or 12.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "moveInExcludesElectricity": "Excludes electricity (usage-based)",
+  "@moveInExcludesElectricity": {
+    "description": "Note under the total: electricity is billed by usage and not included."
+  },
+  "moveInBreakdownHeading": "Itemized breakdown",
+  "@moveInBreakdownHeading": {
+    "description": "Heading above the line items. Shown in capitals by the app."
+  },
+  "moveInRentFirstMonth": "1st Month's Rent",
+  "@moveInRentFirstMonth": {
+    "description": "Line item title for one month of rent."
+  },
+  "moveInRentMonths": "{months} Months' Rent",
+  "@moveInRentMonths": {
+    "description": "Line item title for several months of rent. months is 6 or 12.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "moveInRentSubtitle": "Base monthly rent",
+  "@moveInRentSubtitle": {
+    "description": "Line item description for rent."
+  },
+  "moveInDepositTitle": "Security deposit",
+  "@moveInDepositTitle": {
+    "description": "Line item title for the deposit."
+  },
+  "moveInDepositSubtitle": "{months}mo deposit · one-time · refundable",
+  "@moveInDepositSubtitle": {
+    "description": "Line item description for the deposit. months is how many months of rent the deposit equals.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "moveInWaterTitle": "Water & sewage",
+  "@moveInWaterTitle": {
+    "description": "Line item title for water."
+  },
+  "moveInWaterSubtitle": "Monthly estimate",
+  "@moveInWaterSubtitle": {
+    "description": "Line item description for water."
+  },
+  "moveInGarbageTitle": "Garbage collection",
+  "@moveInGarbageTitle": {
+    "description": "Line item title for garbage."
+  },
+  "moveInGarbageSubtitle": "Sanitation & waste pickup",
+  "@moveInGarbageSubtitle": {
+    "description": "Line item description for garbage."
+  },
+  "moveInServiceTitle": "Service charge",
+  "@moveInServiceTitle": {
+    "description": "Line item title for the service charge."
+  },
+  "moveInServiceSubtitle": "Security & common lighting",
+  "@moveInServiceSubtitle": {
+    "description": "Line item description for the service charge."
+  },
+  "moveInElectricityTitle": "Electricity",
+  "@moveInElectricityTitle": {
+    "description": "Line item title for electricity."
+  },
+  "moveInElectricityTokens": "Prepaid tokens · not in total",
+  "@moveInElectricityTokens": {
+    "description": "Electricity description when paid with prepaid tokens."
+  },
+  "moveInElectricityIncluded": "Included in rent",
+  "@moveInElectricityIncluded": {
+    "description": "Electricity description when it is part of the rent."
+  },
+  "moveInElectricityPostpaid": "Postpaid bill · not in total",
+  "@moveInElectricityPostpaid": {
+    "description": "Electricity description when billed after use."
+  },
+  "moveInElectricityAmountIncluded": "Included",
+  "@moveInElectricityAmountIncluded": {
+    "description": "Amount shown for electricity that is part of the rent."
+  },
+  "moveInElectricityAmountUsage": "Usage-based",
+  "@moveInElectricityAmountUsage": {
+    "description": "Amount shown for electricity billed by usage."
+  },
+  "moveInNotSpecified": "Not specified",
+  "@moveInNotSpecified": {
+    "description": "Shown instead of an amount when the landlord gave no figure for a fee."
+  },
+  "moveInSummaryHeader": "🏠 Move-in Cost Breakdown for \"{title}\" ({location})",
+  "@moveInSummaryHeader": {
+    "description": "First line of the copied text summary.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      }
+    }
+  },
+  "moveInSummaryDeposit": "Security deposit ({months, plural, one {{months} month} other {{months} months}}, one-time)",
+  "@moveInSummaryDeposit": {
+    "description": "Deposit line in the copied text summary. months is how many months of rent the deposit equals.",
+    "placeholders": {
+      "months": {
+        "type": "int"
+      }
+    }
+  },
+  "moveInSummaryFooter": "Calculated via Roost App 📱",
+  "@moveInSummaryFooter": {
+    "description": "Last line of the copied text summary."
   }
 }

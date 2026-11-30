@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
@@ -36,13 +37,17 @@ class _MoveInCostCalculatorCardState extends State<MoveInCostCalculatorCard> {
   }
 
   /// Returns formatted currency (scaled by the selected duration) if
-  /// amount > 0, otherwise 'Not specified'.
-  String _formatOrNotSpecified(double amount) {
-    if (amount <= 0) return 'Not specified';
+  /// amount > 0, otherwise the localized "Not specified".
+  String _formatOrNotSpecified(AppLocalizations l10n, double amount) {
+    if (amount <= 0) return l10n.moveInNotSpecified;
     return _formatCurrency(amount * _leaseDurationMonths);
   }
 
-  String get _rentRowTitle => _leaseDurationMonths == 1 ? "1st Month's Rent" : "$_leaseDurationMonths Months' Rent";
+  String _rentRowTitle(AppLocalizations l10n) =>
+      _leaseDurationMonths == 1 ? l10n.moveInRentFirstMonth : l10n.moveInRentMonths(_leaseDurationMonths);
+
+  String _totalLabel(AppLocalizations l10n) =>
+      _leaseDurationMonths == 1 ? l10n.moveInTotalInitial : l10n.moveInTotalProjected(_leaseDurationMonths);
 
   double get _displayTotal {
     final p = widget.property;
@@ -55,38 +60,40 @@ class _MoveInCostCalculatorCardState extends State<MoveInCostCalculatorCard> {
   }
 
   void _copySummaryToClipboard() {
+    final l10n = AppLocalizations.of(context)!;
     final p = widget.property;
-    final symbol = CountryService.config.currencySymbol;
-    final rentLabel = _leaseDurationMonths == 1 ? '1st Month Rent' : '$_leaseDurationMonths Months\' Rent';
-    final rentAmount = p.price * _leaseDurationMonths;
+    final electricity = p.electricityType;
 
+    // Same wording as the rows on screen, so the shared text matches what
+    // the tenant was looking at.
     final text = '''
-🏠 Move-in Cost Breakdown for "${p.title}" (${p.location})
+${l10n.moveInSummaryHeader(p.title, p.location)}
 ------------------------------------------------
-• $rentLabel: $symbol ${_currencyFormat.format(rentAmount)}
-• Security Deposit (${p.depositMonths} Month, one-time): $symbol ${_currencyFormat.format(p.price * p.depositMonths)}
-• Water & Sewage: ${_formatOrNotSpecified(p.waterFee)}
-• Garbage Fee: ${_formatOrNotSpecified(p.garbageFee)}
-• Service Charge: ${_formatOrNotSpecified(p.serviceCharge)}
-• Electricity: ${p.electricityType.toUpperCase()} (billed separately, not included below)
+• ${_rentRowTitle(l10n)}: ${_formatCurrency(p.price * _leaseDurationMonths)}
+• ${l10n.moveInSummaryDeposit(p.depositMonths)}: ${_formatCurrency(p.price * p.depositMonths)}
+• ${l10n.moveInWaterTitle}: ${_formatOrNotSpecified(l10n, p.waterFee)}
+• ${l10n.moveInGarbageTitle}: ${_formatOrNotSpecified(l10n, p.garbageFee)}
+• ${l10n.moveInServiceTitle}: ${_formatOrNotSpecified(l10n, p.serviceCharge)}
+• ${l10n.moveInElectricityTitle}: ${_electricitySubtitle(l10n, electricity)}
 ------------------------------------------------
-💰 ${_leaseDurationMonths == 1 ? 'TOTAL INITIAL MOVE-IN CAPITAL' : 'PROJECTED $_leaseDurationMonths-MONTH TOTAL'}: $symbol ${_currencyFormat.format(_displayTotal)}
+💰 ${_totalLabel(l10n).toUpperCase()}: ${_formatCurrency(_displayTotal)}
 
-Calculated via Roost App 📱
+${l10n.moveInSummaryFooter}
 ''';
 
     HapticFeedback.lightImpact();
     Clipboard.setData(ClipboardData(text: text));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Expense summary copied to clipboard! Ready to share.'),
-        duration: Duration(seconds: 3),
+      SnackBar(
+        content: Text(l10n.moveInCopied),
+        duration: const Duration(seconds: 3),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final p = widget.property;
     final deposit = p.price * p.depositMonths;
 
@@ -121,22 +128,22 @@ Calculated via Roost App 📱
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Move-in calculator',
-                        style: TextStyle(
+                        l10n.moveInTitle,
+                        style: const TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      const SizedBox(height: 2),
                       Text(
-                        'Rent, deposit & recurring fees',
-                        style: TextStyle(
+                        l10n.moveInSubtitle,
+                        style: const TextStyle(
                           color: AppColors.grey500,
                           fontSize: 11.5,
                         ),
@@ -144,16 +151,30 @@ Calculated via Roost App 📱
                     ],
                   ),
                 ),
-                // Copy button with subtle background
-                Material(
-                  color: AppColors.grey800,
-                  borderRadius: BorderRadius.circular(10),
-                  child: InkWell(
+                // Copy button: compact 32px look inside a 44px touch target,
+                // named for screen readers (it is an icon only).
+                Semantics(
+                  container: true,
+                  button: true,
+                  excludeSemantics: true,
+                  label: l10n.moveInCopyLabel,
+                  onTap: _copySummaryToClipboard,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onTap: _copySummaryToClipboard,
-                    borderRadius: BorderRadius.circular(10),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: Icon(Icons.copy_rounded, color: AppColors.grey300, size: 16),
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.grey800,
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: const Icon(Icons.copy_rounded, color: AppColors.grey300, size: 16),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -176,17 +197,17 @@ Calculated via Roost App 📱
               child: Row(
                 children: [
                   _DurationTab(
-                    label: 'Move-in',
+                    label: l10n.moveInTabMoveIn,
                     isSelected: _leaseDurationMonths == 1,
                     onTap: () => setState(() => _leaseDurationMonths = 1),
                   ),
                   _DurationTab(
-                    label: '6 months',
+                    label: l10n.moveInTab6Months,
                     isSelected: _leaseDurationMonths == 6,
                     onTap: () => setState(() => _leaseDurationMonths = 6),
                   ),
                   _DurationTab(
-                    label: '1 year',
+                    label: l10n.moveInTab1Year,
                     isSelected: _leaseDurationMonths == 12,
                     onTap: () => setState(() => _leaseDurationMonths = 12),
                   ),
@@ -210,13 +231,11 @@ Calculated via Roost App 📱
                 children: [
                   // ── Total panel ─────────────────────────────────────
                   _TotalPanel(
-                    label: _leaseDurationMonths == 1
-                        ? 'Total initial move-in capital'
-                        : 'Projected $_leaseDurationMonths-month total',
+                    label: _totalLabel(l10n),
                     amount: _displayTotal,
                     suffix: _leaseDurationMonths == 1
-                        ? 'initial total'
-                        : 'over $_leaseDurationMonths months',
+                        ? l10n.moveInSuffixInitial
+                        : l10n.moveInSuffixOver(_leaseDurationMonths),
                     formatCurrency: _formatCurrency,
                   ),
 
@@ -234,9 +253,9 @@ Calculated via Roost App 📱
                         ),
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'ITEMIZED BREAKDOWN',
-                        style: TextStyle(
+                      Text(
+                        l10n.moveInBreakdownHeading.toUpperCase(),
+                        style: const TextStyle(
                           color: AppColors.grey500,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -251,47 +270,50 @@ Calculated via Roost App 📱
                   // ── Line items ──────────────────────────────────────
                   _ExpenseRow(
                     icon: Icons.home_rounded,
-                    title: _rentRowTitle,
-                    subtitle: 'Base monthly rent',
+                    title: _rentRowTitle(l10n),
+                    subtitle: l10n.moveInRentSubtitle,
                     amount: _formatCurrency(p.price * _leaseDurationMonths),
                   ),
 
                   _ExpenseRow(
                     icon: Icons.lock_rounded,
-                    title: 'Security deposit',
-                    subtitle: '${p.depositMonths}mo deposit · one-time · refundable',
+                    title: l10n.moveInDepositTitle,
+                    subtitle: l10n.moveInDepositSubtitle(p.depositMonths),
                     amount: _formatCurrency(deposit),
                   ),
 
                   _ExpenseRow(
                     icon: Icons.water_drop_rounded,
-                    title: 'Water & sewage',
-                    subtitle: 'Monthly estimate',
-                    amount: _formatOrNotSpecified(p.waterFee),
+                    title: l10n.moveInWaterTitle,
+                    subtitle: l10n.moveInWaterSubtitle,
+                    amount: _formatOrNotSpecified(l10n, p.waterFee),
                     isDimmed: p.waterFee <= 0,
+                    isNotSpecified: p.waterFee <= 0,
                   ),
 
                   _ExpenseRow(
                     icon: Icons.delete_outline_rounded,
-                    title: 'Garbage collection',
-                    subtitle: 'Sanitation & waste pickup',
-                    amount: _formatOrNotSpecified(p.garbageFee),
+                    title: l10n.moveInGarbageTitle,
+                    subtitle: l10n.moveInGarbageSubtitle,
+                    amount: _formatOrNotSpecified(l10n, p.garbageFee),
                     isDimmed: p.garbageFee <= 0,
+                    isNotSpecified: p.garbageFee <= 0,
                   ),
 
                   _ExpenseRow(
                     icon: Icons.shield_outlined,
-                    title: 'Service charge',
-                    subtitle: 'Security & common lighting',
-                    amount: _formatOrNotSpecified(p.serviceCharge),
+                    title: l10n.moveInServiceTitle,
+                    subtitle: l10n.moveInServiceSubtitle,
+                    amount: _formatOrNotSpecified(l10n, p.serviceCharge),
                     isDimmed: p.serviceCharge <= 0,
+                    isNotSpecified: p.serviceCharge <= 0,
                   ),
 
                   _ExpenseRow(
                     icon: Icons.bolt_rounded,
-                    title: 'Electricity',
-                    subtitle: _electricitySubtitle(p.electricityType),
-                    amount: _electricityAmount(p.electricityType),
+                    title: l10n.moveInElectricityTitle,
+                    subtitle: _electricitySubtitle(l10n, p.electricityType),
+                    amount: _electricityAmount(l10n, p.electricityType),
                     isDimmed: p.electricityType.toLowerCase() != 'included',
                     isLast: true,
                   ),
@@ -304,15 +326,15 @@ Calculated via Roost App 📱
     );
   }
 
-  static String _electricitySubtitle(String type) => switch (type.toLowerCase()) {
-        'tokens' => 'Prepaid tokens · not in total',
-        'included' => 'Included in rent',
-        _ => 'Postpaid bill · not in total',
+  static String _electricitySubtitle(AppLocalizations l10n, String type) => switch (type.toLowerCase()) {
+        'tokens' => l10n.moveInElectricityTokens,
+        'included' => l10n.moveInElectricityIncluded,
+        _ => l10n.moveInElectricityPostpaid,
       };
 
-  static String _electricityAmount(String type) => switch (type.toLowerCase()) {
-        'included' => 'Included',
-        _ => 'Usage-based',
+  static String _electricityAmount(AppLocalizations l10n, String type) => switch (type.toLowerCase()) {
+        'included' => l10n.moveInElectricityAmountIncluded,
+        _ => l10n.moveInElectricityAmountUsage,
       };
 }
 
@@ -333,30 +355,43 @@ class _DurationTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    void select() {
+      HapticFeedback.selectionClick();
+      onTap();
+    }
+
+    // One button named by its text; the selected state is announced too.
     return Expanded(
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.selectionClick();
-            onTap();
-          },
-          borderRadius: BorderRadius.circular(10),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutCubic,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              color: isSelected ? AppColors.white : Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isSelected ? AppColors.black : AppColors.grey400,
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+      child: Semantics(
+        container: true,
+        button: true,
+        selected: isSelected,
+        excludeSemantics: true,
+        label: label,
+        onTap: select,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: select,
+            borderRadius: BorderRadius.circular(10),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutCubic,
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.white : Colors.transparent,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: isSelected ? AppColors.black : AppColors.grey400,
+                  fontSize: 12,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                ),
               ),
             ),
           ),
@@ -460,14 +495,14 @@ class _TotalPanel extends StatelessWidget {
               color: AppColors.grey800.withAlpha(150),
               borderRadius: BorderRadius.circular(6),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.info_outline, color: AppColors.grey500, size: 11),
-                SizedBox(width: 5),
+                const Icon(Icons.info_outline, color: AppColors.grey500, size: 11),
+                const SizedBox(width: 5),
                 Text(
-                  'Excludes electricity (usage-based)',
-                  style: TextStyle(
+                  AppLocalizations.of(context)!.moveInExcludesElectricity,
+                  style: const TextStyle(
                     color: AppColors.grey500,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
@@ -493,6 +528,7 @@ class _ExpenseRow extends StatelessWidget {
     required this.subtitle,
     required this.amount,
     this.isDimmed = false,
+    this.isNotSpecified = false,
     this.isLast = false,
   });
 
@@ -501,6 +537,10 @@ class _ExpenseRow extends StatelessWidget {
   final String subtitle;
   final String amount;
   final bool isDimmed;
+
+  /// The landlord gave no figure: [amount] is the localized "Not specified"
+  /// text, drawn as a muted pill.
+  final bool isNotSpecified;
   final bool isLast;
 
   @override
@@ -555,7 +595,7 @@ class _ExpenseRow extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               // Amount — "Not specified" gets a muted pill style
-              if (isDimmed && amount == 'Not specified')
+              if (isNotSpecified)
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 8,
