@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/widgets/property_detail/verification_badges.dart';
 
-Property _property({bool verified = false, bool communityVerified = false, int documentCount = 0}) {
+Property _property({
+  bool verified = false,
+  bool communityVerified = false,
+  bool available = true,
+  bool gpsVerified = false,
+  int documentCount = 0,
+}) {
   return Property(
     id: 1,
     title: 'Modern Apartments',
@@ -14,8 +21,9 @@ Property _property({bool verified = false, bool communityVerified = false, int d
     bedrooms: 2,
     type: 'RENTAL',
     landlordPhone: '+254712345678',
-    available: true,
+    available: available,
     verified: verified,
+    gpsVerified: gpsVerified,
     communityVerified: communityVerified,
     documentCount: documentCount,
     riskFlags: const [],
@@ -25,7 +33,14 @@ Property _property({bool verified = false, bool communityVerified = false, int d
   );
 }
 
-Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+Widget _wrap(Widget child, {Locale locale = const Locale('en')}) {
+  return MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
 
 void main() {
   group('VerificationBadges document badge', () {
@@ -166,6 +181,59 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel('Available')),
         isSemantics(label: 'Available', isButton: false, hasTapAction: false),
       );
+      handle.dispose();
+    });
+  });
+
+  group('VerificationBadges localization', () {
+    testWidgets('shows Taken for a listing that is no longer available', (tester) async {
+      await tester.pumpWidget(_wrap(VerificationBadges(property: _property(available: false))));
+
+      expect(find.text('Taken'), findsOneWidget);
+      expect(find.text('Available'), findsNothing);
+    });
+
+    testWidgets('the verified and availability pills are in Swahili', (tester) async {
+      await tester.pumpWidget(
+        _wrap(VerificationBadges(property: _property(verified: true)), locale: const Locale('sw')),
+      );
+
+      expect(find.text('Inapatikana'), findsOneWidget);
+      expect(find.text('Mali Iliyothibitishwa'), findsOneWidget);
+      expect(find.text('Available'), findsNothing);
+      expect(find.text('Verified Listing'), findsNothing);
+    });
+
+    testWidgets('the unverified pills are in Swahili', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          VerificationBadges(
+            property: _property(available: false, gpsVerified: true, documentCount: 1, communityVerified: true),
+          ),
+          locale: const Locale('sw'),
+        ),
+      );
+
+      expect(find.text('Imechukuliwa'), findsOneWidget);
+      expect(find.text('GPS Imethibitishwa'), findsOneWidget);
+      expect(find.text('Hati Imeambatishwa'), findsOneWidget);
+      expect(find.text('Imethibitishwa na Jamii'), findsOneWidget);
+    });
+
+    testWidgets('the screen-reader button label is the Swahili text, not English', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap(
+          VerificationBadges(property: _property(verified: true), onTapVerification: () {}),
+          locale: const Locale('sw'),
+        ),
+      );
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Mali Iliyothibitishwa')),
+        isSemantics(label: 'Mali Iliyothibitishwa', isButton: true, hasTapAction: true),
+      );
+      expect(find.bySemanticsLabel('Verified Listing'), findsNothing);
       handle.dispose();
     });
   });

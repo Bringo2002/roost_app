@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/theme/app_colors.dart';
 
@@ -19,17 +20,18 @@ class FairPriceIndicator extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final l10n = AppLocalizations.of(context)!;
     final IconData icon;
     final String label;
     if (diff <= -_neutralBandPercent) {
       icon = Icons.arrow_downward;
-      label = '${diff.abs().round()}% below similar listings nearby';
+      label = l10n.propertyDetailFairPriceBelow(diff.abs().round());
     } else if (diff >= _neutralBandPercent) {
       icon = Icons.arrow_upward;
-      label = '${diff.round()}% above similar listings nearby';
+      label = l10n.propertyDetailFairPriceAbove(diff.round());
     } else {
       icon = Icons.check;
-      label = 'In line with similar listings nearby';
+      label = l10n.propertyDetailFairPriceInLine;
     }
 
     // Clamp between -50% and +50% for the slider position
@@ -42,7 +44,7 @@ class FairPriceIndicator extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Based on $sampleSize similar listings nearby. Average rent: ${avg.round()}.',
+            l10n.propertyDetailFairPriceBasis(sampleSize, avg.round()),
             style: const TextStyle(fontSize: 13),
           ),
           duration: const Duration(seconds: 3),
@@ -122,11 +124,17 @@ class FairPriceIndicator extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            const Row(
+            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Cheaper', style: TextStyle(color: AppColors.grey500, fontSize: 10)),
-                Text('More expensive', style: TextStyle(color: AppColors.grey500, fontSize: 10)),
+                Text(
+                  l10n.propertyDetailFairPriceCheaper,
+                  style: const TextStyle(color: AppColors.grey500, fontSize: 10),
+                ),
+                Text(
+                  l10n.propertyDetailFairPriceMoreExpensive,
+                  style: const TextStyle(color: AppColors.grey500, fontSize: 10),
+                ),
               ],
             ),
           ],

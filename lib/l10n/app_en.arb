@@ -519,5 +519,72 @@
         "type": "int"
       }
     }
+  },
+  "propertyDetailBadgeAvailable": "Available",
+  "@propertyDetailBadgeAvailable": {
+    "description": "Pill under the listing title saying the property can still be rented."
+  },
+  "propertyDetailBadgeTaken": "Taken",
+  "@propertyDetailBadgeTaken": {
+    "description": "Pill under the listing title saying the property has already been rented."
+  },
+  "propertyDetailBadgeVerifiedListing": "Verified Listing",
+  "@propertyDetailBadgeVerifiedListing": {
+    "description": "Pill under the listing title for a fully verified listing. Tapping it opens the verification details; it is also the label a screen reader announces for that button."
+  },
+  "propertyDetailBadgeGpsConfirmed": "GPS Confirmed",
+  "@propertyDetailBadgeGpsConfirmed": {
+    "description": "Pill under the listing title saying the property's location was confirmed by GPS. Also the screen-reader label for that button."
+  },
+  "propertyDetailBadgeDocAttached": "Doc Attached",
+  "@propertyDetailBadgeDocAttached": {
+    "description": "Pill under the listing title saying the host attached an ownership or identity document. Also the screen-reader label for that button."
+  },
+  "propertyDetailBadgeCommunityVerified": "Community Verified",
+  "@propertyDetailBadgeCommunityVerified": {
+    "description": "Pill under the listing title saying other community members confirmed the listing. Informational only, not tappable."
+  },
+  "propertyDetailFairPriceBelow": "{percent}% below similar listings nearby",
+  "@propertyDetailFairPriceBelow": {
+    "description": "Line under the badges saying this listing's price is a whole-number percentage lower than comparable nearby listings. Also the screen-reader label for the fair price button.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "propertyDetailFairPriceAbove": "{percent}% above similar listings nearby",
+  "@propertyDetailFairPriceAbove": {
+    "description": "Line under the badges saying this listing's price is a whole-number percentage higher than comparable nearby listings. Also the screen-reader label for the fair price button.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "propertyDetailFairPriceInLine": "In line with similar listings nearby",
+  "@propertyDetailFairPriceInLine": {
+    "description": "Line under the badges saying this listing's price is close to comparable nearby listings. Also the screen-reader label for the fair price button."
+  },
+  "propertyDetailFairPriceCheaper": "Cheaper",
+  "@propertyDetailFairPriceCheaper": {
+    "description": "Left end label of the fair price bar: listings further left are priced lower than comparable ones."
+  },
+  "propertyDetailFairPriceMoreExpensive": "More expensive",
+  "@propertyDetailFairPriceMoreExpensive": {
+    "description": "Right end label of the fair price bar: listings further right are priced higher than comparable ones."
+  },
+  "propertyDetailFairPriceBasis": "Based on {count, plural, one {{count} similar listing} other {{count} similar listings}} nearby. Average rent: {average}.",
+  "@propertyDetailFairPriceBasis": {
+    "description": "Snackbar shown when the fair price line is tapped, explaining what the comparison is based on. count is how many comparable listings were used; average is their average rent as a whole number, formatted for the locale.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "average": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
   }
 }

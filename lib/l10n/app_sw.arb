@@ -102,5 +102,17 @@
   "auditDocsCaptionUnderReview": "Hati zinakaguliwa. Kuidhinisha picha hakukubali hati.",
   "auditDocsCaptionUploaded": "Hati bado hazijakaguliwa. Kuidhinisha picha hakukubali hati.",
   "auditDocsCaptionNote": "Kuidhinisha picha hakukubali hati.",
-  "marketPriceGaugeSemantics": "Nafasi ya bei: asilimia {percent} ya mali zinazofanana zina bei sawa au chini ya hii."
+  "marketPriceGaugeSemantics": "Nafasi ya bei: asilimia {percent} ya mali zinazofanana zina bei sawa au chini ya hii.",
+  "propertyDetailBadgeAvailable": "Inapatikana",
+  "propertyDetailBadgeTaken": "Imechukuliwa",
+  "propertyDetailBadgeVerifiedListing": "Mali Iliyothibitishwa",
+  "propertyDetailBadgeGpsConfirmed": "GPS Imethibitishwa",
+  "propertyDetailBadgeDocAttached": "Hati Imeambatishwa",
+  "propertyDetailBadgeCommunityVerified": "Imethibitishwa na Jamii",
+  "propertyDetailFairPriceBelow": "Asilimia {percent} chini ya mali zinazofanana zilizo karibu",
+  "propertyDetailFairPriceAbove": "Asilimia {percent} juu ya mali zinazofanana zilizo karibu",
+  "propertyDetailFairPriceInLine": "Sawa na mali zinazofanana zilizo karibu",
+  "propertyDetailFairPriceCheaper": "Nafuu zaidi",
+  "propertyDetailFairPriceMoreExpensive": "Ghali zaidi",
+  "propertyDetailFairPriceBasis": "Kulingana na {count, plural, one {mali {count} inayofanana iliyo karibu} other {mali {count} zinazofanana zilizo karibu}}. Kodi ya wastani: {average}."
 }
