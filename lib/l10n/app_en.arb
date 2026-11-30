@@ -848,5 +848,82 @@
   "moveInSummaryFooter": "Calculated via Roost App 📱",
   "@moveInSummaryFooter": {
     "description": "Last line of the copied text summary."
+  },
+  "marketPriceTitle": "Market Price Analysis",
+  "@marketPriceTitle": {
+    "description": "Title of the market price card."
+  },
+  "marketPriceComps": "{count, plural, one {{count} comp} other {{count} comps}}",
+  "@marketPriceComps": {
+    "description": "Small badge: how many comparable listings the estimate used. \"Comp\" is short for comparable listing.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marketPriceNotEnoughData": "Not enough comparable listings in this area yet to generate a market estimate.",
+  "@marketPriceNotEnoughData": {
+    "description": "Shown instead of the analysis when there is too little data."
+  },
+  "marketRatingGreatDeal": "Great Deal",
+  "@marketRatingGreatDeal": {
+    "description": "Market rating: rent is well below the area median."
+  },
+  "marketRatingFairPrice": "Fair Market Price",
+  "@marketRatingFairPrice": {
+    "description": "Market rating: rent is in line with comparable listings."
+  },
+  "marketRatingAboveAverage": "Above Average",
+  "@marketRatingAboveAverage": {
+    "description": "Market rating: rent is above most comparable listings."
+  },
+  "marketRatingUnknown": "Unknown",
+  "@marketRatingUnknown": {
+    "description": "Market rating when the server sent an unrecognised value."
+  },
+  "marketRatingGreatDealSubtitle": "This rent is below the area median — strong value for tenants.",
+  "@marketRatingGreatDealSubtitle": {
+    "description": "Explanation under the Great Deal rating."
+  },
+  "marketRatingFairPriceSubtitle": "This rent aligns with comparable listings in the neighborhood.",
+  "@marketRatingFairPriceSubtitle": {
+    "description": "Explanation under the Fair Market Price rating."
+  },
+  "marketRatingAboveAverageSubtitle": "This rent is above most comparables — premium positioning.",
+  "@marketRatingAboveAverageSubtitle": {
+    "description": "Explanation under the Above Average rating."
+  },
+  "marketPricePosition": "Price position",
+  "@marketPricePosition": {
+    "description": "Heading above the price gauge. Shown in capitals by the app."
+  },
+  "marketPriceGaugeLower": "Lower",
+  "@marketPriceGaugeLower": {
+    "description": "Left end label of the price gauge."
+  },
+  "marketPriceGaugeAverage": "Neighborhood Average",
+  "@marketPriceGaugeAverage": {
+    "description": "Middle label of the price gauge."
+  },
+  "marketPriceGaugeHigher": "Higher",
+  "@marketPriceGaugeHigher": {
+    "description": "Right end label of the price gauge."
+  },
+  "marketPriceLow": "Low",
+  "@marketPriceLow": {
+    "description": "Stat chip: lowest comparable rent."
+  },
+  "marketPriceMedian": "Median",
+  "@marketPriceMedian": {
+    "description": "Stat chip: median comparable rent."
+  },
+  "marketPriceHigh": "High",
+  "@marketPriceHigh": {
+    "description": "Stat chip: highest comparable rent."
+  },
+  "marketPriceValueDrivers": "Value drivers",
+  "@marketPriceValueDrivers": {
+    "description": "Heading above the factors that raise or lower the estimate. Shown in capitals by the app."
   }
 }

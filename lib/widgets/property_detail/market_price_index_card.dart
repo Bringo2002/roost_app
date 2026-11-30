@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
+import 'package:roost_app/l10n/market_rating_labels.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/services/rent_estimator_service.dart';
@@ -136,6 +137,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
 
   // ── Failed / Not Enough Data State ────────────────────────────────────────
   Widget _buildFailed() {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       children: [
         Row(
@@ -145,11 +147,11 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
             Semantics(
               container: true,
               header: true,
-              label: 'Market Price Analysis',
+              label: l10n.marketPriceTitle,
               excludeSemantics: true,
-              child: const Text(
-                'Market Price Analysis',
-                style: TextStyle(
+              child: Text(
+                l10n.marketPriceTitle,
+                style: const TextStyle(
                   color: AppColors.grey400,
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -166,14 +168,14 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: AppColors.border),
           ),
-          child: const Row(
+          child: Row(
             children: [
-              Icon(Icons.info_outline, color: AppColors.grey500, size: 16),
-              SizedBox(width: 10),
+              const Icon(Icons.info_outline, color: AppColors.grey500, size: 16),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Not enough comparable listings in this area yet to generate a market estimate.',
-                  style: TextStyle(color: AppColors.grey400, fontSize: 12),
+                  l10n.marketPriceNotEnoughData,
+                  style: const TextStyle(color: AppColors.grey400, fontSize: 12),
                 ),
               ),
             ],
@@ -185,6 +187,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
 
   // ── Main Content ──────────────────────────────────────────────────────────
   Widget _buildContent() {
+    final l10n = AppLocalizations.of(context)!;
     final est = _estimate!;
 
     return Column(
@@ -201,11 +204,11 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
                 Semantics(
                   container: true,
                   header: true,
-                  label: 'Market Price Analysis',
+                  label: l10n.marketPriceTitle,
                   excludeSemantics: true,
-                  child: const Text(
-                    'Market Price Analysis',
-                    style: TextStyle(
+                  child: Text(
+                    l10n.marketPriceTitle,
+                    style: const TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -222,7 +225,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
                 border: Border.all(color: AppColors.border),
               ),
               child: Text(
-                '${est.comparableCount} comps',
+                l10n.marketPriceComps(est.comparableCount),
                 style: const TextStyle(color: AppColors.grey400, fontSize: 11),
               ),
             ),
@@ -261,7 +264,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      est.rating.label,
+                      est.rating.label(l10n),
                       style: TextStyle(
                         color: est.rating.color,
                         fontSize: 18,
@@ -270,7 +273,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      est.rating.subtitle,
+                      est.rating.subtitle(l10n),
                       style: const TextStyle(color: AppColors.grey400, fontSize: 12),
                     ),
                   ],
@@ -284,7 +287,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
 
         // ── Price Gauge Bar ─────────────────────────────────────────────────
         // The gauge is a picture of one fact, so a screen reader gets that fact
-        // as a sentence instead of the pin text ("73th"), a bare track and the
+        // as a sentence instead of the pin text ("73%"), a bare track and the
         // "Lower / Neighborhood Average / Higher" end labels as separate stops.
         // `percentile` is the share of comparables priced at or below this
         // listing (RentEstimateService: atOrBelow / size), and the label says
@@ -292,7 +295,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
         Semantics(
           container: true,
           excludeSemantics: true,
-          label: AppLocalizations.of(context)!.marketPriceGaugeSemantics((est.percentile * 100).round()),
+          label: l10n.marketPriceGaugeSemantics((est.percentile * 100).round()),
           child: AnimatedBuilder(
             animation: _gaugeCurve,
             builder: (context, _) => _buildPriceGauge(est),
@@ -304,11 +307,11 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
         // ── Market Range Stats ──────────────────────────────────────────────
         Row(
           children: [
-            _StatChip(label: 'Low', value: _fmtPrice(est.minPrice)),
+            _StatChip(label: l10n.marketPriceLow, value: _fmtPrice(est.minPrice)),
             const SizedBox(width: 8),
-            _StatChip(label: 'Median', value: _fmtPrice(est.medianPrice)),
+            _StatChip(label: l10n.marketPriceMedian, value: _fmtPrice(est.medianPrice)),
             const SizedBox(width: 8),
-            _StatChip(label: 'High', value: _fmtPrice(est.maxPrice)),
+            _StatChip(label: l10n.marketPriceHigh, value: _fmtPrice(est.maxPrice)),
           ],
         ),
 
@@ -318,11 +321,11 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
           Semantics(
             container: true,
             header: true,
-            label: 'VALUE DRIVERS',
+            label: l10n.marketPriceValueDrivers,
             excludeSemantics: true,
-            child: const Text(
-              'VALUE DRIVERS',
-              style: TextStyle(
+            child: Text(
+              l10n.marketPriceValueDrivers.toUpperCase(),
+              style: const TextStyle(
                 color: AppColors.grey500,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
@@ -340,14 +343,15 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
 
   // ── Price Gauge Visualization ─────────────────────────────────────────────
   Widget _buildPriceGauge(RentEstimate est) {
+    final l10n = AppLocalizations.of(context)!;
     final animatedPercentile = est.percentile * _gaugeCurve.value;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'PRICE POSITION',
-          style: TextStyle(
+        Text(
+          l10n.marketPricePosition.toUpperCase(),
+          style: const TextStyle(
             color: AppColors.grey500,
             fontSize: 11,
             fontWeight: FontWeight.bold,
@@ -410,7 +414,10 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            '${(est.percentile * 100).round()}th',
+                            // A plain percentage: an English ordinal suffix
+                            // ("th") was wrong for 1, 2, 3, 21... and does not
+                            // exist in other languages.
+                            '${(est.percentile * 100).round()}%',
                             style: const TextStyle(
                               color: AppColors.black,
                               fontSize: 10,
@@ -429,12 +436,12 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
           ),
         ),
         const SizedBox(height: 6),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Lower', style: TextStyle(color: AppColors.grey600, fontSize: 10)),
-            Text('Neighborhood Average', style: TextStyle(color: AppColors.grey600, fontSize: 10)),
-            Text('Higher', style: TextStyle(color: AppColors.grey600, fontSize: 10)),
+            Text(l10n.marketPriceGaugeLower, style: const TextStyle(color: AppColors.grey600, fontSize: 10)),
+            Text(l10n.marketPriceGaugeAverage, style: const TextStyle(color: AppColors.grey600, fontSize: 10)),
+            Text(l10n.marketPriceGaugeHigher, style: const TextStyle(color: AppColors.grey600, fontSize: 10)),
           ],
         ),
       ],
