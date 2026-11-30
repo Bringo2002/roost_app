@@ -79,5 +79,13 @@
   "auditPhotosTitle": "PICHA ZA TANGAZO ({count})",
   "auditPhotosEmpty": "Hakuna picha za tangazo zilizopakiwa kwa mali hii.",
   "auditDocProofLabel": "Uthibitisho wa Hati #{number}",
+  "auditRejectPhotos": "Kataa picha",
+  "auditApprovePhotos": "Idhinisha picha",
+  "auditProcessing": "Inachakata...",
+  "auditCancel": "Ghairi",
+  "auditConfirm": "Thibitisha",
+  "auditConfirmReject": "Thibitisha kukataa",
+  "auditRejectPrompt": "Mwambie mwenye tangazo kwa nini picha zimekataliwa:",
+  "auditRejectHint": "mfano: Picha zenye ukungu au za kupotosha",
   "marketPriceGaugeSemantics": "Nafasi ya bei: asilimia {percent} ya mali zinazofanana zina bei sawa au chini ya hii."
 }
