@@ -433,6 +433,84 @@
   "@auditRejectHint": {
     "description": "Hint text in the reject dialog's reason field, giving an example reason."
   },
+  "auditApproveMessage": "Approve the photos for \"{title}\"?\n\n{facts}\n\nThe Verified badge is awarded once the owner phone, on-site and photo checks have all passed.",
+  "@auditApproveMessage": {
+    "description": "Body of the admin audit sheet's approve confirmation. title is the listing title; facts is the recorded checks, one per line.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "facts": {
+        "type": "String"
+      }
+    }
+  },
+  "auditApproveFactPhone": "Owner phone: {state}",
+  "@auditApproveFactPhone": {
+    "description": "One recorded-check line in the approve confirmation. state is one of the auditPhone* texts.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "auditApproveFactOnSite": "On-site GPS: {state}",
+  "@auditApproveFactOnSite": {
+    "description": "One recorded-check line in the approve confirmation. state is one of the auditOnSite* texts.",
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "auditPhoneVerified": "verified",
+  "@auditPhoneVerified": {
+    "description": "Owner phone check state: the number was confirmed."
+  },
+  "auditPhonePending": "code sent, not confirmed",
+  "@auditPhonePending": {
+    "description": "Owner phone check state: a code was sent but not yet confirmed."
+  },
+  "auditPhoneUnverified": "not verified",
+  "@auditPhoneUnverified": {
+    "description": "Owner phone check state: not verified."
+  },
+  "auditOnSitePassed": "passed",
+  "@auditOnSitePassed": {
+    "description": "On-site GPS check state: passed."
+  },
+  "auditOnSitePending": "pending",
+  "@auditOnSitePending": {
+    "description": "On-site GPS check state: pending."
+  },
+  "auditOnSiteFailed": "failed",
+  "@auditOnSiteFailed": {
+    "description": "On-site GPS check state: failed."
+  },
+  "auditOnSiteNotChecked": "not checked",
+  "@auditOnSiteNotChecked": {
+    "description": "On-site GPS check state: not checked."
+  },
+  "auditDocsCaptionAccepted": "Documents accepted. Approving photos does not accept documents.",
+  "@auditDocsCaptionAccepted": {
+    "description": "Line under the documents heading when the documents were accepted. Says approving photos does not accept documents."
+  },
+  "auditDocsCaptionRejected": "Documents rejected. Approving photos does not accept documents.",
+  "@auditDocsCaptionRejected": {
+    "description": "Line under the documents heading when the documents were rejected."
+  },
+  "auditDocsCaptionUnderReview": "Documents under review. Approving photos does not accept documents.",
+  "@auditDocsCaptionUnderReview": {
+    "description": "Line under the documents heading when the documents are under review."
+  },
+  "auditDocsCaptionUploaded": "Documents not yet reviewed. Approving photos does not accept documents.",
+  "@auditDocsCaptionUploaded": {
+    "description": "Line under the documents heading when the documents were uploaded but not yet reviewed."
+  },
+  "auditDocsCaptionNote": "Approving photos does not accept documents.",
+  "@auditDocsCaptionNote": {
+    "description": "Line under the documents heading when no document state is recorded."
+  },
   "marketPriceGaugeSemantics": "Price position: {percent}% of comparable listings are priced at or below this one.",
   "@marketPriceGaugeSemantics": {
     "description": "Screen-reader label for the price-position gauge on the market price card. percent is the whole-number share (0-100) of comparable listings whose price is at or below this listing's price.",

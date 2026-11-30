@@ -1031,7 +1031,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
         const SizedBox(height: 10),
         if (docs.isNotEmpty) ...[
           Text(
-            _documentsCaption(widget.property.verification?.documents),
+            _documentsCaption(l10n, widget.property.verification?.documents),
             style: const TextStyle(color: Colors.white54, fontSize: 12),
           ),
           const SizedBox(height: 10),
@@ -1239,16 +1239,16 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
   /// recorded so far. The badge is the backend's decision, so this only
   /// describes the rule and shows the states.
   String _approvalMessage() {
+    final l10n = AppLocalizations.of(context)!;
     final property = widget.property;
     final v = property.verification;
     final facts = <String>[
-      if (v != null) 'Owner phone: ${_phoneText(v.phone)}',
-      'On-site GPS: ${_onSiteText(v?.onSite, property.gpsVerified)}',
+      if (v != null) l10n.auditApproveFactPhone(_phoneText(l10n, v.phone)),
+      l10n.auditApproveFactOnSite(
+        _onSiteText(l10n, v?.onSite, property.gpsVerified),
+      ),
     ];
-    return 'Approve the photos for "${property.title}"?\n\n'
-        '${facts.join('\n')}\n\n'
-        'The Verified badge is awarded once the owner phone, on-site and '
-        'photo checks have all passed.';
+    return l10n.auditApproveMessage(property.title, facts.join('\n'));
   }
 
   void _showApproveConfirmation(BuildContext context) {
@@ -1491,34 +1491,39 @@ IconData _iconForTag(ProofTag tag) {
   return Icons.photo_library_outlined;
 }
 
-String _phoneText(PhoneState state) => switch (state) {
-      PhoneState.verified => 'verified',
-      PhoneState.pending => 'code sent, not confirmed',
-      PhoneState.unverified => 'not verified',
-    };
+String _phoneText(AppLocalizations l10n, PhoneState state) {
+  return switch (state) {
+    PhoneState.verified => l10n.auditPhoneVerified,
+    PhoneState.pending => l10n.auditPhonePending,
+    PhoneState.unverified => l10n.auditPhoneUnverified,
+  };
+}
 
 /// [state] is null when the backend sent no verification record, in which
 /// case the GPS flag it does send is all there is to go on.
-String _onSiteText(OnSiteState? state, bool gpsVerified) {
+String _onSiteText(
+  AppLocalizations l10n,
+  OnSiteState? state,
+  bool gpsVerified,
+) {
   return switch (state) {
-    OnSiteState.passed => 'passed',
-    OnSiteState.pending => 'pending',
-    OnSiteState.failed => 'failed',
-    OnSiteState.notAttempted => 'not checked',
-    null => gpsVerified ? 'passed' : 'not checked',
+    OnSiteState.passed => l10n.auditOnSitePassed,
+    OnSiteState.pending => l10n.auditOnSitePending,
+    OnSiteState.failed => l10n.auditOnSiteFailed,
+    OnSiteState.notAttempted => l10n.auditOnSiteNotChecked,
+    null => gpsVerified ? l10n.auditOnSitePassed : l10n.auditOnSiteNotChecked,
   };
 }
 
 /// The line under the documents header. Approving photos never accepts
 /// documents, and this screen cannot decide them yet, so it says so.
-String _documentsCaption(DocumentsState? state) {
-  const note = 'Approving photos does not accept documents.';
+String _documentsCaption(AppLocalizations l10n, DocumentsState? state) {
   return switch (state) {
-    DocumentsState.accepted => 'Documents accepted. $note',
-    DocumentsState.rejected => 'Documents rejected. $note',
-    DocumentsState.underReview => 'Documents under review. $note',
-    DocumentsState.uploaded => 'Documents not yet reviewed. $note',
-    DocumentsState.notSubmitted || null => note,
+    DocumentsState.accepted => l10n.auditDocsCaptionAccepted,
+    DocumentsState.rejected => l10n.auditDocsCaptionRejected,
+    DocumentsState.underReview => l10n.auditDocsCaptionUnderReview,
+    DocumentsState.uploaded => l10n.auditDocsCaptionUploaded,
+    DocumentsState.notSubmitted || null => l10n.auditDocsCaptionNote,
   };
 }
 
