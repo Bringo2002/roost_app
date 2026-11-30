@@ -586,5 +586,98 @@
         "format": "decimalPattern"
       }
     }
+  },
+  "propertyDetailHostFallbackName": "Landlord",
+  "@propertyDetailHostFallbackName": {
+    "description": "Name shown for the host when the listing carries no landlord or owner name."
+  },
+  "propertyDetailResponseTimeUnavailable": "Response time unavailable",
+  "@propertyDetailResponseTimeUnavailable": {
+    "description": "Shown under the host's name when the backend has no response time for them."
+  },
+  "propertyDetailResponseTimeUsually": "Usually responds within {time}",
+  "@propertyDetailResponseTimeUsually": {
+    "description": "Host response time. time is a duration phrase supplied by the backend (e.g. \"15 min\"), shown as-is.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "propertyDetailRoleDirectOwner": "Direct Owner",
+  "@propertyDetailRoleDirectOwner": {
+    "description": "Management-role badge: the host owns the property."
+  },
+  "propertyDetailRoleEndorsedCaretaker": "Landlord Endorsed Caretaker",
+  "@propertyDetailRoleEndorsedCaretaker": {
+    "description": "Management-role badge: a caretaker the landlord has vouched for."
+  },
+  "propertyDetailRoleCaretaker": "Caretaker Managed",
+  "@propertyDetailRoleCaretaker": {
+    "description": "Management-role badge: managed by a caretaker the landlord has not endorsed."
+  },
+  "propertyDetailRoleEndorsedAgent": "Landlord Endorsed Agent",
+  "@propertyDetailRoleEndorsedAgent": {
+    "description": "Management-role badge: an agent the landlord has vouched for."
+  },
+  "propertyDetailRoleAgent": "Authorized Agent",
+  "@propertyDetailRoleAgent": {
+    "description": "Management-role badge: an agent the landlord has not endorsed."
+  },
+  "propertyDetailTrustHeading": "Landlord Verification Proof",
+  "@propertyDetailTrustHeading": {
+    "description": "Small heading above the three verification checkpoints on the host card."
+  },
+  "propertyDetailTrustPhone": "Phone SMS",
+  "@propertyDetailTrustPhone": {
+    "description": "Checkpoint label: landlord phone verified by SMS code. Kept short; it sits in a narrow pill."
+  },
+  "propertyDetailTrustGps": "GPS Location",
+  "@propertyDetailTrustGps": {
+    "description": "Checkpoint label: landlord's location verified by GPS. Kept short; it sits in a narrow pill."
+  },
+  "propertyDetailTrustDoc": "Doc Proof",
+  "@propertyDetailTrustDoc": {
+    "description": "Checkpoint label: ownership document proof. Kept short; it sits in a narrow pill."
+  },
+  "propertyDetailTrustVerifiedBanner": "100% Verified Listing & Landlord — identity, location & document proofs confirmed.",
+  "@propertyDetailTrustVerifiedBanner": {
+    "description": "Banner shown on a fully verified listing."
+  },
+  "propertyDetailTrustSheetTitle": "Roost Trust & Verification Proof",
+  "@propertyDetailTrustSheetTitle": {
+    "description": "Title of the bottom sheet that explains the verification checkpoints."
+  },
+  "propertyDetailTrustSheetSubtitle": "Roost protects tenants by verifying landlord identity, location, and property authorization.",
+  "@propertyDetailTrustSheetSubtitle": {
+    "description": "Subtitle of the verification bottom sheet."
+  },
+  "propertyDetailTrustPhoneTitle": "Phone Authenticated",
+  "@propertyDetailTrustPhoneTitle": {
+    "description": "Verification sheet row title for the phone check."
+  },
+  "propertyDetailTrustPhoneBody": "Landlord phone number verified via SMS OTP.",
+  "@propertyDetailTrustPhoneBody": {
+    "description": "Verification sheet row description for the phone check."
+  },
+  "propertyDetailTrustGpsTitle": "On-Site GPS Location",
+  "@propertyDetailTrustGpsTitle": {
+    "description": "Verification sheet row title for the GPS check."
+  },
+  "propertyDetailTrustGpsBody": "Landlord captured live coordinates physically at the property.",
+  "@propertyDetailTrustGpsBody": {
+    "description": "Verification sheet row description for the GPS check."
+  },
+  "propertyDetailTrustDocTitle": "Ownership / Utility Proof",
+  "@propertyDetailTrustDocTitle": {
+    "description": "Verification sheet row title for the document check."
+  },
+  "propertyDetailTrustDocBody": "Title deed, utility bill or ID photo uploaded for review.",
+  "@propertyDetailTrustDocBody": {
+    "description": "Verification sheet row description for the document check."
+  },
+  "propertyDetailTrustGotIt": "Got It",
+  "@propertyDetailTrustGotIt": {
+    "description": "Button that closes the verification sheet."
   }
 }

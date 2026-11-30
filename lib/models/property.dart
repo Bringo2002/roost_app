@@ -656,17 +656,6 @@ class Property {
   bool get isCaretaker => managerRole == 'CARETAKER';
   bool get isAgent => managerRole == 'AGENT';
 
-  /// Returns the display badge string shown on listing cards / detail pages.
-  String get managementBadgeLabel {
-    if (isDirectLandlord) return 'Direct Owner';
-    if (isCaretaker) {
-      return landlordEndorsed
-          ? 'Landlord Endorsed Caretaker'
-          : 'Caretaker Managed';
-    }
-    return landlordEndorsed ? 'Landlord Endorsed Agent' : 'Authorized Agent';
-  }
-
   /// Name of the primary viewing contact (caretaker if present, else landlord).
   String get primaryViewingName =>
       (isCaretaker || isAgent) && (caretakerName?.isNotEmpty ?? false)
