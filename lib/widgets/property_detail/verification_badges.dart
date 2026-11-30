@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
@@ -28,6 +29,7 @@ class VerificationBadges extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Wrap(
       spacing: 8,
       // No runSpacing: every pill's 44px slot already puts 16 between the
@@ -36,13 +38,26 @@ class VerificationBadges extends StatelessWidget {
       children: [
         _BadgeSlot(child: _AvailabilityPill(available: property.available)),
         if (property.verified)
-          _Badge(icon: Icons.verified, label: 'Verified Listing', solid: true, onTap: onTapVerification),
+          _Badge(
+            icon: Icons.verified,
+            label: l10n.propertyDetailBadgeVerifiedListing,
+            solid: true,
+            onTap: onTapVerification,
+          ),
         if (property.gpsVerified && !property.verified)
-          _Badge(icon: Icons.my_location, label: 'GPS Confirmed', onTap: onTapVerification),
+          _Badge(
+            icon: Icons.my_location,
+            label: l10n.propertyDetailBadgeGpsConfirmed,
+            onTap: onTapVerification,
+          ),
         if ((property.documentVerified || property.hasSubmittedDocuments) && !property.verified)
-          _Badge(icon: Icons.description_outlined, label: 'Doc Attached', onTap: onTapVerification),
+          _Badge(
+            icon: Icons.description_outlined,
+            label: l10n.propertyDetailBadgeDocAttached,
+            onTap: onTapVerification,
+          ),
         if (property.communityVerified)
-          const _Badge(icon: Icons.groups_2_outlined, label: 'Community Verified'),
+          _Badge(icon: Icons.groups_2_outlined, label: l10n.propertyDetailBadgeCommunityVerified),
       ],
     );
   }
@@ -74,7 +89,9 @@ class _AvailabilityPill extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           Text(
-            available ? 'Available' : 'Taken',
+            available
+                ? AppLocalizations.of(context)!.propertyDetailBadgeAvailable
+                : AppLocalizations.of(context)!.propertyDetailBadgeTaken,
             style: TextStyle(
               color: available ? AppColors.black : AppColors.grey400,
               fontSize: 12,
@@ -129,7 +146,7 @@ class _Badge extends StatelessWidget {
 /// itself any bigger: the pill stays centred in the slot.
 ///
 /// When [onTap] is set the slot is a single screen-reader button announcing
-/// [label] (the pill's own text, so no new copy). Without it the slot is just
+/// [label] (the pill's own, already-localized text). Without it the slot is just
 /// spacing, and the pill's text is read as plain text.
 ///
 /// This replaces an `InkWell` around the pill: its splash painted underneath

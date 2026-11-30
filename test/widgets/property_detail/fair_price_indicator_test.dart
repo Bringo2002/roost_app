@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/widgets/property_detail/fair_price_indicator.dart';
 
@@ -28,7 +29,14 @@ Property _property({double? average = 50000, int? sampleSize = 12, double? perce
   );
 }
 
-Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
+Widget _wrap(Widget child, {Locale locale = const Locale('en')}) {
+  return MaterialApp(
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(body: child),
+  );
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -103,7 +111,7 @@ void main() {
       tester.semantics.tap(find.semantics.byLabel('20% below similar listings nearby'));
       await tester.pump();
 
-      expect(find.text('Based on 12 similar listings nearby. Average rent: 50000.'), findsOneWidget);
+      expect(find.text('Based on 12 similar listings nearby. Average rent: 50,000.'), findsOneWidget);
       handle.dispose();
     });
 
@@ -113,7 +121,85 @@ void main() {
       await tester.tap(find.text('20% below similar listings nearby'));
       await tester.pump();
 
-      expect(find.text('Based on 12 similar listings nearby. Average rent: 50000.'), findsOneWidget);
+      expect(find.text('Based on 12 similar listings nearby. Average rent: 50,000.'), findsOneWidget);
+    });
+  });
+
+  group('FairPriceIndicator localization', () {
+    testWidgets('the label variants and bar ends are in Swahili', (tester) async {
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: -20)), locale: const Locale('sw')),
+      );
+
+      expect(find.text('Asilimia 20 chini ya mali zinazofanana zilizo karibu'), findsOneWidget);
+      expect(find.text('Nafuu zaidi'), findsOneWidget);
+      expect(find.text('Ghali zaidi'), findsOneWidget);
+      expect(find.text('Cheaper'), findsNothing);
+    });
+
+    testWidgets('the above and in-line variants are in Swahili', (tester) async {
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: 30)), locale: const Locale('sw')),
+      );
+      expect(find.text('Asilimia 30 juu ya mali zinazofanana zilizo karibu'), findsOneWidget);
+
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: 5)), locale: const Locale('sw')),
+      );
+      expect(find.text('Sawa na mali zinazofanana zilizo karibu'), findsOneWidget);
+    });
+
+    testWidgets('the screen-reader label is the Swahili sentence', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: -20)), locale: const Locale('sw')),
+      );
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Asilimia 20 chini ya mali zinazofanana zilizo karibu')),
+        isSemantics(
+          label: 'Asilimia 20 chini ya mali zinazofanana zilizo karibu',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      handle.dispose();
+    });
+
+    testWidgets('the snackbar explains the basis in Swahili', (tester) async {
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: -20)), locale: const Locale('sw')),
+      );
+
+      await tester.tap(find.text('Asilimia 20 chini ya mali zinazofanana zilizo karibu'));
+      await tester.pump();
+
+      expect(
+        find.text('Kulingana na mali 12 zinazofanana zilizo karibu. Kodi ya wastani: 50,000.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the snackbar uses the singular for a single comparable listing', (tester) async {
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: -20, sampleSize: 1))),
+      );
+
+      await tester.tap(find.text('20% below similar listings nearby'));
+      await tester.pump();
+
+      expect(find.text('Based on 1 similar listing nearby. Average rent: 50,000.'), findsOneWidget);
+    });
+
+    testWidgets('the snackbar formats a larger average with thousands separators', (tester) async {
+      await tester.pumpWidget(
+        _wrap(FairPriceIndicator(property: _property(percentDiff: -20, average: 1250000))),
+      );
+
+      await tester.tap(find.text('20% below similar listings nearby'));
+      await tester.pump();
+
+      expect(find.text('Based on 12 similar listings nearby. Average rent: 1,250,000.'), findsOneWidget);
     });
   });
 }
