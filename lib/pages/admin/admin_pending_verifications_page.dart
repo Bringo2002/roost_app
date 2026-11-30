@@ -1171,13 +1171,14 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
   // ── Action buttons ────────────────────────────────────────────────────
 
   Widget _buildActionButtons(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Row(
       children: [
         Expanded(
           child: OutlinedButton.icon(
             onPressed: widget.busy ? null : () => _showRejectDialog(context),
             icon: const Icon(Icons.cancel_outlined, size: 16),
-            label: const Text('Reject photos'),
+            label: Text(l10n.auditRejectPhotos),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.destructive,
               side: const BorderSide(color: AppColors.destructive),
@@ -1214,7 +1215,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
                     )
                   : const Icon(Icons.verified, size: 16),
               label: Text(
-                widget.busy ? 'Processing...' : 'Approve photos',
+                widget.busy ? l10n.auditProcessing : l10n.auditApprovePhotos,
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
@@ -1251,6 +1252,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
   }
 
   void _showApproveConfirmation(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     HapticFeedback.lightImpact();
     showDialog(
       context: context,
@@ -1259,13 +1261,13 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
         ),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.verified, color: AppColors.verified, size: 22),
-            SizedBox(width: 8),
+            const Icon(Icons.verified, color: AppColors.verified, size: 22),
+            const SizedBox(width: 8),
             Text(
-              'Approve photos',
-              style: TextStyle(color: Colors.white, fontSize: 16),
+              l10n.auditApprovePhotos,
+              style: const TextStyle(color: Colors.white, fontSize: 16),
             ),
           ],
         ),
@@ -1276,9 +1278,9 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: Colors.white54),
+            child: Text(
+              l10n.auditCancel,
+              style: const TextStyle(color: Colors.white54),
             ),
           ),
           ElevatedButton.icon(
@@ -1290,7 +1292,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
               ),
             ),
             icon: const Icon(Icons.verified, size: 16),
-            label: const Text('Confirm'),
+            label: Text(l10n.auditConfirm),
             onPressed: () {
               HapticFeedback.mediumImpact();
               Navigator.pop(ctx);
@@ -1305,6 +1307,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
   // ── Reject dialog ─────────────────────────────────────────────────────
 
   void _showRejectDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     HapticFeedback.lightImpact();
     final controller = TextEditingController();
     showDialog(
@@ -1317,29 +1320,29 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
               ),
-              title: const Text(
-                'Reject photos',
-                style: TextStyle(color: Colors.white),
+              title: Text(
+                l10n.auditRejectPhotos,
+                style: const TextStyle(color: Colors.white),
               ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text(
-                    'Tell the lister why the photos were rejected:',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  Text(
+                    l10n.auditRejectPrompt,
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                   const SizedBox(height: 12),
                   TextField(
                     controller: controller,
                     style: const TextStyle(color: Colors.white),
-                    decoration: const InputDecoration(
-                      hintText:
-                          'e.g. Blurry or misleading photos',
-                      hintStyle: TextStyle(color: Colors.white38, fontSize: 12),
-                      enabledBorder: UnderlineInputBorder(
+                    decoration: InputDecoration(
+                      hintText: l10n.auditRejectHint,
+                      hintStyle:
+                          const TextStyle(color: Colors.white38, fontSize: 12),
+                      enabledBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: Colors.white24),
                       ),
-                      focusedBorder: UnderlineInputBorder(
+                      focusedBorder: const UnderlineInputBorder(
                         borderSide: BorderSide(color: AppColors.verified),
                       ),
                     ),
@@ -1349,9 +1352,9 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
-                  child: const Text(
-                    'Cancel',
-                    style: TextStyle(color: Colors.white54),
+                  child: Text(
+                    l10n.auditCancel,
+                    style: const TextStyle(color: Colors.white54),
                   ),
                 ),
                 ElevatedButton(
@@ -1367,7 +1370,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
                     Navigator.pop(ctx);
                     widget.onReject(reason);
                   },
-                  child: const Text('Confirm Reject'),
+                  child: Text(l10n.auditConfirmReject),
                 ),
               ],
             );

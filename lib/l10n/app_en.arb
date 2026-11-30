@@ -401,6 +401,38 @@
       }
     }
   },
+  "auditRejectPhotos": "Reject photos",
+  "@auditRejectPhotos": {
+    "description": "Label of the admin audit sheet's reject button and the title of the reject dialog."
+  },
+  "auditApprovePhotos": "Approve photos",
+  "@auditApprovePhotos": {
+    "description": "Label of the admin audit sheet's approve button and the title of the approve confirmation dialog."
+  },
+  "auditProcessing": "Processing...",
+  "@auditProcessing": {
+    "description": "Approve button label on the admin audit sheet while the request is in flight."
+  },
+  "auditCancel": "Cancel",
+  "@auditCancel": {
+    "description": "Cancel button in the admin audit sheet's approve and reject dialogs."
+  },
+  "auditConfirm": "Confirm",
+  "@auditConfirm": {
+    "description": "Confirm button in the admin audit sheet's approve dialog."
+  },
+  "auditConfirmReject": "Confirm Reject",
+  "@auditConfirmReject": {
+    "description": "Confirm button in the admin audit sheet's reject dialog."
+  },
+  "auditRejectPrompt": "Tell the lister why the photos were rejected:",
+  "@auditRejectPrompt": {
+    "description": "Prompt above the reason field in the admin audit sheet's reject dialog."
+  },
+  "auditRejectHint": "e.g. Blurry or misleading photos",
+  "@auditRejectHint": {
+    "description": "Hint text in the reject dialog's reason field, giving an example reason."
+  },
   "marketPriceGaugeSemantics": "Price position: {percent}% of comparable listings are priced at or below this one.",
   "@marketPriceGaugeSemantics": {
     "description": "Screen-reader label for the price-position gauge on the market price card. percent is the whole-number share (0-100) of comparable listings whose price is at or below this listing's price.",
