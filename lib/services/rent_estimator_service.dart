@@ -21,24 +21,10 @@ enum MarketRating {
         _ => MarketRating.unknown,
       };
 
-  String get label => switch (this) {
-        MarketRating.greatDeal => 'Great Deal',
-        MarketRating.fairPrice => 'Fair Market Price',
-        MarketRating.aboveMarket => 'Above Average',
-        MarketRating.unknown => 'Unknown',
-      };
-
   String get emoji => switch (this) {
         MarketRating.greatDeal => '🔥',
         MarketRating.fairPrice => '✓',
         MarketRating.aboveMarket => '📈',
-        MarketRating.unknown => '',
-      };
-
-  String get subtitle => switch (this) {
-        MarketRating.greatDeal => 'This rent is below the area median — strong value for tenants.',
-        MarketRating.fairPrice => 'This rent aligns with comparable listings in the neighborhood.',
-        MarketRating.aboveMarket => 'This rent is above most comparables — premium positioning.',
         MarketRating.unknown => '',
       };
 

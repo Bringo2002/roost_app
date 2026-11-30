@@ -29,6 +29,7 @@ Property _property() {
 RentEstimate _estimate({
   double percentile = 0.73,
   MarketRating rating = MarketRating.greatDeal,
+  int comparableCount = 18,
   List<ValueDriver> drivers = const [
     ValueDriver(label: 'Parking', impact: '+5-10%', isPositive: true),
     ValueDriver(label: 'Missing Water Tank', impact: '-5-8%', isPositive: false),
@@ -41,7 +42,7 @@ RentEstimate _estimate({
     rating: rating,
     percentile: percentile,
     valueDrivers: drivers,
-    comparableCount: 18,
+    comparableCount: comparableCount,
   );
 }
 
@@ -57,7 +58,12 @@ Future<void> _pumpCard(
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: SingleChildScrollView(
-          child: MarketPriceIndexCard(property: _property(), estimator: (_) async => estimate),
+          child: MarketPriceIndexCard(
+            // A fresh State per pump, so a test can render several estimates in a row.
+            key: UniqueKey(),
+            property: _property(),
+            estimator: (_) async => estimate,
+          ),
         ),
       ),
     ),
@@ -77,8 +83,8 @@ void main() {
         isSemantics(label: 'Market Price Analysis', isHeader: true),
       );
       expect(
-        tester.getSemantics(find.bySemanticsLabel('VALUE DRIVERS')),
-        isSemantics(label: 'VALUE DRIVERS', isHeader: true),
+        tester.getSemantics(find.bySemanticsLabel('Value drivers')),
+        isSemantics(label: 'Value drivers', isHeader: true),
       );
       handle.dispose();
     });
@@ -132,6 +138,7 @@ void main() {
       expect(find.bySemanticsLabel('Neighborhood Average'), findsNothing);
       expect(find.bySemanticsLabel('Higher'), findsNothing);
       expect(find.bySemanticsLabel('PRICE POSITION'), findsNothing);
+      expect(find.bySemanticsLabel('Price position'), findsNothing);
       handle.dispose();
     });
 
@@ -177,6 +184,108 @@ void main() {
       await _pumpCard(tester, estimate: _estimate(drivers: const []));
 
       expect(find.text('VALUE DRIVERS'), findsNothing);
+    });
+  });
+
+  group('MarketPriceIndexCard pin text', () {
+    testWidgets('is a plain percentage, never an English ordinal', (tester) async {
+      await _pumpCard(tester, estimate: _estimate(percentile: 0.73));
+
+      expect(find.text('73%'), findsOneWidget);
+      expect(find.text('73th'), findsNothing);
+    });
+
+    testWidgets('1, 2 and 3 no longer read as "1th", "2th", "3th"', (tester) async {
+      for (final pct in const [1, 2, 3, 21]) {
+        await _pumpCard(tester, estimate: _estimate(percentile: pct / 100));
+        expect(find.text('$pct%'), findsOneWidget);
+        expect(find.text('${pct}th'), findsNothing);
+      }
+    });
+  });
+
+  group('MarketPriceIndexCard text', () {
+    testWidgets('shows the English title, comps badge, gauge labels and chips', (tester) async {
+      await _pumpCard(tester, estimate: _estimate());
+
+      expect(find.text('Market Price Analysis'), findsOneWidget);
+      expect(find.text('18 comps'), findsOneWidget);
+      expect(find.text('PRICE POSITION'), findsOneWidget);
+      expect(find.text('VALUE DRIVERS'), findsOneWidget);
+      expect(find.text('Low'), findsOneWidget);
+      expect(find.text('Median'), findsOneWidget);
+      expect(find.text('High'), findsOneWidget);
+    });
+
+    testWidgets('a single comparable reads "1 comp"', (tester) async {
+      await _pumpCard(tester, estimate: _estimate(comparableCount: 1));
+
+      expect(find.text('1 comp'), findsOneWidget);
+    });
+
+    testWidgets('each rating has its own English title and explanation', (tester) async {
+      const expected = {
+        MarketRating.greatDeal: ('Great Deal', 'This rent is below the area median — strong value for tenants.'),
+        MarketRating.fairPrice: ('Fair Market Price', 'This rent aligns with comparable listings in the neighborhood.'),
+        MarketRating.aboveMarket: ('Above Average', 'This rent is above most comparables — premium positioning.'),
+      };
+      for (final entry in expected.entries) {
+        await _pumpCard(tester, estimate: _estimate(rating: entry.key));
+        expect(find.text(entry.value.$1), findsOneWidget, reason: '${entry.key}');
+        expect(find.text(entry.value.$2), findsOneWidget, reason: '${entry.key}');
+      }
+    });
+
+    testWidgets('the not-enough-data message is localized', (tester) async {
+      await _pumpCard(tester, estimate: null);
+      expect(
+        find.text('Not enough comparable listings in this area yet to generate a market estimate.'),
+        findsOneWidget,
+      );
+
+      await _pumpCard(tester, estimate: null, locale: const Locale('sw'));
+      expect(find.text('Uchambuzi wa Bei ya Soko'), findsOneWidget);
+      expect(
+        find.text('Bado hakuna mali za kutosha zinazofanana katika eneo hili kutoa makadirio ya soko.'),
+        findsOneWidget,
+      );
+      expect(find.text('Market Price Analysis'), findsNothing);
+    });
+
+    testWidgets('everything the app owns is Swahili; backend driver text is kept as sent', (tester) async {
+      await _pumpCard(tester, estimate: _estimate(), locale: const Locale('sw'));
+
+      expect(find.text('Uchambuzi wa Bei ya Soko'), findsOneWidget);
+      expect(find.text('mali 18 za kulinganisha'), findsOneWidget);
+      expect(find.text('Ofa Nzuri Sana'), findsOneWidget);
+      expect(find.text('Kodi hii iko chini ya wastani wa eneo — thamani kubwa kwa wapangaji.'), findsOneWidget);
+      expect(find.text('NAFASI YA BEI'), findsOneWidget);
+      expect(find.text('Chini zaidi'), findsOneWidget);
+      expect(find.text('Wastani wa Mtaa'), findsOneWidget);
+      expect(find.text('Juu zaidi'), findsOneWidget);
+      expect(find.text('Chini'), findsOneWidget);
+      expect(find.text('Kati'), findsOneWidget);
+      expect(find.text('Juu'), findsOneWidget);
+      expect(find.text('VICHOCHEO VYA THAMANI'), findsOneWidget);
+      // Driver names and impacts come from the backend.
+      expect(find.text('Parking'), findsOneWidget);
+
+      expect(find.text('Great Deal'), findsNothing);
+      expect(find.text('Neighborhood Average'), findsNothing);
+      expect(find.text('18 comps'), findsNothing);
+      expect(find.text('VALUE DRIVERS'), findsNothing);
+    });
+
+    testWidgets('the heading and chips are read in Swahili by a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      await _pumpCard(tester, estimate: _estimate(), locale: const Locale('sw'));
+
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Vichocheo vya thamani')),
+        isSemantics(label: 'Vichocheo vya thamani', isHeader: true),
+      );
+      expect(find.bySemanticsLabel(RegExp(r'^Chini\s+.*30,000$')), findsOneWidget);
+      handle.dispose();
     });
   });
 }
