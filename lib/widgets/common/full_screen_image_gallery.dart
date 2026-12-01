@@ -48,6 +48,10 @@ class FullScreenImageGallery extends StatefulWidget {
   });
 
   final List<String> imageUrls;
+
+  /// How many photos the viewer pages through.
+  int get photoCount => imageUrls.length;
+
   final int initialIndex;
   final bool initialCoverMode;
 
@@ -120,7 +124,7 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex.clamp(0, widget.imageUrls.length - 1);
+    _currentIndex = widget.initialIndex.clamp(0, widget.photoCount - 1);
     _isCoverMode = widget.initialCoverMode;
     _pageController = PageController(initialPage: _currentIndex);
     _transformationController = TransformationController();
@@ -233,10 +237,10 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
     });
   }
 
-  Widget _buildPhoto(String url) {
+  Widget _buildPhoto(int index) {
     return SizedBox.expand(
       child: CachedNetworkImage(
-        imageUrl: url,
+        imageUrl: widget.imageUrls[index],
         width: double.infinity,
         height: double.infinity,
         fit: _isCoverMode ? BoxFit.cover : BoxFit.contain,
@@ -248,18 +252,23 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
             semanticsLabel: AppLocalizations.of(context)!.photoViewerLoading,
           ),
         ),
-        errorWidget: (context, url, error) => Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.broken_image_outlined, color: AppColors.grey400, size: 48),
-            const SizedBox(height: 8),
-            Text(
-              AppLocalizations.of(context)!.photoViewerLoadFailed,
-              style: const TextStyle(color: AppColors.grey400, fontSize: 13),
-            ),
-          ],
-        ),
+        errorWidget: (context, url, error) => _buildLoadError(context),
       ),
+    );
+  }
+
+  // Shown in place of a photo that could not be loaded.
+  Widget _buildLoadError(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        const Icon(Icons.broken_image_outlined, color: AppColors.grey400, size: 48),
+        const SizedBox(height: 8),
+        Text(
+          AppLocalizations.of(context)!.photoViewerLoadFailed,
+          style: const TextStyle(color: AppColors.grey400, fontSize: 13),
+        ),
+      ],
     );
   }
 
@@ -304,7 +313,7 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
   Widget _buildPhotoPager() {
     return PageView.builder(
       controller: _pageController,
-      itemCount: widget.imageUrls.length,
+      itemCount: widget.photoCount,
       onPageChanged: (index) {
         setState(() {
           _currentIndex = index;
@@ -313,7 +322,6 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
         widget.onPhotoChanged?.call(index);
       },
       itemBuilder: (context, index) {
-        final url = widget.imageUrls[index];
         return GestureDetector(
           onDoubleTap: _toggleFitMode,
           child: InteractiveViewer(
@@ -322,8 +330,8 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
             maxScale: 5.0,
             child: Semantics(
               image: true,
-              label: AppLocalizations.of(context)!.photoPositionLabel(index + 1, widget.imageUrls.length),
-              child: _withHero(index, _buildPhoto(url)),
+              label: AppLocalizations.of(context)!.photoPositionLabel(index + 1, widget.photoCount),
+              child: _withHero(index, _buildPhoto(index)),
             ),
           ),
         );
@@ -346,7 +354,7 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
             ),
             Row(
               children: [
-                if (widget.imageUrls.length > 1)
+                if (widget.photoCount > 1)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     margin: const EdgeInsets.only(right: 8),
@@ -356,11 +364,11 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
                       border: Border.all(color: AppColors.mediaChipBorder, width: 0.5),
                     ),
                     child: Semantics(
-                      label: l10n.mediaPositionLabel(_currentIndex + 1, widget.imageUrls.length),
+                      label: l10n.mediaPositionLabel(_currentIndex + 1, widget.photoCount),
                       liveRegion: true,
                       excludeSemantics: true,
                       child: Text(
-                        '${_currentIndex + 1} / ${widget.imageUrls.length}',
+                        '${_currentIndex + 1} / ${widget.photoCount}',
                         style: const TextStyle(
                           color: AppColors.white,
                           fontSize: 13,
