@@ -1,3 +1,6 @@
+import 'dart:typed_data';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -36,6 +39,7 @@ Future<_Harness> _openViewer(
   WidgetTester tester, {
   bool reduceMotion = false,
   Object Function(int index)? heroTagFor,
+  List<Uint8List>? memoryImages,
 }) async {
   final harness = _Harness();
   await tester.pumpWidget(
@@ -49,12 +53,18 @@ Future<_Harness> _openViewer(
         builder: (context) => Scaffold(
           body: Center(
             child: ElevatedButton(
-              onPressed: () => FullScreenImageGallery.open(
-                context,
-                _urls,
-                onPhotoChanged: harness.changedPhotos.add,
-                heroTagFor: heroTagFor,
-              ),
+              onPressed: () => memoryImages != null
+                  ? FullScreenImageGallery.openMemory(
+                      context,
+                      memoryImages,
+                      onPhotoChanged: harness.changedPhotos.add,
+                    )
+                  : FullScreenImageGallery.open(
+                      context,
+                      _urls,
+                      onPhotoChanged: harness.changedPhotos.add,
+                      heroTagFor: heroTagFor,
+                    ),
               child: const Text('open'),
             ),
           ),
@@ -168,6 +178,44 @@ void main() {
       await _openViewer(tester);
 
       expect(find.byType(Hero), findsNothing);
+    });
+  });
+
+  group('FullScreenImageGallery memory photos', () {
+    final photos = [Uint8List.fromList([1, 2, 3]), Uint8List.fromList([4, 5, 6])];
+
+    testWidgets('are drawn from memory, never through the cached network image',
+        (tester) async {
+      await _openViewer(tester, memoryImages: photos);
+
+      expect(find.byType(CachedNetworkImage), findsNothing);
+      expect(tester.widget<Image>(find.byType(Image)).image, isA<MemoryImage>());
+    });
+
+    testWidgets('swipe like network photos and report the new index',
+        (tester) async {
+      final harness = await _openViewer(tester, memoryImages: photos);
+      expect(find.text('1 / 2'), findsOneWidget);
+
+      await tester.fling(find.byType(PageView), const Offset(-300, 0), 1000);
+      await tester.pumpAndSettle();
+
+      expect(find.text('2 / 2'), findsOneWidget);
+      expect(harness.changedPhotos, [1]);
+    });
+
+    testWidgets('a single photo shows no counter', (tester) async {
+      await _openViewer(tester, memoryImages: [photos.first]);
+
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.textContaining(' / '), findsNothing);
+    });
+
+    testWidgets('openMemory with no photos opens nothing', (tester) async {
+      final harness = await _openViewer(tester, memoryImages: const []);
+
+      expect(find.byType(FullScreenImageGallery), findsNothing);
+      expect(harness.pops, 0);
     });
   });
 }
