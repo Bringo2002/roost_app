@@ -85,7 +85,9 @@ class LandlordPropertyCard extends StatelessWidget {
                       width: 84,
                       height: 84,
                       child: PropertyImage(
-                        imageUrls: [if (property.imageUrl != null) property.imageUrl!],
+                        imageUrls: [
+                          if (property.imageUrl != null) property.imageUrl!
+                        ],
                         width: 84,
                         height: 84,
                       ),
@@ -176,7 +178,9 @@ class LandlordPropertyCard extends StatelessWidget {
                   Text(
                     isDraft
                         ? 'Not published yet'
-                        : (formattedDate != null ? 'Listed $formattedDate' : 'Listed recently'),
+                        : (formattedDate != null
+                            ? 'Listed $formattedDate'
+                            : 'Listed recently'),
                     style: AppTextStyles.caption.copyWith(
                       color: AppColors.textTertiary,
                       fontSize: 12,
@@ -185,13 +189,16 @@ class LandlordPropertyCard extends StatelessWidget {
                   const Spacer(),
                   if (isDraft)
                     TextButton.icon(
-                      onPressed: isBusy ? null : () {
-                        HapticFeedback.lightImpact();
-                        onPublish();
-                      },
+                      onPressed: isBusy
+                          ? null
+                          : () {
+                              HapticFeedback.lightImpact();
+                              onPublish();
+                            },
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.warning,
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 4),
                         minimumSize: Size.zero,
                         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                       ),
@@ -199,12 +206,14 @@ class LandlordPropertyCard extends StatelessWidget {
                           ? const SizedBox(
                               width: 12,
                               height: 12,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.warning),
+                              child: CircularProgressIndicator(
+                                  strokeWidth: 2, color: AppColors.warning),
                             )
                           : const Icon(Icons.publish_rounded, size: 14),
                       label: const Text(
                         'Publish',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.bold),
                       ),
                     )
                   else
@@ -217,7 +226,8 @@ class LandlordPropertyCard extends StatelessWidget {
                         backgroundColor: AppColors.surfaceRaised,
                         foregroundColor: Colors.white,
                         elevation: 0,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 6),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                           side: BorderSide(color: AppColors.border),
@@ -227,7 +237,8 @@ class LandlordPropertyCard extends StatelessWidget {
                       icon: const Icon(Icons.people_outline_rounded, size: 14),
                       label: const Text(
                         'Applications',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w600),
                       ),
                     ),
                 ],
@@ -237,17 +248,21 @@ class LandlordPropertyCard extends StatelessWidget {
               if (isPublished && !property.gpsVerified) ...[
                 const SizedBox(height: 10),
                 InkWell(
-                  onTap: isBusy ? null : () {
-                    HapticFeedback.lightImpact();
-                    onVerifyGps();
-                  },
+                  onTap: isBusy
+                      ? null
+                      : () {
+                          HapticFeedback.lightImpact();
+                          onVerifyGps();
+                        },
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       color: AppColors.warning.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.warning.withValues(alpha: 0.3)),
+                      border: Border.all(
+                          color: AppColors.warning.withValues(alpha: 0.3)),
                     ),
                     child: Row(
                       children: [
@@ -255,10 +270,12 @@ class LandlordPropertyCard extends StatelessWidget {
                           const SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.warning),
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: AppColors.warning),
                           )
                         else
-                          const Icon(Icons.my_location_rounded, color: AppColors.warning, size: 15),
+                          const Icon(Icons.my_location_rounded,
+                              color: AppColors.warning, size: 15),
                         const SizedBox(width: 8),
                         const Expanded(
                           child: Text(
@@ -270,7 +287,8 @@ class LandlordPropertyCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.warning, size: 16),
+                        const Icon(Icons.chevron_right_rounded,
+                            color: AppColors.warning, size: 16),
                       ],
                     ),
                   ),
@@ -281,7 +299,8 @@ class LandlordPropertyCard extends StatelessWidget {
               if (!property.isDirectLandlord) ...[
                 const SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
                     color: property.landlordEndorsed
                         ? AppColors.verified.withValues(alpha: 0.08)
@@ -330,7 +349,8 @@ class LandlordPropertyCard extends StatelessWidget {
                         },
                         borderRadius: BorderRadius.circular(6),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
                             color: property.landlordEndorsed
                                 ? AppColors.verified
@@ -349,7 +369,9 @@ class LandlordPropertyCard extends StatelessWidget {
                               ),
                               const SizedBox(width: 4),
                               Text(
-                                property.landlordEndorsed ? 'View Badge' : 'Send Link',
+                                property.landlordEndorsed
+                                    ? 'View Badge'
+                                    : 'Send Link',
                                 style: const TextStyle(
                                   color: Colors.black,
                                   fontSize: 10,
@@ -374,7 +396,8 @@ class LandlordPropertyCard extends StatelessWidget {
                   Row(
                     children: [
                       IconButton(
-                        icon: const Icon(Icons.edit_outlined, color: AppColors.textSecondary, size: 20),
+                        icon: const Icon(Icons.edit_outlined,
+                            color: AppColors.textSecondary, size: 20),
                         tooltip: 'Edit listing',
                         onPressed: () {
                           HapticFeedback.selectionClick();
@@ -385,12 +408,15 @@ class LandlordPropertyCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 12),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline_rounded, color: AppColors.destructive, size: 20),
+                        icon: const Icon(Icons.delete_outline_rounded,
+                            color: AppColors.destructive, size: 20),
                         tooltip: 'Delete listing',
-                        onPressed: isBusy ? null : () {
-                          HapticFeedback.lightImpact();
-                          onDelete();
-                        },
+                        onPressed: isBusy
+                            ? null
+                            : () {
+                                HapticFeedback.lightImpact();
+                                onDelete();
+                              },
                         constraints: const BoxConstraints(),
                         padding: const EdgeInsets.all(6),
                       ),
@@ -401,7 +427,9 @@ class LandlordPropertyCard extends StatelessWidget {
                       Text(
                         property.available ? 'Available' : 'Rented',
                         style: TextStyle(
-                          color: property.available ? AppColors.accent : AppColors.textTertiary,
+                          color: property.available
+                              ? AppColors.accent
+                              : AppColors.textTertiary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -415,10 +443,12 @@ class LandlordPropertyCard extends StatelessWidget {
                           activeTrackColor: AppColors.accent,
                           inactiveThumbColor: AppColors.grey500,
                           inactiveTrackColor: AppColors.surfaceRaised,
-                          onChanged: isBusy ? null : (val) {
-                            HapticFeedback.selectionClick();
-                            onToggleAvailability(val);
-                          },
+                          onChanged: isBusy
+                              ? null
+                              : (val) {
+                                  HapticFeedback.selectionClick();
+                                  onToggleAvailability(val);
+                                },
                         ),
                       ),
                     ],
@@ -443,7 +473,10 @@ class LandlordPropertyCard extends StatelessWidget {
         ),
         child: const Text(
           'DRAFT',
-          style: TextStyle(color: AppColors.warning, fontSize: 10, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: AppColors.warning,
+              fontSize: 10,
+              fontWeight: FontWeight.bold),
         ),
       );
     }
@@ -462,7 +495,10 @@ class LandlordPropertyCard extends StatelessWidget {
             SizedBox(width: 3),
             Text(
               'VERIFIED',
-              style: TextStyle(color: AppColors.verified, fontSize: 10, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                  color: AppColors.verified,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold),
             ),
           ],
         ),
@@ -473,11 +509,15 @@ class LandlordPropertyCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.textSecondary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: AppColors.textSecondary.withValues(alpha: 0.3), width: 1),
+        border: Border.all(
+            color: AppColors.textSecondary.withValues(alpha: 0.3), width: 1),
       ),
       child: const Text(
         'LIVE',
-        style: TextStyle(color: AppColors.textSecondary, fontSize: 10, fontWeight: FontWeight.bold),
+        style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 10,
+            fontWeight: FontWeight.bold),
       ),
     );
   }

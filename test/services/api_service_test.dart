@@ -50,7 +50,8 @@ void main() {
       );
 
   group('request building', () {
-    test('GET targets the base URL with JSON and bearer-token headers', () async {
+    test('GET targets the base URL with JSON and bearer-token headers',
+        () async {
       final requests = capture();
 
       await ApiService.get('/api/ping');
@@ -166,7 +167,8 @@ void main() {
     // A non-JSON body is infrastructure noise (e.g. a proxy's HTML error
     // page), not something to show a user.
     test('does not show a non-JSON body, naming the status instead', () async {
-      respondWith(502, '<html><body>Application failed to respond</body></html>');
+      respondWith(
+          502, '<html><body>Application failed to respond</body></html>');
 
       await expectLater(
         ApiService.get('/api/x'),
@@ -223,11 +225,13 @@ void main() {
     });
 
     test('is null when no response arrived', () async {
-      ApiService.client = MockClient((_) async => throw const SocketException('offline'));
+      ApiService.client =
+          MockClient((_) async => throw const SocketException('offline'));
 
       await expectLater(
         ApiService.get('/api/x'),
-        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', isNull)),
+        throwsA(isA<ApiException>()
+            .having((e) => e.statusCode, 'statusCode', isNull)),
       );
     });
   });
@@ -245,7 +249,8 @@ void main() {
       await expectLater(ApiService.get('/api/x'), apiError('Not your listing'));
     });
 
-    test('uses the generic permission message when the body is empty', () async {
+    test('uses the generic permission message when the body is empty',
+        () async {
       respondWith(403);
 
       await expectLater(
@@ -254,7 +259,8 @@ void main() {
       );
     });
 
-    test('uses the generic permission message when the JSON has no message', () async {
+    test('uses the generic permission message when the JSON has no message',
+        () async {
       respondWith(403, '{}');
 
       await expectLater(
@@ -275,13 +281,16 @@ void main() {
 
   group('transport failures', () {
     test('maps SocketException to "No internet connection"', () async {
-      ApiService.client = MockClient((_) async => throw const SocketException('offline'));
+      ApiService.client =
+          MockClient((_) async => throw const SocketException('offline'));
 
-      await expectLater(ApiService.get('/api/x'), apiError('No internet connection'));
+      await expectLater(
+          ApiService.get('/api/x'), apiError('No internet connection'));
     });
 
     test('maps TimeoutException to a timeout message', () async {
-      ApiService.client = MockClient((_) async => throw TimeoutException('slow'));
+      ApiService.client =
+          MockClient((_) async => throw TimeoutException('slow'));
 
       await expectLater(
         ApiService.get('/api/x'),
@@ -290,7 +299,8 @@ void main() {
     });
 
     test('maps any other client error to a generic message', () async {
-      ApiService.client = MockClient((_) async => throw http.ClientException('boom'));
+      ApiService.client =
+          MockClient((_) async => throw http.ClientException('boom'));
 
       await expectLater(
         ApiService.get('/api/x'),
@@ -321,7 +331,9 @@ void main() {
       final seen = <String?>[];
       ApiService.client = MockClient((request) async {
         seen.add(request.headers['Authorization']);
-        return seen.length == 1 ? http.Response('', 401) : http.Response('{"ok": true}', 200);
+        return seen.length == 1
+            ? http.Response('', 401)
+            : http.Response('{"ok": true}', 200);
       });
 
       expect(await ApiService.get('/api/me'), {'ok': true});
@@ -367,7 +379,8 @@ void main() {
     });
 
     test('passes an ApiException message through unchanged', () {
-      expect(ApiException('No internet connection').toUserMessage(), 'No internet connection');
+      expect(ApiException('No internet connection').toUserMessage(),
+          'No internet connection');
     });
 
     test('falls back when the text is empty', () {
@@ -375,7 +388,8 @@ void main() {
     });
 
     test('falls back for an object with no readable text', () {
-      expect(Object().toUserMessage(), 'Something went wrong. Please try again.');
+      expect(
+          Object().toUserMessage(), 'Something went wrong. Please try again.');
     });
 
     test('uses a custom fallback when given one', () {
@@ -415,11 +429,10 @@ void main() {
                 'Give your listing a title. Enter a valid monthly rent.',
               )
               .having(
-                (e) => e.violations.map((v) => v.code).toList(),
-                'codes',
-                ['TITLE_REQUIRED', 'PRICE_INVALID'],
-              )
-              .having((e) => e.violations.first.field, 'first field', 'title'),
+            (e) => e.violations.map((v) => v.code).toList(),
+            'codes',
+            ['TITLE_REQUIRED', 'PRICE_INVALID'],
+          ).having((e) => e.violations.first.field, 'first field', 'title'),
         ),
       );
     });

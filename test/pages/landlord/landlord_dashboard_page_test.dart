@@ -67,13 +67,15 @@ Map<String, dynamic> _page({
 }
 
 http.Response _json(Object body, [int statusCode = 200]) =>
-    http.Response(jsonEncode(body), statusCode, headers: {'content-type': 'application/json'});
+    http.Response(jsonEncode(body), statusCode,
+        headers: {'content-type': 'application/json'});
 
 /// verify-gps returns the FULL PropertyResponseDto shape (via
 /// PropertyResponseDto.forOwner), not the slim v2 list-item shape the
 /// page's rows are normally populated from -- Property.fromJson handles
 /// both uniformly, so adopting one of these into _myListings is safe.
-Map<String, dynamic> _fullProperty({required int id, bool verified = false, bool gpsVerified = true}) {
+Map<String, dynamic> _fullProperty(
+    {required int id, bool verified = false, bool gpsVerified = true}) {
   return {
     'id': id,
     'title': 'Listing',
@@ -94,17 +96,17 @@ Map<String, dynamic> _fullProperty({required int id, bool verified = false, bool
 /// landlord_verification_hub_page_test.dart on why this couldn't be
 /// checked against the real `geolocator` package source here.
 Position _fakePosition() => Position(
-  latitude: -1.286389,
-  longitude: 36.817223,
-  timestamp: DateTime(2026),
-  accuracy: 5,
-  altitude: 0,
-  altitudeAccuracy: 0,
-  heading: 0,
-  headingAccuracy: 0,
-  speed: 0,
-  speedAccuracy: 0,
-);
+      latitude: -1.286389,
+      longitude: 36.817223,
+      timestamp: DateTime(2026),
+      accuracy: 5,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0,
+    );
 
 void main() {
   setUp(() {
@@ -129,7 +131,10 @@ void main() {
       expect(request.url.path, '/api/v2/properties/my-listings');
       expect(request.url.queryParameters['page'], '0');
       expect(request.url.queryParameters['filter'], 'ALL');
-      return _json(_page(items: [_item(id: 1, title: 'Cozy Bedsitter')], total: 1, available: 1));
+      return _json(_page(
+          items: [_item(id: 1, title: 'Cozy Bedsitter')],
+          total: 1,
+          available: 1));
     });
 
     await tester.pumpWidget(wrap(const LandlordDashboardPage()));
@@ -138,7 +143,8 @@ void main() {
     expect(find.text('Cozy Bedsitter'), findsOneWidget);
   });
 
-  testWidgets('shows the retry error state when the first page fails', (tester) async {
+  testWidgets('shows the retry error state when the first page fails',
+      (tester) async {
     ApiService.client = MockClient((request) async => http.Response('', 500));
 
     await tester.pumpWidget(wrap(const LandlordDashboardPage()));
@@ -169,12 +175,14 @@ void main() {
     expect(find.text('Should Not Render'), findsNothing);
   });
 
-  testWidgets('tapping Retry reloads after a failed first page', (tester) async {
+  testWidgets('tapping Retry reloads after a failed first page',
+      (tester) async {
     var callCount = 0;
     ApiService.client = MockClient((request) async {
       callCount++;
       if (callCount == 1) return http.Response('', 500);
-      return _json(_page(items: [_item(id: 1, title: 'Recovered')], total: 1, available: 1));
+      return _json(_page(
+          items: [_item(id: 1, title: 'Recovered')], total: 1, available: 1));
     });
 
     await tester.pumpWidget(wrap(const LandlordDashboardPage()));
@@ -188,7 +196,9 @@ void main() {
     expect(callCount, 2);
   });
 
-  testWidgets('toggling an unavailable listing back on sends the PATCH body and flips the switch with no reload', (
+  testWidgets(
+      'toggling an unavailable listing back on sends the PATCH body and flips the switch with no reload',
+      (
     tester,
   ) async {
     var getCallCount = 0;
@@ -196,9 +206,11 @@ void main() {
     ApiService.client = MockClient((request) async {
       if (request.method == 'GET') {
         getCallCount++;
-        return _json(_page(items: [_item(id: 1, available: false)], total: 1, rented: 1));
+        return _json(_page(
+            items: [_item(id: 1, available: false)], total: 1, rented: 1));
       }
-      if (request.method == 'PATCH' && request.url.path.endsWith('/availability')) {
+      if (request.method == 'PATCH' &&
+          request.url.path.endsWith('/availability')) {
         patchedBody = jsonDecode(request.body) as Map<String, dynamic>;
         return _json({});
       }
@@ -224,10 +236,13 @@ void main() {
     expect(getCallCount, 1);
   });
 
-  testWidgets('turning availability off asks for confirmation; Cancel sends no request', (tester) async {
+  testWidgets(
+      'turning availability off asks for confirmation; Cancel sends no request',
+      (tester) async {
     ApiService.client = MockClient((request) async {
       if (request.method == 'GET') {
-        return _json(_page(items: [_item(id: 1, available: true)], total: 1, available: 1));
+        return _json(_page(
+            items: [_item(id: 1, available: true)], total: 1, available: 1));
       }
       fail('unexpected request: ${request.method} ${request.url}');
     });
@@ -245,12 +260,15 @@ void main() {
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
   });
 
-  testWidgets('confirming "Mark as Rented" sends the PATCH; a failed toggle reverts and shows a snackbar', (
+  testWidgets(
+      'confirming "Mark as Rented" sends the PATCH; a failed toggle reverts and shows a snackbar',
+      (
     tester,
   ) async {
     ApiService.client = MockClient((request) async {
       if (request.method == 'GET') {
-        return _json(_page(items: [_item(id: 1, available: true)], total: 1, available: 1));
+        return _json(_page(
+            items: [_item(id: 1, available: true)], total: 1, available: 1));
       }
       if (request.method == 'PATCH') return http.Response('server error', 500);
       fail('unexpected request: ${request.method} ${request.url}');
@@ -269,11 +287,15 @@ void main() {
     expect(find.textContaining('Failed'), findsOneWidget);
   });
 
-  testWidgets('deleting a listing confirms, sends DELETE, and removes the row', (tester) async {
+  testWidgets('deleting a listing confirms, sends DELETE, and removes the row',
+      (tester) async {
     var deleteCalled = false;
     ApiService.client = MockClient((request) async {
       if (request.method == 'GET') {
-        return _json(_page(items: [_item(id: 1, title: 'To Be Deleted')], total: 1, available: 1));
+        return _json(_page(
+            items: [_item(id: 1, title: 'To Be Deleted')],
+            total: 1,
+            available: 1));
       }
       if (request.method == 'DELETE') {
         deleteCalled = true;
@@ -297,7 +319,9 @@ void main() {
     expect(find.text('To Be Deleted'), findsNothing);
   });
 
-  testWidgets('verifying GPS adopts the response, including a server-recomputed verified flag', (tester) async {
+  testWidgets(
+      'verifying GPS adopts the response, including a server-recomputed verified flag',
+      (tester) async {
     LocationService.getCurrentPositionOverride = () async => _fakePosition();
     var getCallCount = 0;
     Map<String, dynamic>? postedBody;
@@ -306,10 +330,15 @@ void main() {
       if (request.method == 'GET') {
         getCallCount++;
         return _json(
-          _page(items: [_item(id: 1, status: 'PUBLISHED')], total: 1, available: 1, verified: 0),
+          _page(
+              items: [_item(id: 1, status: 'PUBLISHED')],
+              total: 1,
+              available: 1,
+              verified: 0),
         );
       }
-      if (request.method == 'POST' && request.url.path.endsWith('/verify-gps')) {
+      if (request.method == 'POST' &&
+          request.url.path.endsWith('/verify-gps')) {
         postedBody = jsonDecode(request.body) as Map<String, dynamic>;
         // GPS was the last of three checks (phone + photos already
         // done) -- the server's response reflects BOTH flags flipping

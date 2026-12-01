@@ -7,13 +7,15 @@ void main() {
 
   group('LocationService.distanceKm', () {
     test('is ~0 for the same point', () {
-      final km = LocationService.distanceKm(-1.286389, 36.817223, -1.286389, 36.817223);
+      final km = LocationService.distanceKm(
+          -1.286389, 36.817223, -1.286389, 36.817223);
       expect(km, closeTo(0, 0.001));
     });
 
     test('matches the known Nairobi CBD -> JKIA distance (~15-17 km)', () {
       // Nairobi CBD to Jomo Kenyatta International Airport.
-      final km = LocationService.distanceKm(-1.286389, 36.817223, -1.319167, 36.927222);
+      final km = LocationService.distanceKm(
+          -1.286389, 36.817223, -1.319167, 36.927222);
       expect(km, greaterThan(10));
       expect(km, lessThan(20));
     });
@@ -51,7 +53,9 @@ void main() {
     });
   });
 
-  group('LocationService graceful degradation (no platform available in unit tests)', () {
+  group(
+      'LocationService graceful degradation (no platform available in unit tests)',
+      () {
     // These calls hit Geolocator/geocoding platform channels that have no
     // mock handler registered in a plain `flutter test` run, which is
     // exactly the same failure shape as "permission denied" or "location
@@ -66,21 +70,27 @@ void main() {
       expect(await LocationService.getCurrentPosition(), isNull);
     });
 
-    test('getNeighborhoodName() resolves to null instead of throwing', () async {
+    test('getNeighborhoodName() resolves to null instead of throwing',
+        () async {
       expect(await LocationService.getNeighborhoodName(), isNull);
     });
 
-    test('getNeighborhoodName() returns the cached value without touching the platform', () async {
+    test(
+        'getNeighborhoodName() returns the cached value without touching the platform',
+        () async {
       LocationService.cachedNeighborhood = 'Kilimani';
       expect(await LocationService.getNeighborhoodName(), 'Kilimani');
     });
 
-    test('checkPermissionStatus() resolves to granted (its safe fallback) instead of throwing', () async {
+    test(
+        'checkPermissionStatus() resolves to granted (its safe fallback) instead of throwing',
+        () async {
       // isLocationServiceEnabled() throws here for the same reason
       // getCurrentPosition() does above; the method deliberately treats
       // "can't even check" the same as "granted" -- not claiming a
       // settings prompt would help when it has no idea whether one would.
-      expect(await LocationService.checkPermissionStatus(), LocationPermissionStatus.granted);
+      expect(await LocationService.checkPermissionStatus(),
+          LocationPermissionStatus.granted);
     });
   });
 
@@ -100,22 +110,26 @@ void main() {
 
     tearDown(() => LocationService.getCurrentPositionOverride = null);
 
-    test('verificationPayload carries the fix, its accuracy and capture time', () {
+    test('verificationPayload carries the fix, its accuracy and capture time',
+        () {
       expect(LocationService.verificationPayload(fix), {
         'latitude': -1.286389,
         'longitude': 36.817223,
         'accuracyMeters': 8.5,
-        'capturedAtEpochMs': DateTime.utc(2026, 11, 7, 9, 30).millisecondsSinceEpoch,
+        'capturedAtEpochMs':
+            DateTime.utc(2026, 11, 7, 9, 30).millisecondsSinceEpoch,
       });
     });
 
-    test('getVerificationPosition uses the test override when one is set', () async {
+    test('getVerificationPosition uses the test override when one is set',
+        () async {
       LocationService.getCurrentPositionOverride = () async => fix;
 
       expect(await LocationService.getVerificationPosition(), same(fix));
     });
 
-    test('getVerificationPosition resolves to null instead of throwing', () async {
+    test('getVerificationPosition resolves to null instead of throwing',
+        () async {
       // No platform channel in unit tests, same as getCurrentPosition().
       expect(await LocationService.getVerificationPosition(), isNull);
     });

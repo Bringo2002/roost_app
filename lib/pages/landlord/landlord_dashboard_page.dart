@@ -67,7 +67,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
   /// silently unresponsive while the request is out.
   final Set<int> _busyIds = {};
 
-  bool _isBusy(Property property) => property.id != null && _busyIds.contains(property.id);
+  bool _isBusy(Property property) =>
+      property.id != null && _busyIds.contains(property.id);
 
   final ScrollController _scrollController = ScrollController();
 
@@ -130,7 +131,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     await _fetchPage(page: _nextPage, isFirstPage: false);
   }
 
-  Future<void> _fetchPage({required int page, required bool isFirstPage}) async {
+  Future<void> _fetchPage(
+      {required int page, required bool isFirstPage}) async {
     try {
       final json = await ApiService.get(
         '/api/v2/properties/my-listings?page=$page&size=$_pageSize&filter=$_selectedFilter',
@@ -163,7 +165,10 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         if (isFirstPage) _loadError = e.toString();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(isFirstPage ? 'Failed to load listings: $e' : 'Failed to load more: $e')),
+        SnackBar(
+            content: Text(isFirstPage
+                ? 'Failed to load listings: $e'
+                : 'Failed to load more: $e')),
       );
     }
   }
@@ -232,7 +237,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.surfaceRaised,
-          title: const Text('Mark as Rented?', style: TextStyle(color: Colors.white)),
+          title: const Text('Mark as Rented?',
+              style: TextStyle(color: Colors.white)),
           content: const Text(
             'This listing will disappear from discovery. You can mark it available again anytime.',
             style: TextStyle(color: AppColors.textSecondary),
@@ -240,7 +246,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textTertiary)),
+              child: const Text('Cancel',
+                  style: TextStyle(color: AppColors.textTertiary)),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
@@ -289,7 +296,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           _myListings.insert(index.clamp(0, _myListings.length), previous);
         }
       });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed: $e')));
     } finally {
       if (mounted) setState(() => _busyIds.remove(property.id));
     }
@@ -302,7 +310,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceRaised,
-        title: const Text('Delete Listing', style: TextStyle(color: Colors.white)),
+        title:
+            const Text('Delete Listing', style: TextStyle(color: Colors.white)),
         content: const Text(
           'Are you sure you want to delete this listing?',
           style: TextStyle(color: AppColors.textSecondary),
@@ -310,10 +319,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textTertiary)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppColors.textTertiary)),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.destructive),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.destructive),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Delete'),
           ),
@@ -326,7 +337,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     final index = _myListings.indexWhere((p) => p.id == property.id);
     if (index == -1) return;
     final removed = _myListings[index];
-    final countsSnapshot = (_totalCount, _draftsCount, _availableCount, _rentedCount);
+    final countsSnapshot =
+        (_totalCount, _draftsCount, _availableCount, _rentedCount);
 
     // Remove immediately; put it back at the same spot if the delete
     // fails, rather than blocking on a reload just to show the same list
@@ -335,13 +347,16 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       _busyIds.add(property.id!);
       _myListings.removeAt(index);
       _totalCount = (_totalCount - 1).clamp(0, _totalCount);
-      if (LandlordListingOrganizer.matches(removed, LandlordListingOrganizer.filterPublished)) {
+      if (LandlordListingOrganizer.matches(
+          removed, LandlordListingOrganizer.filterPublished)) {
         _availableCount = (_availableCount - 1).clamp(0, _availableCount);
       }
-      if (LandlordListingOrganizer.matches(removed, LandlordListingOrganizer.filterDraft)) {
+      if (LandlordListingOrganizer.matches(
+          removed, LandlordListingOrganizer.filterDraft)) {
         _draftsCount = (_draftsCount - 1).clamp(0, _draftsCount);
       }
-      if (LandlordListingOrganizer.matches(removed, LandlordListingOrganizer.filterRented)) {
+      if (LandlordListingOrganizer.matches(
+          removed, LandlordListingOrganizer.filterRented)) {
         _rentedCount = (_rentedCount - 1).clamp(0, _rentedCount);
       }
     });
@@ -356,7 +371,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         _availableCount = countsSnapshot.$3;
         _rentedCount = countsSnapshot.$4;
       });
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to delete: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Failed to delete: $e')));
     } finally {
       if (mounted) setState(() => _busyIds.remove(property.id));
     }
@@ -369,7 +385,9 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     if (position == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not get your location. Check that location services are enabled.')),
+        const SnackBar(
+            content: Text(
+                'Could not get your location. Check that location services are enabled.')),
       );
       return;
     }
@@ -378,7 +396,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
 
     setState(() => _busyIds.add(property.id!));
     try {
-      final res = await ApiService.post('/api/properties/${property.id}/verify-gps',
+      final res = await ApiService.post(
+          '/api/properties/${property.id}/verify-gps',
           LocationService.verificationPayload(position));
       if (!mounted) return;
       if (index != -1) {
@@ -397,7 +416,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('📍 On-Site GPS Location Verified! Your physical presence has been confirmed at this property.'),
+          content: Text(
+              '📍 On-Site GPS Location Verified! Your physical presence has been confirmed at this property.'),
           backgroundColor: AppColors.verified,
           behavior: SnackBarBehavior.floating,
         ),
@@ -440,7 +460,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         context: context,
         builder: (ctx) => AlertDialog(
           backgroundColor: AppColors.surfaceRaised,
-          title: const Text('Could not publish', style: TextStyle(color: Colors.white)),
+          title: const Text('Could not publish',
+              style: TextStyle(color: Colors.white)),
           content: Text(
             violations.isEmpty
                 ? 'This usually means your phone isn\'t verified yet. Open the listing to verify and publish?'
@@ -448,8 +469,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
             style: TextStyle(color: AppColors.textSecondary),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Open Listing')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text('Cancel')),
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('Open Listing')),
           ],
         ),
       );
@@ -458,7 +483,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         if (!mounted) return;
         final updated = await Navigator.push<bool>(
           context,
-          MaterialPageRoute(builder: (_) => AddPropertyPage(editingProperty: full)),
+          MaterialPageRoute(
+              builder: (_) => AddPropertyPage(editingProperty: full)),
         );
         if (updated == true) _loadListings();
       }
@@ -553,7 +579,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     );
   }
 
-  Widget _buildStatItem(String label, int value, IconData icon, Color color, String filterKey) {
+  Widget _buildStatItem(
+      String label, int value, IconData icon, Color color, String filterKey) {
     final isSelected = _selectedFilter == filterKey;
 
     return InkWell(
@@ -678,7 +705,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
               color: AppColors.verifiedTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.verified_user_rounded, color: AppColors.verified, size: 24),
+            child: const Icon(Icons.verified_user_rounded,
+                color: AppColors.verified, size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -687,7 +715,10 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
               children: [
                 const Text(
                   'Landlord Verification Center',
-                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 2),
                 Text(
@@ -704,7 +735,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
               HapticFeedback.lightImpact();
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const LandlordVerificationHubPage()),
+                MaterialPageRoute(
+                    builder: (_) => const LandlordVerificationHubPage()),
               ).then((_) => _loadListings());
             },
             style: ElevatedButton.styleFrom(
@@ -712,9 +744,11 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
-            child: const Text('Manage', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+            child: const Text('Manage',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -723,7 +757,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
 
   Widget _buildSkeletonLoading() {
     return ListView.builder(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
+      padding: EdgeInsets.fromLTRB(
+          16, 16, 16, 16 + MediaQuery.of(context).padding.bottom),
       itemCount: 4,
       itemBuilder: (_, __) => const _LandlordCardSkeleton(),
     );
@@ -736,11 +771,15 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.wifi_off_rounded, color: AppColors.textTertiary, size: 56),
+            Icon(Icons.wifi_off_rounded,
+                color: AppColors.textTertiary, size: 56),
             const SizedBox(height: 14),
             const Text(
               'Couldn\'t load your listings',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 16, fontWeight: FontWeight.w600),
+              style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 6),
@@ -757,10 +796,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.accent,
                 foregroundColor: Colors.black,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10)),
               ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
-              label: const Text('Retry', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: const Text('Retry',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -777,7 +818,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.business_center_outlined, color: AppColors.textTertiary, size: 56),
+              Icon(Icons.business_center_outlined,
+                  color: AppColors.textTertiary, size: 56),
               const SizedBox(height: 14),
               Text(
                 _selectedFilter == 'ALL'
@@ -814,7 +856,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         backgroundColor: Colors.black,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text('My Listings', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: const Text('My Listings',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: _loading
           ? _buildSkeletonLoading()
@@ -844,14 +887,16 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                         SliverToBoxAdapter(child: _buildEmptyState())
                       else
                         SliverPadding(
-                          padding: EdgeInsets.fromLTRB(16, 0, 16, _hasNext ? 0 : bottomInset),
+                          padding: EdgeInsets.fromLTRB(
+                              16, 0, 16, _hasNext ? 0 : bottomInset),
                           sliver: SliverList(
                             delegate: SliverChildBuilderDelegate(
                               (context, index) {
                                 final property = displayedListings[index];
                                 return TweenAnimationBuilder<double>(
                                   tween: Tween(begin: 0.0, end: 1.0),
-                                  duration: Duration(milliseconds: 400 + (index * 50)),
+                                  duration: Duration(
+                                      milliseconds: 400 + (index * 50)),
                                   curve: Curves.easeOutCubic,
                                   builder: (context, value, child) {
                                     return Opacity(
@@ -867,11 +912,14 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                                     property: property,
                                     isBusy: _isBusy(property),
                                     onEdit: () async {
-                                      if (_isBusy(property) || property.id == null) {
+                                      if (_isBusy(property) ||
+                                          property.id == null) {
                                         return;
                                       }
-                                      setState(() => _busyIds.add(property.id!));
-                                      final full = await _fetchFullProperty(property);
+                                      setState(
+                                          () => _busyIds.add(property.id!));
+                                      final full =
+                                          await _fetchFullProperty(property);
                                       // `context` here is the SliverChildBuilderDelegate
                                       // builder's own local BuildContext (it shadows
                                       // State.context) -- guard it with its own
@@ -879,26 +927,34 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                                       // the two are unrelated as far as the analyzer
                                       // (and, in principle, actual disposal timing) go.
                                       if (!context.mounted) return;
-                                      final updated = await Navigator.push<bool>(
+                                      final updated =
+                                          await Navigator.push<bool>(
                                         context,
-                                        MaterialPageRoute(builder: (_) => AddPropertyPage(editingProperty: full)),
+                                        MaterialPageRoute(
+                                            builder: (_) => AddPropertyPage(
+                                                editingProperty: full)),
                                       );
                                       if (!context.mounted) return;
-                                      setState(() => _busyIds.remove(property.id));
+                                      setState(
+                                          () => _busyIds.remove(property.id));
                                       if (updated == true) _loadListings();
                                     },
                                     onDelete: () => _deleteListing(property),
-                                    onToggleAvailability: (_) => _toggleAvailability(property),
+                                    onToggleAvailability: (_) =>
+                                        _toggleAvailability(property),
                                     onPublish: () => _publishDraft(property),
-                                    onViewApplications: () => _viewApplications(property),
+                                    onViewApplications: () =>
+                                        _viewApplications(property),
                                     onVerifyGps: () => _verifyGps(property),
-                                    onShareEndorsement: () => _shareLandlordEndorsement(property),
+                                    onShareEndorsement: () =>
+                                        _shareLandlordEndorsement(property),
                                     onViewEndorsementBadge: () {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) => EndorsementPage(
-                                            initialToken: property.endorsementToken,
+                                            initialToken:
+                                                property.endorsementToken,
                                             property: property,
                                           ),
                                         ),
@@ -917,12 +973,15 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                           sliver: SliverToBoxAdapter(
                             child: Center(
                               child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 16),
                                 child: _loadingMore
                                     ? const SizedBox(
                                         width: 22,
                                         height: 22,
-                                        child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white70),
+                                        child: CircularProgressIndicator(
+                                            strokeWidth: 2.4,
+                                            color: Colors.white70),
                                       )
                                     // Placeholder height so the sliver's presence
                                     // (and thus the scroll-distance-to-bottom the
@@ -954,7 +1013,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           minChildSize: 0.45,
           expand: false,
           builder: (context, scrollController) {
-            return ApplicationsBottomSheet(property: property, scrollController: scrollController);
+            return ApplicationsBottomSheet(
+                property: property, scrollController: scrollController);
           },
         );
       },
@@ -993,7 +1053,8 @@ class ApplicationsBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<ApplicationsBottomSheet> createState() => _ApplicationsBottomSheetState();
+  State<ApplicationsBottomSheet> createState() =>
+      _ApplicationsBottomSheetState();
 }
 
 class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
@@ -1013,7 +1074,8 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
       _error = null;
     });
     try {
-      final list = await ApiService.get('/api/applications/property/${widget.property.id}');
+      final list = await ApiService.get(
+          '/api/applications/property/${widget.property.id}');
       if (!mounted) return;
       setState(() {
         _applications = list as List;
@@ -1036,7 +1098,8 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
       _fetchApplications();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
@@ -1061,7 +1124,8 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
           child: Row(
             children: [
-              const Icon(Icons.assignment_ind_outlined, color: AppColors.accent, size: 22),
+              const Icon(Icons.assignment_ind_outlined,
+                  color: AppColors.accent, size: 22),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -1069,11 +1133,13 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                   children: [
                     Text(
                       'Rental Applications',
-                      style: AppTextStyles.title.copyWith(color: Colors.white, fontSize: 17),
+                      style: AppTextStyles.title
+                          .copyWith(color: Colors.white, fontSize: 17),
                     ),
                     Text(
                       widget.property.title,
-                      style: AppTextStyles.caption.copyWith(color: AppColors.textSecondary, fontSize: 12),
+                      style: AppTextStyles.caption.copyWith(
+                          color: AppColors.textSecondary, fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1099,11 +1165,15 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.inbox_outlined, color: AppColors.textTertiary, size: 48),
+                              Icon(Icons.inbox_outlined,
+                                  color: AppColors.textTertiary, size: 48),
                               const SizedBox(height: 12),
                               Text(
                                 'No applications submitted yet',
-                                style: TextStyle(color: AppColors.textSecondary, fontSize: 15, fontWeight: FontWeight.w600),
+                                style: TextStyle(
+                                    color: AppColors.textSecondary,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -1119,7 +1189,9 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                             final nationalId = app['nationalId'] ?? 'N/A';
                             final employment = app['employmentStatus'] ?? 'N/A';
                             final fullName = app['fullName'] ?? 'Applicant';
-                            final initial = fullName.isNotEmpty ? fullName[0].toUpperCase() : 'A';
+                            final initial = fullName.isNotEmpty
+                                ? fullName[0].toUpperCase()
+                                : 'A';
 
                             return Container(
                               margin: const EdgeInsets.only(bottom: 12),
@@ -1136,27 +1208,33 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                                     children: [
                                       CircleAvatar(
                                         radius: 18,
-                                        backgroundColor: AppColors.accent.withValues(alpha: 0.15),
+                                        backgroundColor: AppColors.accent
+                                            .withValues(alpha: 0.15),
                                         child: Text(
                                           initial,
-                                          style: const TextStyle(color: AppColors.accent, fontWeight: FontWeight.bold),
+                                          style: const TextStyle(
+                                              color: AppColors.accent,
+                                              fontWeight: FontWeight.bold),
                                         ),
                                       ),
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               fullName,
-                                              style: AppTextStyles.body.copyWith(
+                                              style:
+                                                  AppTextStyles.body.copyWith(
                                                 color: Colors.white,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                             Text(
                                               'Employment: $employment',
-                                              style: AppTextStyles.caption.copyWith(
+                                              style: AppTextStyles.caption
+                                                  .copyWith(
                                                 color: AppColors.textSecondary,
                                                 fontSize: 12,
                                               ),
@@ -1169,11 +1247,14 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                                   ),
                                   const SizedBox(height: 12),
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         'National ID: $nationalId',
-                                        style: AppTextStyles.caption.copyWith(color: AppColors.textTertiary, fontSize: 12),
+                                        style: AppTextStyles.caption.copyWith(
+                                            color: AppColors.textTertiary,
+                                            fontSize: 12),
                                       ),
                                       Text(
                                         'Income: ${CountryService.price(monthlyIncome)}',
@@ -1191,19 +1272,27 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                                       mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         TextButton(
-                                          onPressed: () => _updateStatus(app['id'], 'REJECTED'),
-                                          style: TextButton.styleFrom(foregroundColor: AppColors.destructive),
+                                          onPressed: () => _updateStatus(
+                                              app['id'], 'REJECTED'),
+                                          style: TextButton.styleFrom(
+                                              foregroundColor:
+                                                  AppColors.destructive),
                                           child: const Text('Reject'),
                                         ),
                                         const SizedBox(width: 8),
                                         ElevatedButton(
-                                          onPressed: () => _updateStatus(app['id'], 'APPROVED'),
+                                          onPressed: () => _updateStatus(
+                                              app['id'], 'APPROVED'),
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: Colors.white,
                                             foregroundColor: Colors.black,
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(8)),
                                           ),
-                                          child: const Text('Approve', style: TextStyle(fontWeight: FontWeight.bold)),
+                                          child: const Text('Approve',
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.bold)),
                                         ),
                                       ],
                                     ),

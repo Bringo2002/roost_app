@@ -26,11 +26,13 @@ class ApiException implements Exception {
 }
 
 extension ExceptionFormatting on Object {
-  String toUserMessage([String fallback = 'Something went wrong. Please try again.']) {
+  String toUserMessage(
+      [String fallback = 'Something went wrong. Please try again.']) {
     final str = toString().trim();
     if (str.isEmpty) return fallback;
     final cleaned = str
-        .replaceAll(RegExp(r'^(Exception|ApiException|FormatException):\s*'), '')
+        .replaceAll(
+            RegExp(r'^(Exception|ApiException|FormatException):\s*'), '')
         .trim();
     if (cleaned.contains('Instance of') || cleaned.isEmpty) {
       return fallback;
@@ -101,7 +103,8 @@ class ApiService {
   static Future<dynamic> get(String endpoint) async {
     return _safeRequest(() async {
       final headers = await _getHeaders();
-      return client.get(Uri.parse('${AppConfig.baseUrl}$endpoint'), headers: headers);
+      return client.get(Uri.parse('${AppConfig.baseUrl}$endpoint'),
+          headers: headers);
     });
   }
 
@@ -114,7 +117,8 @@ class ApiService {
       () async {
         final headers = await _getHeaders();
         headers.remove('Content-Type');
-        return client.get(Uri.parse('${AppConfig.baseUrl}$endpoint'), headers: headers);
+        return client.get(Uri.parse('${AppConfig.baseUrl}$endpoint'),
+            headers: headers);
       },
       timeout: const Duration(seconds: 30),
       handle: (response) {
@@ -127,7 +131,8 @@ class ApiService {
     return result as Uint8List;
   }
 
-  static Future<dynamic> post(String endpoint, [Map<String, dynamic>? body]) async {
+  static Future<dynamic> post(String endpoint,
+      [Map<String, dynamic>? body]) async {
     return _safeRequest(() async {
       final headers = await _getHeaders();
       return client.post(
@@ -149,7 +154,8 @@ class ApiService {
     });
   }
 
-  static Future<dynamic> patch(String endpoint, Map<String, dynamic> body) async {
+  static Future<dynamic> patch(
+      String endpoint, Map<String, dynamic> body) async {
     return _safeRequest(() async {
       final headers = await _getHeaders();
       return client.patch(
@@ -163,7 +169,8 @@ class ApiService {
   static Future<dynamic> delete(String endpoint) async {
     return _safeRequest(() async {
       final headers = await _getHeaders();
-      return client.delete(Uri.parse('${AppConfig.baseUrl}$endpoint'), headers: headers);
+      return client.delete(Uri.parse('${AppConfig.baseUrl}$endpoint'),
+          headers: headers);
     });
   }
 
@@ -226,7 +233,8 @@ class ApiService {
     }
     if (status == 401) {
       AuthService.logout();
-      throw ApiException('Session expired. Please sign in again.', statusCode: status);
+      throw ApiException('Session expired. Please sign in again.',
+          statusCode: status);
     }
     if (status == 429) {
       final retryAfter = response.headers['retry-after'];
@@ -261,8 +269,8 @@ class ApiService {
     final raw = decoded['violations'];
     if (raw is! List) return const [];
     return raw
-        .map((v) => PublicationViolation.fromJson(
-            Map<String, dynamic>.from(v as Map)))
+        .map((v) =>
+            PublicationViolation.fromJson(Map<String, dynamic>.from(v as Map)))
         .toList(growable: false);
   }
 
@@ -280,7 +288,8 @@ class ApiService {
       decoded = jsonDecode(body);
     } on FormatException {
       if (body.isNotEmpty) {
-        final preview = body.length > 200 ? '${body.substring(0, 200)}...' : body;
+        final preview =
+            body.length > 200 ? '${body.substring(0, 200)}...' : body;
         debugPrint('Unparseable error body: $preview');
       }
       return fallback;

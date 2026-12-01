@@ -39,8 +39,8 @@ Map<String, dynamic> _property({
   };
 }
 
-http.Response _json(Object body) =>
-    http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+http.Response _json(Object body) => http.Response(jsonEncode(body), 200,
+    headers: {'content-type': 'application/json'});
 
 /// A plausible, internally-consistent device fix for Nairobi. The exact
 /// field set a `geolocator` Position needs couldn't be checked against
@@ -48,17 +48,17 @@ http.Response _json(Object body) =>
 /// if this line doesn't compile, that's the one thing to fix by hand
 /// rather than treat as a sign anything else here is wrong.
 Position _fakePosition() => Position(
-  latitude: -1.286389,
-  longitude: 36.817223,
-  timestamp: DateTime(2026),
-  accuracy: 5,
-  altitude: 0,
-  altitudeAccuracy: 0,
-  heading: 0,
-  headingAccuracy: 0,
-  speed: 0,
-  speedAccuracy: 0,
-);
+      latitude: -1.286389,
+      longitude: 36.817223,
+      timestamp: DateTime(2026),
+      accuracy: 5,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0,
+    );
 
 /// The hub is a scroll view and its "Verify GPS On-Site" button sits below
 /// the default 800x600 test viewport, so a bare `tap` misses it. Scroll it
@@ -84,7 +84,8 @@ void main() {
 
   Widget wrap(Widget child) => MaterialApp(home: child);
 
-  testWidgets('loads properties and renders a verification row', (tester) async {
+  testWidgets('loads properties and renders a verification row',
+      (tester) async {
     ApiService.client = MockClient((request) async {
       expect(request.url.path, '/api/properties/my-listings');
       return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
@@ -97,7 +98,8 @@ void main() {
     expect(find.text('Verify GPS On-Site'), findsOneWidget);
   });
 
-  testWidgets('shows what the backend says about phone, photos and documents', (tester) async {
+  testWidgets('shows what the backend says about phone, photos and documents',
+      (tester) async {
     ApiService.client = MockClient((request) async {
       return _json([
         _property(id: 1, title: 'Cozy Bedsitter', verification: {
@@ -120,7 +122,9 @@ void main() {
     expect(find.text('Doc pending'), findsOneWidget);
   });
 
-  testWidgets('verifying GPS posts the coordinates and updates locally, with no second GET', (tester) async {
+  testWidgets(
+      'verifying GPS posts the coordinates and updates locally, with no second GET',
+      (tester) async {
     LocationService.getCurrentPositionOverride = () async => _fakePosition();
     var getCallCount = 0;
     Map<String, dynamic>? postedBody;
@@ -130,10 +134,12 @@ void main() {
         getCallCount++;
         return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
       }
-      if (request.method == 'POST' && request.url.path.endsWith('/verify-gps')) {
+      if (request.method == 'POST' &&
+          request.url.path.endsWith('/verify-gps')) {
         postedBody = jsonDecode(request.body) as Map<String, dynamic>;
         // The real endpoint returns the updated listing (PropertyResponseDto).
-        return _json(_property(id: 1, title: 'Cozy Bedsitter', gpsVerified: true));
+        return _json(
+            _property(id: 1, title: 'Cozy Bedsitter', gpsVerified: true));
       }
       fail('unexpected request: ${request.method} ${request.url}');
     });
@@ -157,7 +163,8 @@ void main() {
     expect(getCallCount, 1);
   });
 
-  testWidgets('no location available shows a snackbar and never calls the API', (tester) async {
+  testWidgets('no location available shows a snackbar and never calls the API',
+      (tester) async {
     LocationService.getCurrentPositionOverride = () async => null;
     var postCalled = false;
 
@@ -174,13 +181,16 @@ void main() {
 
     await _tapVerifyGps(tester);
 
-    expect(find.textContaining('Could not obtain current GPS position'), findsOneWidget);
+    expect(find.textContaining('Could not obtain current GPS position'),
+        findsOneWidget);
     expect(postCalled, isFalse);
     // The button must still be offered -- nothing was verified.
     expect(find.text('Verify GPS On-Site'), findsOneWidget);
   });
 
-  testWidgets('verifying GPS adopts the server-computed verified flag from the response', (tester) async {
+  testWidgets(
+      'verifying GPS adopts the server-computed verified flag from the response',
+      (tester) async {
     LocationService.getCurrentPositionOverride = () async => _fakePosition();
 
     ApiService.client = MockClient((request) async {
@@ -188,7 +198,8 @@ void main() {
         return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
       }
       // GPS was the last missing proof, so the server flips `verified` too.
-      return _json(_property(id: 1, title: 'Cozy Bedsitter', gpsVerified: true, verified: true));
+      return _json(_property(
+          id: 1, title: 'Cozy Bedsitter', gpsVerified: true, verified: true));
     });
 
     await tester.pumpWidget(wrap(const LandlordVerificationHubPage()));
