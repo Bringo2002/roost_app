@@ -124,4 +124,42 @@ void main() {
       expect(tags[1].tone, ProofTone.done);
     });
   });
+
+  group('ProofTag.kind', () {
+    test('each backend tag says which check it reports on', () {
+      final tags = proofTagsFor(property(verification: verification()));
+
+      expect(tags.map((t) => t.kind), [
+        ProofKind.phone,
+        ProofKind.onSite,
+        ProofKind.photos,
+        ProofKind.documents,
+      ]);
+    });
+
+    test('a check keeps its kind in every state', () {
+      ProofKind kindAt(int index, PropertyVerification v) =>
+          proofTagsFor(property(verification: v))[index].kind;
+
+      for (final state in PhoneState.values) {
+        expect(kindAt(0, verification(phone: state)), ProofKind.phone);
+      }
+      for (final state in OnSiteState.values) {
+        expect(kindAt(1, verification(onSite: state)), ProofKind.onSite);
+      }
+      for (final state in PhotosState.values) {
+        expect(kindAt(2, verification(photos: state)), ProofKind.photos);
+      }
+      for (final state in DocumentsState.values) {
+        expect(kindAt(3, verification(documents: state)), ProofKind.documents);
+      }
+    });
+
+    test('without a backend record the two flag tags keep their kinds', () {
+      expect(proofTagsFor(property()).map((t) => t.kind), [
+        ProofKind.onSite,
+        ProofKind.documents,
+      ]);
+    });
+  });
 }

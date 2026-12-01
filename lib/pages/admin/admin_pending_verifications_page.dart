@@ -889,7 +889,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
     final phone = widget.property.landlordPhone;
     // Phone and on-site checks, from the backend's verification record.
     final checks = _reviewTags(widget.property)
-        .where((t) => !t.label.startsWith('Photos'))
+        .where((t) => t.kind != ProofKind.photos)
         .toList();
     return Container(
       padding: const EdgeInsets.all(_kInnerRadius),
@@ -1481,14 +1481,16 @@ String _formatRelativeTime(String? isoDate) {
 /// the sheet shows the documents themselves.
 List<ProofTag> _reviewTags(Property property) {
   return proofTagsFor(property)
-      .where((t) => !t.label.startsWith('Doc'))
+      .where((t) => t.kind != ProofKind.documents)
       .toList();
 }
 
 IconData _iconForTag(ProofTag tag) {
-  if (tag.label.startsWith('Phone')) return Icons.phone_android;
-  if (tag.label.startsWith('GPS')) return Icons.my_location;
-  return Icons.photo_library_outlined;
+  return switch (tag.kind) {
+    ProofKind.phone => Icons.phone_android,
+    ProofKind.onSite => Icons.my_location,
+    ProofKind.photos || ProofKind.documents => Icons.photo_library_outlined,
+  };
 }
 
 String _phoneText(AppLocalizations l10n, PhoneState state) {
