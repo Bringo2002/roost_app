@@ -511,6 +511,54 @@
   "@auditDocsCaptionNote": {
     "description": "Line under the documents heading when no document state is recorded."
   },
+  "proofTagPhone": "Phone",
+  "@proofTagPhone": {
+    "description": "Pill: the owner phone check passed."
+  },
+  "proofTagPhonePending": "Phone pending",
+  "@proofTagPhonePending": {
+    "description": "Pill: a phone code was sent but not yet confirmed."
+  },
+  "proofTagPhoneUnverified": "Phone unverified",
+  "@proofTagPhoneUnverified": {
+    "description": "Pill: the owner phone is not verified."
+  },
+  "proofTagGps": "GPS",
+  "@proofTagGps": {
+    "description": "Pill: the on-site GPS check, either passed or not yet attempted (the pill colour says which)."
+  },
+  "proofTagGpsPending": "GPS pending",
+  "@proofTagGpsPending": {
+    "description": "Pill: the on-site GPS check is pending."
+  },
+  "proofTagGpsFailed": "GPS failed",
+  "@proofTagGpsFailed": {
+    "description": "Pill: the on-site GPS check failed."
+  },
+  "proofTagPhotos": "Photos",
+  "@proofTagPhotos": {
+    "description": "Pill: the listing photos, either approved or not yet submitted (the pill colour says which)."
+  },
+  "proofTagPhotosPending": "Photos pending",
+  "@proofTagPhotosPending": {
+    "description": "Pill: the listing photos are waiting for review."
+  },
+  "proofTagPhotosRejected": "Photos rejected",
+  "@proofTagPhotosRejected": {
+    "description": "Pill: the listing photos were rejected."
+  },
+  "proofTagDocProof": "Doc Proof",
+  "@proofTagDocProof": {
+    "description": "Pill: the ownership documents, either accepted or not yet submitted (the pill colour says which)."
+  },
+  "proofTagDocPending": "Doc pending",
+  "@proofTagDocPending": {
+    "description": "Pill: the ownership documents are waiting for review."
+  },
+  "proofTagDocRejected": "Doc rejected",
+  "@proofTagDocRejected": {
+    "description": "Pill: the ownership documents were rejected."
+  },
   "marketPriceGaugeSemantics": "Price position: {percent}% of comparable listings are priced at or below this one.",
   "@marketPriceGaugeSemantics": {
     "description": "Screen-reader label for the price-position gauge on the market price card. percent is the whole-number share (0-100) of comparable listings whose price is at or below this listing's price.",
