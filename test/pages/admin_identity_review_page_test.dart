@@ -1,13 +1,16 @@
 import 'dart:convert';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/identity_review.dart';
 import 'package:roost_app/pages/admin/admin_identity_review_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
+import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 
 /// The admin identity review screens. HTTP is stubbed through
 /// [ApiService.client] and the token through [AuthService.getTokenOverride],
@@ -124,6 +127,8 @@ void main() {
     /// result, which [onResult] receives.
     Widget launcher(IdentityReview toReview, void Function(bool?) onResult) {
       return MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
             body: Center(
@@ -163,6 +168,23 @@ void main() {
       final fetched = requests.where((r) => r.method == 'GET').map((r) => r.url.path).toList();
       expect(fetched.any((p) => p.endsWith('/documents/11/file')), isTrue);
       expect(fetched.any((p) => p.endsWith('/documents/12/file')), isTrue);
+    });
+
+    testWidgets('tapping a document image opens it full screen, from memory', (tester) async {
+      stubServer();
+
+      await tester.pumpWidget(launcher(review(), (_) {}));
+      await openDetail(tester);
+      await tester.tap(find.byType(InteractiveViewer).first);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FullScreenImageGallery), findsOneWidget);
+      expect(find.byType(CachedNetworkImage), findsNothing);
+
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FullScreenImageGallery), findsNothing);
     });
 
     testWidgets('labels each document image with the document it is', (tester) async {
