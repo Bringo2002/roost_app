@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
@@ -45,12 +47,31 @@ class FullScreenImageGallery extends StatefulWidget {
     this.initialCoverMode = false,
     this.heroTagFor,
     this.onPhotoChanged,
-  });
+  }) : memoryImages = null;
+
+  /// Shows photos that are already in memory, such as identity documents
+  /// fetched with credentials.
+  ///
+  /// They are drawn with [Image.memory], so nothing is written to the image
+  /// cache on disk and nothing is requested over the network.
+  const FullScreenImageGallery.memory({
+    super.key,
+    required List<Uint8List> images,
+    this.initialIndex = 0,
+    this.initialCoverMode = false,
+    this.heroTagFor,
+    this.onPhotoChanged,
+  })  : imageUrls = const [],
+        memoryImages = images;
 
   final List<String> imageUrls;
 
+  /// The photos when the viewer was built with [FullScreenImageGallery.memory],
+  /// otherwise null.
+  final List<Uint8List>? memoryImages;
+
   /// How many photos the viewer pages through.
-  int get photoCount => imageUrls.length;
+  int get photoCount => memoryImages?.length ?? imageUrls.length;
 
   final int initialIndex;
   final bool initialCoverMode;
@@ -82,6 +103,29 @@ class FullScreenImageGallery extends StatefulWidget {
           initialIndex: initialIndex,
           initialCoverMode: initialCoverMode,
           heroTagFor: heroTagFor,
+          onPhotoChanged: onPhotoChanged,
+        ),
+      ),
+    );
+  }
+
+  /// Opens a viewer on photos that are already in memory. See
+  /// [FullScreenImageGallery.memory]. Does nothing when [images] is empty.
+  static void openMemory(
+    BuildContext context,
+    List<Uint8List> images, {
+    int initialIndex = 0,
+    bool initialCoverMode = false,
+    ValueChanged<int>? onPhotoChanged,
+  }) {
+    if (images.isEmpty) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FullScreenImageGallery.memory(
+          images: images,
+          initialIndex: initialIndex,
+          initialCoverMode: initialCoverMode,
           onPhotoChanged: onPhotoChanged,
         ),
       ),
@@ -238,12 +282,26 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
   }
 
   Widget _buildPhoto(int index) {
+    final fit = _isCoverMode ? BoxFit.cover : BoxFit.contain;
+    final memory = widget.memoryImages;
+    if (memory != null) {
+      return SizedBox.expand(
+        child: Image.memory(
+          memory[index],
+          width: double.infinity,
+          height: double.infinity,
+          fit: fit,
+          filterQuality: FilterQuality.high,
+          errorBuilder: (context, error, stackTrace) => _buildLoadError(context),
+        ),
+      );
+    }
     return SizedBox.expand(
       child: CachedNetworkImage(
         imageUrl: widget.imageUrls[index],
         width: double.infinity,
         height: double.infinity,
-        fit: _isCoverMode ? BoxFit.cover : BoxFit.contain,
+        fit: fit,
         filterQuality: FilterQuality.high,
         placeholder: (context, url) => Center(
           child: CircularProgressIndicator(
