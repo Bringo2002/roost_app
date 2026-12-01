@@ -57,6 +57,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  /// Submits a valid form and accepts the "Are you sure?" dialog, which
+  /// stands between the submit button and the request.
+  Future<void> submitAndConfirm(WidgetTester tester) async {
+    await submit(tester);
+    await tester.tap(find.widgetWithText(TextButton, 'Delete'));
+    await tester.pumpAndSettle();
+  }
+
   testWidgets('asks for a password only when the account has one', (tester) async {
     await pumpPage(tester, requiresPassword: true);
     expect(find.byKey(const Key('delete-password-field')), findsOneWidget);
@@ -98,13 +106,33 @@ void main() {
     expect(requests, isEmpty);
   });
 
+  testWidgets('asks for confirmation, and Go Back sends nothing',
+      (tester) async {
+    final requests = stub(200, scheduledBody);
+    await pumpPage(tester, requiresPassword: false);
+
+    await tester.enterText(
+        find.byKey(const Key('delete-email-field')), accountEmail);
+    await submit(tester);
+
+    expect(find.text('Are you sure?'), findsOneWidget);
+    expect(requests, isEmpty);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Go Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Are you sure?'), findsNothing);
+    expect(find.byKey(const Key('delete-submit-button')), findsOneWidget);
+    expect(requests, isEmpty);
+  });
+
   testWidgets('sends the email and password, then shows the scheduled date', (tester) async {
     final requests = stub(200, scheduledBody);
     await pumpPage(tester, requiresPassword: true);
 
     await tester.enterText(find.byKey(const Key('delete-email-field')), accountEmail);
     await tester.enterText(find.byKey(const Key('delete-password-field')), 'secret');
-    await submit(tester);
+    await submitAndConfirm(tester);
 
     expect(requests.single.url.path, endsWith('/api/users/me/delete-account'));
     expect(jsonDecode(requests.single.body), {'email': accountEmail, 'password': 'secret'});
@@ -118,7 +146,7 @@ void main() {
     await pumpPage(tester, requiresPassword: false);
 
     await tester.enterText(find.byKey(const Key('delete-email-field')), '  Ada@Example.com ');
-    await submit(tester);
+    await submitAndConfirm(tester);
 
     expect(jsonDecode(requests.single.body), {'email': 'Ada@Example.com'});
     expect(find.text('Deletion scheduled'), findsOneWidget);
@@ -130,7 +158,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('delete-email-field')), accountEmail);
     await tester.enterText(find.byKey(const Key('delete-password-field')), 'wrong');
-    await submit(tester);
+    await submitAndConfirm(tester);
 
     expect(find.text('Password is incorrect'), findsOneWidget);
     expect(find.text('Deletion scheduled'), findsNothing);
@@ -161,7 +189,7 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('delete-email-field')), accountEmail);
     await tester.enterText(find.byKey(const Key('delete-password-field')), 'wrong');
-    await submit(tester);
+    await submitAndConfirm(tester);
 
     final icon = tester.widget<Icon>(find.byIcon(Icons.error_outline_rounded));
     expect(icon.color, AppColors.destructive);
@@ -197,7 +225,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byKey(const Key('delete-email-field')), accountEmail);
-    await submit(tester);
+    await submitAndConfirm(tester);
     await tester.tap(find.byKey(const Key('delete-done-button')));
     await tester.pumpAndSettle();
 
