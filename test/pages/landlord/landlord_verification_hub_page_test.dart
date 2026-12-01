@@ -162,7 +162,9 @@ void main() {
     var postCalled = false;
 
     ApiService.client = MockClient((request) async {
-      if (request.method == 'GET') return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
+      if (request.method == 'GET') {
+        return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
+      }
       postCalled = true;
       return _json({});
     });
@@ -182,7 +184,9 @@ void main() {
     LocationService.getCurrentPositionOverride = () async => _fakePosition();
 
     ApiService.client = MockClient((request) async {
-      if (request.method == 'GET') return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
+      if (request.method == 'GET') {
+        return _json([_property(id: 1, title: 'Cozy Bedsitter')]);
+      }
       // GPS was the last missing proof, so the server flips `verified` too.
       return _json(_property(id: 1, title: 'Cozy Bedsitter', gpsVerified: true, verified: true));
     });

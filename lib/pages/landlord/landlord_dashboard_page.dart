@@ -867,7 +867,9 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                                     property: property,
                                     isBusy: _isBusy(property),
                                     onEdit: () async {
-                                      if (_isBusy(property) || property.id == null) return;
+                                      if (_isBusy(property) || property.id == null) {
+                                        return;
+                                      }
                                       setState(() => _busyIds.add(property.id!));
                                       final full = await _fetchFullProperty(property);
                                       // `context` here is the SliverChildBuilderDelegate

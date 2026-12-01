@@ -97,7 +97,9 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
 
   int _calculateOverallTier() {
     if (_properties.isEmpty) return 1;
-    if (_verifiedCount == _properties.length && _properties.isNotEmpty) return 3;
+    if (_verifiedCount == _properties.length && _properties.isNotEmpty) {
+      return 3;
+    }
     if (_gpsVerifiedCount > 0 || _docVerifiedCount > 0) return 2;
     return 1;
   }
