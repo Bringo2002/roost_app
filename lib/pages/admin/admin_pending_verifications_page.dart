@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
+import 'package:roost_app/l10n/proof_tag_labels.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/models/property_verification.dart';
 import 'package:roost_app/services/api_service.dart';
@@ -516,7 +517,7 @@ class _AuditCard extends StatelessWidget {
         children: [
           _buildHeader(),
           const SizedBox(height: 12),
-          _buildProofRow(),
+          _buildProofRow(context),
           const SizedBox(height: 14),
           const Divider(color: Colors.white10, height: 1),
           const SizedBox(height: 10),
@@ -569,7 +570,8 @@ class _AuditCard extends StatelessWidget {
     );
   }
 
-  Widget _buildProofRow() {
+  Widget _buildProofRow(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final docCount = property.documentUrls.length;
     // Wrap instead of Row to prevent overflow on narrow screens.
     return Wrap(
@@ -581,7 +583,7 @@ class _AuditCard extends StatelessWidget {
         // that nobody confirmed.
         for (final tag in _reviewTags(property))
           _ProofBadge(
-            label: tag.label,
+            label: tag.localizedLabel(l10n),
             isDone: tag.tone == ProofTone.done,
             icon: _iconForTag(tag),
           ),
@@ -1572,7 +1574,7 @@ class _StateChip extends StatelessWidget {
           Icon(icon, size: 12, color: fg),
           const SizedBox(width: 4),
           Text(
-            tag.label,
+            tag.localizedLabel(AppLocalizations.of(context)!),
             style: TextStyle(
               color: fg,
               fontSize: 11,
