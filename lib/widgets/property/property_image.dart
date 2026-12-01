@@ -84,10 +84,12 @@ class _PropertyImageState extends State<PropertyImage> {
       onPageChanged: (i) {
         setState(() => _index = i);
         if (i + 1 < widget.imageUrls.length) {
-          precacheImage(CachedNetworkImageProvider(widget.imageUrls[i + 1]), context);
+          precacheImage(
+              CachedNetworkImageProvider(widget.imageUrls[i + 1]), context);
         }
       },
-      itemBuilder: (_, i) => _networkImage(widget.imageUrls[i], isFirst: i == 0),
+      itemBuilder: (_, i) =>
+          _networkImage(widget.imageUrls[i], isFirst: i == 0),
     );
   }
 
@@ -107,7 +109,9 @@ class _PropertyImageState extends State<PropertyImage> {
     // card's. With only the width set, the height follows the photo's
     // real aspect ratio and BoxFit.cover crops it correctly.
     final dpr = MediaQuery.of(context).devicePixelRatio;
-    final logicalWidth = widget.width.isFinite ? widget.width : MediaQuery.of(context).size.width;
+    final logicalWidth = widget.width.isFinite
+        ? widget.width
+        : MediaQuery.of(context).size.width;
     final cacheWidth = (logicalWidth * dpr).round();
 
     Widget image = CachedNetworkImage(
@@ -130,9 +134,10 @@ class _PropertyImageState extends State<PropertyImage> {
       // would just cut, with no photo animation, even though tapping a
       // back button triggers it fine. The matching flag lives on the
       // destination Hero in property_detail_page.dart.
-      return Hero(tag: widget.heroTag!, transitionOnUserGestures: true, child: image);
+      return Hero(
+          tag: widget.heroTag!, transitionOnUserGestures: true, child: image);
     }
-    
+
     return image;
   }
 

@@ -12,10 +12,12 @@ class LandlordVerificationHubPage extends StatefulWidget {
   const LandlordVerificationHubPage({super.key});
 
   @override
-  State<LandlordVerificationHubPage> createState() => _LandlordVerificationHubPageState();
+  State<LandlordVerificationHubPage> createState() =>
+      _LandlordVerificationHubPageState();
 }
 
-class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPage> {
+class _LandlordVerificationHubPageState
+    extends State<LandlordVerificationHubPage> {
   List<Property> _properties = [];
   bool _loading = true;
   String? _error;
@@ -58,7 +60,9 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
     final pos = await LocationService.getVerificationPosition();
     if (pos == null) {
       messenger.showSnackBar(
-        const SnackBar(content: Text('Could not obtain current GPS position. Check location permissions.')),
+        const SnackBar(
+            content: Text(
+                'Could not obtain current GPS position. Check location permissions.')),
       );
       return;
     }
@@ -66,7 +70,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
     setState(() => _busyPropertyIds.add(property.id!));
 
     try {
-      final res = await ApiService.post('/api/properties/${property.id}/verify-gps',
+      final res = await ApiService.post(
+          '/api/properties/${property.id}/verify-gps',
           LocationService.verificationPayload(pos));
       if (!mounted) return;
       // The endpoint returns the updated listing. Adopt it instead of
@@ -75,7 +80,9 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
       // leave stale in the tier banner and "N/M Verified" counter.
       final updated = Property.fromJson(res as Map<String, dynamic>);
       setState(() {
-        _properties = [for (final p in _properties) p.id == updated.id ? updated : p];
+        _properties = [
+          for (final p in _properties) p.id == updated.id ? updated : p
+        ];
       });
       messenger.showSnackBar(
         const SnackBar(
@@ -85,7 +92,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
       );
     } catch (e) {
       if (!mounted) return;
-      messenger.showSnackBar(SnackBar(content: Text('GPS Verification failed: $e')));
+      messenger
+          .showSnackBar(SnackBar(content: Text('GPS Verification failed: $e')));
     } finally {
       if (mounted) setState(() => _busyPropertyIds.remove(property.id));
     }
@@ -93,11 +101,14 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
 
   int get _verifiedCount => _properties.where((p) => p.verified).length;
   int get _gpsVerifiedCount => _properties.where((p) => p.gpsVerified).length;
-  int get _docVerifiedCount => _properties.where((p) => p.documentVerified).length;
+  int get _docVerifiedCount =>
+      _properties.where((p) => p.documentVerified).length;
 
   int _calculateOverallTier() {
     if (_properties.isEmpty) return 1;
-    if (_verifiedCount == _properties.length && _properties.isNotEmpty) return 3;
+    if (_verifiedCount == _properties.length && _properties.isNotEmpty) {
+      return 3;
+    }
     if (_gpsVerifiedCount > 0 || _docVerifiedCount > 0) return 2;
     return 1;
   }
@@ -117,7 +128,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
         ),
         title: const Text(
           'Landlord Verification Center',
-          style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+          style: TextStyle(
+              color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
         ),
         actions: [
           IconButton(
@@ -127,18 +139,22 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: AppColors.verified))
+          ? const Center(
+              child: CircularProgressIndicator(color: AppColors.verified))
           : _error != null
               ? Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text('Error loading verification status: $_error',
-                          style: const TextStyle(color: AppColors.destructive), textAlign: TextAlign.center),
+                          style: const TextStyle(color: AppColors.destructive),
+                          textAlign: TextAlign.center),
                       const SizedBox(height: 16),
                       ElevatedButton(
                         onPressed: _fetchVerificationData,
-                        style: ElevatedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: Colors.black),
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.white,
+                            foregroundColor: Colors.black),
                         child: const Text('Retry'),
                       ),
                     ],
@@ -146,7 +162,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                 )
               : SingleChildScrollView(
                   physics: const BouncingScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -188,7 +205,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 4),
                             decoration: BoxDecoration(
                               color: AppColors.surfaceContainer,
                               borderRadius: BorderRadius.circular(12),
@@ -196,7 +214,10 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                             ),
                             child: Text(
                               '$_verifiedCount/${_properties.length} Verified',
-                              style: const TextStyle(color: AppColors.verified, fontSize: 12, fontWeight: FontWeight.bold),
+                              style: const TextStyle(
+                                  color: AppColors.verified,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold),
                             ),
                           ),
                         ],
@@ -210,8 +231,10 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                           shrinkWrap: true,
                           physics: const NeverScrollableScrollPhysics(),
                           itemCount: _properties.length,
-                          separatorBuilder: (_, __) => const SizedBox(height: 14),
-                          itemBuilder: (ctx, idx) => _buildPropertyVerificationRow(_properties[idx]),
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 14),
+                          itemBuilder: (ctx, idx) =>
+                              _buildPropertyVerificationRow(_properties[idx]),
                         ),
 
                       const SizedBox(height: 28),
@@ -245,7 +268,11 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: tier == 3
-              ? [AppColors.verifiedDark, AppColors.verifiedDarkest, AppColors.zinc900]
+              ? [
+                  AppColors.verifiedDark,
+                  AppColors.verifiedDarkest,
+                  AppColors.zinc900
+                ]
               : [AppColors.slate800, AppColors.slate900, AppColors.zinc900],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -257,7 +284,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
         ),
         boxShadow: [
           BoxShadow(
-            color: (tier == 3 ? AppColors.verified : AppColors.blue).withAlpha(30),
+            color:
+                (tier == 3 ? AppColors.verified : AppColors.blue).withAlpha(30),
             blurRadius: 20,
             spreadRadius: 2,
           ),
@@ -271,7 +299,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: (tier == 3 ? AppColors.verified : AppColors.blue).withAlpha(40),
+                  color: (tier == 3 ? AppColors.verified : AppColors.blue)
+                      .withAlpha(40),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
@@ -298,7 +327,9 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                     Text(
                       'Roost Trust Score: ${tier == 3 ? '100%' : tier == 2 ? '66%' : '33%'}',
                       style: TextStyle(
-                        color: tier == 3 ? AppColors.verifiedLight : Colors.white70,
+                        color: tier == 3
+                            ? AppColors.verifiedLight
+                            : Colors.white70,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -311,7 +342,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
           const SizedBox(height: 16),
           Text(
             tierSubtitle,
-            style: const TextStyle(color: Colors.white70, fontSize: 13, height: 1.4),
+            style: const TextStyle(
+                color: Colors.white70, fontSize: 13, height: 1.4),
           ),
           const SizedBox(height: 16),
           // Animated Progress Bar
@@ -353,7 +385,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
           title: '📍 Physical On-Site GPS',
           subtitle: 'Matches physical device coordinates at property',
           statusText: '$_gpsVerifiedCount/${_properties.length} Listings',
-          isDone: _gpsVerifiedCount > 0 && _gpsVerifiedCount == _properties.length,
+          isDone:
+              _gpsVerifiedCount > 0 && _gpsVerifiedCount == _properties.length,
           icon: Icons.location_on,
         ),
         const SizedBox(height: 10),
@@ -361,7 +394,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
           title: '📄 Ownership & Title Deed Proofs',
           subtitle: 'Title deeds, land rate slips, or utility bill attachments',
           statusText: '$_docVerifiedCount/${_properties.length} Uploaded',
-          isDone: _docVerifiedCount > 0 && _docVerifiedCount == _properties.length,
+          isDone:
+              _docVerifiedCount > 0 && _docVerifiedCount == _properties.length,
           icon: Icons.description,
           onTap: () async {
             if (_properties.isEmpty) return;
@@ -399,63 +433,69 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
     return GestureDetector(
       onTap: onTap,
       child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: AppColors.zinc900,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.white.withAlpha(15)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDone ? AppColors.verified.withAlpha(30) : Colors.white10,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: isDone ? AppColors.verified : Colors.white54,
-              size: 20,
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: const TextStyle(color: Colors.white54, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(
-              color: isDone ? AppColors.verified.withAlpha(30) : AppColors.warning.withAlpha(30),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Text(
-              statusText,
-              style: TextStyle(
-                color: isDone ? AppColors.verifiedLight : AppColors.warning,
-                fontSize: 11,
-                fontWeight: FontWeight.bold,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: AppColors.zinc900,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.white.withAlpha(15)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color:
+                    isDone ? AppColors.verified.withAlpha(30) : Colors.white10,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                icon,
+                color: isDone ? AppColors.verified : Colors.white54,
+                size: 20,
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(color: Colors.white54, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: isDone
+                    ? AppColors.verified.withAlpha(30)
+                    : AppColors.warning.withAlpha(30),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                statusText,
+                style: TextStyle(
+                  color: isDone ? AppColors.verifiedLight : AppColors.warning,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildEmptyListingsCard() {
     return Container(
@@ -472,7 +512,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
           SizedBox(height: 12),
           Text(
             'No Properties Listed Yet',
-            style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 4),
           Text(
@@ -486,7 +527,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
   }
 
   Widget _buildPropertyVerificationRow(Property property) {
-    final isBusy = property.id != null && _busyPropertyIds.contains(property.id);
+    final isBusy =
+        property.id != null && _busyPropertyIds.contains(property.id);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -494,7 +536,9 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
         color: AppColors.zinc900,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: property.verified ? AppColors.verified.withAlpha(80) : Colors.white.withAlpha(20),
+          color: property.verified
+              ? AppColors.verified.withAlpha(80)
+              : Colors.white.withAlpha(20),
         ),
       ),
       child: Column(
@@ -544,14 +588,18 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                         Expanded(
                           child: Text(
                             property.title,
-                            style: const TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         if (property.verified)
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
                             decoration: BoxDecoration(
                               color: AppColors.verified.withAlpha(40),
                               borderRadius: BorderRadius.circular(8),
@@ -559,11 +607,15 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                             child: const Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(Icons.verified, color: AppColors.verified, size: 12),
+                                Icon(Icons.verified,
+                                    color: AppColors.verified, size: 12),
                                 SizedBox(width: 4),
                                 Text(
                                   'VERIFIED',
-                                  style: TextStyle(color: AppColors.verifiedLight, fontSize: 10, fontWeight: FontWeight.w800),
+                                  style: TextStyle(
+                                      color: AppColors.verifiedLight,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800),
                                 ),
                               ],
                             ),
@@ -573,7 +625,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                     const SizedBox(height: 4),
                     Text(
                       property.location,
-                      style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      style:
+                          const TextStyle(color: Colors.white54, fontSize: 12),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -607,19 +660,23 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: OutlinedButton.icon(
-                    onPressed: isBusy ? null : () => _verifyGpsForProperty(property),
+                    onPressed:
+                        isBusy ? null : () => _verifyGpsForProperty(property),
                     icon: isBusy
                         ? const SizedBox(
                             width: 14,
                             height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70),
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white70),
                           )
                         : const Icon(Icons.my_location, size: 14),
-                    label: const Text('Verify GPS On-Site', style: TextStyle(fontSize: 12)),
+                    label: const Text('Verify GPS On-Site',
+                        style: TextStyle(fontSize: 12)),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.skyBlue,
                       side: const BorderSide(color: AppColors.skyBlueDark),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 8),
                     ),
                   ),
                 ),
@@ -639,15 +696,19 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                     _fetchVerificationData();
                   }
                 },
-                icon: Icon(property.verified ? Icons.edit : Icons.upload_file, size: 14),
+                icon: Icon(property.verified ? Icons.edit : Icons.upload_file,
+                    size: 14),
                 label: Text(
                   property.verified ? 'Manage Proofs' : 'Upload Ownership Doc',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: property.verified ? Colors.white12 : AppColors.verified,
+                  backgroundColor:
+                      property.verified ? Colors.white12 : AppColors.verified,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 ),
               ),
             ],
@@ -658,7 +719,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
   }
 
   Widget _buildProofTag(ProofTag tag) {
-    final (Color background, Color foreground, IconData icon) = switch (tag.tone) {
+    final (Color background, Color foreground, IconData icon) =
+        switch (tag.tone) {
       ProofTone.done => (
           AppColors.verified.withAlpha(25),
           AppColors.verifiedLight,
@@ -716,7 +778,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
               color: AppColors.skyBlueTint,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.trending_up, color: AppColors.skyBlue, size: 24),
+            child: const Icon(Icons.trending_up,
+                color: AppColors.skyBlue, size: 24),
           ),
           const SizedBox(width: 14),
           const Expanded(
@@ -725,12 +788,16 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
               children: [
                 Text(
                   '3.5x Tenant Inquiry Multiplier',
-                  style: TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold),
                 ),
                 SizedBox(height: 4),
                 Text(
                   'Properties with complete Tier 3 proofs earn top placement in search and receive 70% faster booking inquiries.',
-                  style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
+                  style: TextStyle(
+                      color: Colors.white70, fontSize: 12, height: 1.35),
                 ),
               ],
             ),
@@ -746,7 +813,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.landlordAccent.withValues(alpha: 0.3)),
+        border:
+            Border.all(color: AppColors.landlordAccent.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
@@ -756,7 +824,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
               color: AppColors.landlordAccent.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.verified_user, color: AppColors.landlordAccent, size: 24),
+            child: const Icon(Icons.verified_user,
+                color: AppColors.landlordAccent, size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -774,7 +843,8 @@ class _LandlordVerificationHubPageState extends State<LandlordVerificationHubPag
                 const SizedBox(height: 2),
                 Text(
                   'Have an endorsement code from your caretaker? Review & grant official trust badge.',
-                  style: TextStyle(color: Colors.grey[400], fontSize: 11, height: 1.3),
+                  style: TextStyle(
+                      color: Colors.grey[400], fontSize: 11, height: 1.3),
                 ),
               ],
             ),

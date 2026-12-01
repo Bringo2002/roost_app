@@ -190,8 +190,8 @@ class AuthService {
       final credential = fb_auth.GoogleAuthProvider.credential(
         idToken: googleIdToken,
       );
-      final userCredential = await fb_auth.FirebaseAuth.instance
-          .signInWithCredential(credential);
+      final userCredential =
+          await fb_auth.FirebaseAuth.instance.signInWithCredential(credential);
       final firebaseIdToken = await userCredential.user?.getIdToken(true);
       if (firebaseIdToken == null) {
         return AuthResult(
@@ -204,7 +204,8 @@ class AuthService {
       // method's catch blocks rather than escaping through the returned Future.
       return await _exchangeGoogleToken(firebaseIdToken);
     } on GoogleSignInException catch (e) {
-      debugPrint('Google sign-in GoogleSignInException: code=${e.code}, details=$e');
+      debugPrint(
+          'Google sign-in GoogleSignInException: code=${e.code}, details=$e');
       if (e.code == GoogleSignInExceptionCode.canceled) {
         // User closed the account picker -- not an error, nothing to show.
         return AuthResult(success: false);
@@ -520,15 +521,13 @@ class AuthService {
     try {
       final token = await getToken();
       if (token == null) return false;
-      final response = await http
-          .post(
-            Uri.parse('$baseUrl/refresh'),
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $token',
-            },
-          )
-          .timeout(const Duration(seconds: 10));
+      final response = await http.post(
+        Uri.parse('$baseUrl/refresh'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      ).timeout(const Duration(seconds: 10));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -561,7 +560,11 @@ class AuthService {
     if (token != null) {
       try {
         final Map<String, dynamic> decodedToken = JwtDecoder.decode(token);
-        return decodedToken['name'] ?? decodedToken['userName'] ?? (decodedToken['sub'] is String ? (decodedToken['sub'] as String).split('@').first : null);
+        return decodedToken['name'] ??
+            decodedToken['userName'] ??
+            (decodedToken['sub'] is String
+                ? (decodedToken['sub'] as String).split('@').first
+                : null);
       } catch (e) {
         return null;
       }

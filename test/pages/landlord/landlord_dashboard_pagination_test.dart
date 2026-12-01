@@ -8,7 +8,8 @@ import 'package:roost_app/pages/landlord/landlord_dashboard_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 
-Map<String, dynamic> _item({required int id, String title = 'Listing', String status = 'PUBLISHED'}) {
+Map<String, dynamic> _item(
+    {required int id, String title = 'Listing', String status = 'PUBLISHED'}) {
   return {
     'id': id,
     'title': title,
@@ -55,8 +56,8 @@ Map<String, dynamic> _page({
   };
 }
 
-http.Response _json(Object body) =>
-    http.Response(jsonEncode(body), 200, headers: {'content-type': 'application/json'});
+http.Response _json(Object body) => http.Response(jsonEncode(body), 200,
+    headers: {'content-type': 'application/json'});
 
 /// A full-height drag on the scroll view, large enough to reach (and
 /// clamp at) the bottom regardless of exact content height.
@@ -77,21 +78,27 @@ void main() {
 
   Widget wrap(Widget child) => MaterialApp(home: child);
 
-  testWidgets('scrolling near the bottom fetches the next page', (tester) async {
+  testWidgets('scrolling near the bottom fetches the next page',
+      (tester) async {
     final requestedPages = <String?>[];
     ApiService.client = MockClient((request) async {
       requestedPages.add(request.url.queryParameters['page']);
       if (request.url.queryParameters['page'] == '0') {
         return _json(
           _page(
-            items: List.generate(15, (i) => _item(id: i, title: 'Page0 Item $i')),
+            items:
+                List.generate(15, (i) => _item(id: i, title: 'Page0 Item $i')),
             hasNext: true,
             total: 16,
             available: 16,
           ),
         );
       }
-      return _json(_page(items: [_item(id: 99, title: 'Page1 Item')], hasNext: false, total: 16, available: 16));
+      return _json(_page(
+          items: [_item(id: 99, title: 'Page1 Item')],
+          hasNext: false,
+          total: 16,
+          available: 16));
     });
 
     await tester.pumpWidget(wrap(const LandlordDashboardPage()));
@@ -104,12 +111,17 @@ void main() {
     expect(requestedPages, ['0', '1']);
   });
 
-  testWidgets('hasNext false means scrolling never requests a second page', (tester) async {
+  testWidgets('hasNext false means scrolling never requests a second page',
+      (tester) async {
     var getCallCount = 0;
     ApiService.client = MockClient((request) async {
       getCallCount++;
       return _json(
-        _page(items: [_item(id: 1, title: 'Only Item')], hasNext: false, total: 1, available: 1),
+        _page(
+            items: [_item(id: 1, title: 'Only Item')],
+            hasNext: false,
+            total: 1,
+            available: 1),
       );
     });
 
@@ -122,7 +134,9 @@ void main() {
     expect(getCallCount, 1);
   });
 
-  testWidgets('switching the filter chip resets to page 0 with the new filter and replaces the rows', (
+  testWidgets(
+      'switching the filter chip resets to page 0 with the new filter and replaces the rows',
+      (
     tester,
   ) async {
     final requestedFilters = <String?>[];
@@ -130,10 +144,18 @@ void main() {
       requestedFilters.add(request.url.queryParameters['filter']);
       if (request.url.queryParameters['filter'] == 'DRAFT') {
         return _json(
-          _page(items: [_item(id: 2, title: 'Draft Item', status: 'DRAFT')], total: 2, drafts: 1, available: 1),
+          _page(
+              items: [_item(id: 2, title: 'Draft Item', status: 'DRAFT')],
+              total: 2,
+              drafts: 1,
+              available: 1),
         );
       }
-      return _json(_page(items: [_item(id: 1, title: 'All Item')], total: 2, drafts: 1, available: 1));
+      return _json(_page(
+          items: [_item(id: 1, title: 'All Item')],
+          total: 2,
+          drafts: 1,
+          available: 1));
     });
 
     await tester.pumpWidget(wrap(const LandlordDashboardPage()));
@@ -148,7 +170,9 @@ void main() {
     expect(requestedFilters, ['ALL', 'DRAFT']);
   });
 
-  testWidgets('stats header and chip badges reflect server-side counts, not just the loaded page', (tester) async {
+  testWidgets(
+      'stats header and chip badges reflect server-side counts, not just the loaded page',
+      (tester) async {
     ApiService.client = MockClient((request) async {
       // Only one row comes back on this page, but the portfolio has far
       // more -- the header/chips must show the server's totals, since

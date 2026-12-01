@@ -64,7 +64,8 @@ Widget _card({
 
 void main() {
   group('LandlordPropertyCard', () {
-    testWidgets('draft listing shows DRAFT badge + Publish, not Applications', (tester) async {
+    testWidgets('draft listing shows DRAFT badge + Publish, not Applications',
+        (tester) async {
       var published = false;
       await tester.pumpWidget(_card(
         property: _property(status: 'DRAFT'),
@@ -81,14 +82,17 @@ void main() {
       expect(published, isTrue);
     });
 
-    testWidgets('published listing shows Applications, not Publish', (tester) async {
+    testWidgets('published listing shows Applications, not Publish',
+        (tester) async {
       await tester.pumpWidget(_card(property: _property(status: 'PUBLISHED')));
 
       expect(find.text('Applications'), findsOneWidget);
       expect(find.text('Publish'), findsNothing);
     });
 
-    testWidgets('GPS verify pill shows when published and unverified, and calls onVerifyGps', (tester) async {
+    testWidgets(
+        'GPS verify pill shows when published and unverified, and calls onVerifyGps',
+        (tester) async {
       var verifyTapped = false;
       await tester.pumpWidget(_card(
         property: _property(status: 'PUBLISHED', gpsVerified: false),
@@ -103,14 +107,19 @@ void main() {
       expect(verifyTapped, isTrue);
     });
 
-    testWidgets('GPS verify pill is hidden once verified, badge reads VERIFIED', (tester) async {
-      await tester.pumpWidget(_card(property: _property(status: 'PUBLISHED', gpsVerified: true)));
+    testWidgets('GPS verify pill is hidden once verified, badge reads VERIFIED',
+        (tester) async {
+      await tester.pumpWidget(
+          _card(property: _property(status: 'PUBLISHED', gpsVerified: true)));
 
-      expect(find.text('Stand at property & tap to verify GPS location'), findsNothing);
+      expect(find.text('Stand at property & tap to verify GPS location'),
+          findsNothing);
       expect(find.text('VERIFIED'), findsOneWidget);
     });
 
-    testWidgets('caretaker-managed, not yet endorsed: shows pending pill + Send Link', (tester) async {
+    testWidgets(
+        'caretaker-managed, not yet endorsed: shows pending pill + Send Link',
+        (tester) async {
       var shared = false;
       await tester.pumpWidget(_card(
         property: _property(managerRole: 'CARETAKER', landlordEndorsed: false),
@@ -125,7 +134,8 @@ void main() {
       expect(shared, isTrue);
     });
 
-    testWidgets('caretaker-managed, endorsed: shows endorsed pill + View Badge', (tester) async {
+    testWidgets('caretaker-managed, endorsed: shows endorsed pill + View Badge',
+        (tester) async {
       var viewedBadge = false;
       await tester.pumpWidget(_card(
         property: _property(managerRole: 'CARETAKER', landlordEndorsed: true),
@@ -140,14 +150,17 @@ void main() {
       expect(viewedBadge, isTrue);
     });
 
-    testWidgets('direct landlord listing has no endorsement pill at all', (tester) async {
-      await tester.pumpWidget(_card(property: _property(managerRole: 'LANDLORD')));
+    testWidgets('direct landlord listing has no endorsement pill at all',
+        (tester) async {
+      await tester
+          .pumpWidget(_card(property: _property(managerRole: 'LANDLORD')));
 
       expect(find.text('Pending Owner Endorsement'), findsNothing);
       expect(find.text('Landlord Endorsed Listing'), findsNothing);
     });
 
-    testWidgets('availability switch reflects state and reports the new value', (tester) async {
+    testWidgets('availability switch reflects state and reports the new value',
+        (tester) async {
       bool? toggledTo;
       await tester.pumpWidget(_card(
         property: _property(available: true),
@@ -181,7 +194,8 @@ void main() {
       expect(deleted, isTrue);
     });
 
-    testWidgets('delete button and switch are disabled while busy', (tester) async {
+    testWidgets('delete button and switch are disabled while busy',
+        (tester) async {
       var deleted = false;
       await tester.pumpWidget(_card(
         property: _property(),
@@ -208,15 +222,19 @@ void main() {
       expect(find.text('Listed recently'), findsOneWidget);
     });
 
-    testWidgets('malformed listedAt does not throw and falls back to "Listed recently"', (tester) async {
-      await tester.pumpWidget(_card(property: _property(listedAt: 'not-a-real-date')));
+    testWidgets(
+        'malformed listedAt does not throw and falls back to "Listed recently"',
+        (tester) async {
+      await tester
+          .pumpWidget(_card(property: _property(listedAt: 'not-a-real-date')));
 
       expect(tester.takeException(), isNull);
       expect(find.text('Listed recently'), findsOneWidget);
     });
 
     testWidgets('valid listedAt renders a formatted date', (tester) async {
-      await tester.pumpWidget(_card(property: _property(listedAt: '2026-03-14T00:00:00Z')));
+      await tester.pumpWidget(
+          _card(property: _property(listedAt: '2026-03-14T00:00:00Z')));
 
       expect(find.text('Listed 14 Mar 2026'), findsOneWidget);
     });

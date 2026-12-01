@@ -23,10 +23,14 @@ void main() {
     AuthService.refreshTokenOverride = null;
   });
 
-  test('returns the body bytes untouched, even when they are not valid JSON or text', () async {
-    final bytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x80]);
+  test(
+      'returns the body bytes untouched, even when they are not valid JSON or text',
+      () async {
+    final bytes =
+        Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x80]);
     ApiService.client = MockClient(
-      (_) async => http.Response.bytes(bytes, 200, headers: {'content-type': 'image/jpeg'}),
+      (_) async => http.Response.bytes(bytes, 200,
+          headers: {'content-type': 'image/jpeg'}),
     );
 
     final result = await ApiService.getBytes('/api/file');
@@ -54,7 +58,8 @@ void main() {
 
     expect(
       ApiService.getBytes('/api/file'),
-      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 403)),
+      throwsA(
+          isA<ApiException>().having((e) => e.statusCode, 'statusCode', 403)),
     );
   });
 
@@ -73,14 +78,18 @@ void main() {
     );
   });
 
-  test('a 503 from unavailable storage throws an ApiException carrying the status', () async {
+  test(
+      'a 503 from unavailable storage throws an ApiException carrying the status',
+      () async {
     ApiService.client = MockClient(
-      (_) async => http.Response('{"error":"Document storage is not available right now."}', 503),
+      (_) async => http.Response(
+          '{"error":"Document storage is not available right now."}', 503),
     );
 
     expect(
       ApiService.getBytes('/api/file'),
-      throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 503)),
+      throwsA(
+          isA<ApiException>().having((e) => e.statusCode, 'statusCode', 503)),
     );
   });
 }
