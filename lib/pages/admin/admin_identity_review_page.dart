@@ -8,6 +8,7 @@ import 'package:roost_app/models/identity_review.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/identity_review_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
+import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 
 const _kCardRadius = 16.0;
 const _kImageHeight = 320.0;
@@ -303,8 +304,9 @@ class _RejectDialogState extends State<_RejectDialog> {
 // ──────────────────────────────────────────────────────────────────────────────
 
 /// One document: fetched when the card appears, kept only in memory, shown
-/// zoomable if it is an image. A PDF is written to a temporary file to open it
-/// in a viewer, and that file is deleted when the screen closes.
+/// zoomable if it is an image, and opened full screen when tapped. A PDF is
+/// written to a temporary file to open it in a viewer, and that file is
+/// deleted when the screen closes.
 class _DocumentCard extends StatefulWidget {
   const _DocumentCard({required this.document});
 
@@ -424,15 +426,22 @@ class _DocumentCardState extends State<_DocumentCard> {
       return Semantics(
         image: true,
         label: document.label,
-        child: SizedBox(
-          height: _kImageHeight,
-          width: double.infinity,
-          child: InteractiveViewer(
-            child: Image.memory(
-              bytes,
-              fit: BoxFit.contain,
-              errorBuilder: (context, error, stackTrace) => const Center(
-                child: Text('This image could not be shown.', style: TextStyle(color: Colors.white70)),
+        hint: 'Opens the document full screen',
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          // The bytes go straight from memory to the viewer: nothing is
+          // cached on disk and no URL is involved.
+          onTap: () => FullScreenImageGallery.openMemory(context, [bytes]),
+          child: SizedBox(
+            height: _kImageHeight,
+            width: double.infinity,
+            child: InteractiveViewer(
+              child: Image.memory(
+                bytes,
+                fit: BoxFit.contain,
+                errorBuilder: (context, error, stackTrace) => const Center(
+                  child: Text('This image could not be shown.', style: TextStyle(color: Colors.white70)),
+                ),
               ),
             ),
           ),
