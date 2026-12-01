@@ -92,21 +92,22 @@ void main() {
     });
   }
 
-  Future<void> pumpQueue(WidgetTester tester) async {
+  Future<void> pumpQueue(WidgetTester tester, {Locale? locale}) async {
     tester.view.physicalSize = const Size(800, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
-    await tester.pumpWidget(const MaterialApp(
+    await tester.pumpWidget(MaterialApp(
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: AdminPendingVerificationsPage(),
+      home: const AdminPendingVerificationsPage(),
     ));
     await tester.pumpAndSettle();
   }
 
-  Future<void> openSheet(WidgetTester tester) async {
-    await pumpQueue(tester);
+  Future<void> openSheet(WidgetTester tester, {Locale? locale}) async {
+    await pumpQueue(tester, locale: locale);
     await tester.tap(find.text('Audit & Inspect Proofs'));
     await tester.pumpAndSettle();
   }
@@ -133,6 +134,17 @@ void main() {
 
       expect(find.text('Phone unverified'), findsOneWidget);
       expect(find.text('Phone'), findsNothing);
+    });
+
+    testWidgets('shows the pills in Swahili when the app is in Swahili',
+        (tester) async {
+      stubQueue(pendingJson(verification: verification()));
+      await pumpQueue(tester, locale: const Locale('sw'));
+
+      expect(find.text('Simu'), findsOneWidget);
+      expect(find.text('Picha zinasubiri'), findsOneWidget);
+      expect(find.text('Phone'), findsNothing);
+      expect(find.text('Photos pending'), findsNothing);
     });
 
     testWidgets('never assumes a phone check when the backend sent none',
@@ -189,6 +201,15 @@ void main() {
       expect(find.text('Reject photos'), findsOneWidget);
       expect(find.text('Grant VERIFIED'), findsNothing);
       expect(find.text('Reject Proofs'), findsNothing);
+    });
+
+    testWidgets('shows the check chips in Swahili when the app is in Swahili',
+        (tester) async {
+      stubQueue(pendingJson(verification: verification()));
+      await openSheet(tester, locale: const Locale('sw'));
+
+      expect(inSheet(find.text('Simu')), findsOneWidget);
+      expect(inSheet(find.text('Phone')), findsNothing);
     });
 
     testWidgets('names the close button and dismisses the sheet with it',
