@@ -18,6 +18,18 @@ import 'package:roost_app/utils/publication_errors.dart';
 import 'package:roost_app/widgets/landlord/landlord_property_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+/// What to show a landlord when a request fails.
+///
+/// An [ApiException] message is written for people, so it is shown as is.
+/// Anything else (a parse error from a malformed response, a failed cast)
+/// is a contract or code problem a landlord cannot act on: show [fallback]
+/// and log the detail instead.
+String _userMessage(Object error, String fallback) {
+  if (error is ApiException) return error.toUserMessage(fallback);
+  debugPrint('LandlordDashboard: $error');
+  return fallback;
+}
+
 class LandlordDashboardPage extends StatefulWidget {
   const LandlordDashboardPage({super.key});
 
@@ -159,16 +171,19 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       });
     } catch (e) {
       if (!mounted) return;
+      final message = _userMessage(
+        e,
+        isFirstPage
+            ? 'Something went wrong. Please try again.'
+            : "Couldn't load more listings. Please try again.",
+      );
       setState(() {
         _loading = false;
         _loadingMore = false;
-        if (isFirstPage) _loadError = e.toString();
+        if (isFirstPage) _loadError = message;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-            content: Text(isFirstPage
-                ? 'Failed to load listings: $e'
-                : 'Failed to load more: $e')),
+        SnackBar(content: Text(message)),
       );
     }
   }
