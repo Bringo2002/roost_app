@@ -1111,7 +1111,10 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = _userMessage(
+          e,
+          'Could not load the applications. Please try again.',
+        );
         _loading = false;
       });
     }
@@ -1125,8 +1128,12 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
       _fetchApplications();
     } catch (e) {
       if (!mounted) return;
+      final message = _userMessage(
+        e,
+        "Couldn't update this application. Please try again.",
+      );
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Error: $e')));
+          .showSnackBar(SnackBar(content: Text(message)));
     }
   }
 
@@ -1183,7 +1190,7 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
               : _error != null
                   ? Center(
                       child: Text(
-                        'Error: $_error',
+                        _error!,
                         style: const TextStyle(color: AppColors.destructive),
                       ),
                     )
