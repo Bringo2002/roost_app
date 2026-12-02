@@ -213,5 +213,21 @@
   "propertyDetailCommunityCheckTitle": "Je, tangazo hili lililingana na lilivyotangazwa?",
   "propertyDetailCommunityCheckBody": "Kwa kuwa uliomba mali hii, jibu lako husaidia kujenga imani kwa wapangaji wengine.",
   "propertyDetailCommunityCheckConfirm": "Thibitisha usahihi",
-  "propertyDetailShareText": "Angalia tangazo hili kwenye Roost:\n{title} — {price} katika {location}\n{link}"
+  "propertyDetailShareText": "Angalia tangazo hili kwenye Roost:\n{title} — {price} katika {location}\n{link}",
+  "applyTitle": "Omba",
+  "applyIntro": "Toa maelezo machache ili mwenyeji aweze kupitia ombi lako.",
+  "applyFullNameLabel": "Majina kamili",
+  "applyFullNameRequired": "Weka majina yako kamili",
+  "applyTooLong": "Tumia herufi zisizozidi {max}",
+  "applyNationalIdLabel": "Kitambulisho cha taifa (si lazima)",
+  "applyEmploymentLabel": "Hali ya ajira (si lazima)",
+  "applyEmploymentEmployed": "Nimeajiriwa",
+  "applyEmploymentSelfEmployed": "Nimejiajiri",
+  "applyEmploymentStudent": "Mwanafunzi",
+  "applyEmploymentUnemployed": "Sina ajira",
+  "applyEmploymentOther": "Nyingine",
+  "applyIncomeLabel": "Mapato ya kila mwezi (si lazima)",
+  "applyIncomeInvalid": "Weka kiasi cha 0 au zaidi",
+  "applySubmit": "Tuma ombi",
+  "applySubmitting": "Inatuma ombi"
 }
