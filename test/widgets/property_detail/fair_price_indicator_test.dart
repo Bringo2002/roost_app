@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:roost_app/l10n/generated/app_localizations.dart';
+import 'package:roost_app/models/country_config.dart';
 import 'package:roost_app/models/property.dart';
+import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/widgets/property_detail/fair_price_indicator.dart';
 
 Property _property({double? average = 50000, int? sampleSize = 12, double? percentDiff = -20}) {
@@ -111,7 +113,7 @@ void main() {
       tester.semantics.tap(find.semantics.byLabel('20% below similar listings nearby'));
       await tester.pump();
 
-      expect(find.text('Based on 12 similar listings nearby. Average rent: 50,000.'), findsOneWidget);
+      expect(find.text('Based on 12 similar listings nearby. Average rent: KES 50,000.'), findsOneWidget);
       handle.dispose();
     });
 
@@ -121,7 +123,7 @@ void main() {
       await tester.tap(find.text('20% below similar listings nearby'));
       await tester.pump();
 
-      expect(find.text('Based on 12 similar listings nearby. Average rent: 50,000.'), findsOneWidget);
+      expect(find.text('Based on 12 similar listings nearby. Average rent: KES 50,000.'), findsOneWidget);
     });
   });
 
@@ -175,7 +177,7 @@ void main() {
       await tester.pump();
 
       expect(
-        find.text('Kulingana na mali 12 zinazofanana zilizo karibu. Kodi ya wastani: 50,000.'),
+        find.text('Kulingana na mali 12 zinazofanana zilizo karibu. Kodi ya wastani: KES 50,000.'),
         findsOneWidget,
       );
     });
@@ -188,7 +190,7 @@ void main() {
       await tester.tap(find.text('20% below similar listings nearby'));
       await tester.pump();
 
-      expect(find.text('Based on 1 similar listing nearby. Average rent: 50,000.'), findsOneWidget);
+      expect(find.text('Based on 1 similar listing nearby. Average rent: KES 50,000.'), findsOneWidget);
     });
 
     testWidgets('the snackbar formats a larger average with thousands separators', (tester) async {
@@ -199,7 +201,57 @@ void main() {
       await tester.tap(find.text('20% below similar listings nearby'));
       await tester.pump();
 
-      expect(find.text('Based on 12 similar listings nearby. Average rent: 1,250,000.'), findsOneWidget);
+      expect(find.text('Based on 12 similar listings nearby. Average rent: KES 1,250,000.'), findsOneWidget);
+    });
+
+    group('average rent follows the active country', () {
+      // CountryService is a singleton. setCountry() updates its in-memory
+      // state before it awaits SharedPreferences, which has no platform mock
+      // in a widget test and throws; that is irrelevant here and swallowed
+      // (same approach as country_config_test.dart).
+      Future<void> useCountry(CountryConfig country) async {
+        try {
+          await CountryService.instance.setCountry(country);
+        } catch (_) {}
+      }
+
+      Future<void> expectSnackbar(WidgetTester tester, String text, {double average = 50000}) async {
+        await tester.pumpWidget(
+          _wrap(FairPriceIndicator(property: _property(percentDiff: -20, average: average))),
+        );
+        await tester.tap(find.text('20% below similar listings nearby'));
+        await tester.pump();
+        expect(find.text('Based on 12 similar listings nearby. Average rent: $text.'), findsOneWidget);
+      }
+
+      setUp(() => addTearDown(() => useCountry(CountryConfig.kenya)));
+
+      testWidgets('Kenya shows KES', (tester) async {
+        await useCountry(CountryConfig.kenya);
+        await expectSnackbar(tester, 'KES 50,000');
+      });
+
+      testWidgets('the United States shows a dollar sign with no gap', (tester) async {
+        await useCountry(CountryConfig.unitedStates);
+        await expectSnackbar(tester, r'$50,000');
+      });
+
+      testWidgets('India shows rupees with Indian digit grouping', (tester) async {
+        await useCountry(CountryConfig.india);
+        await expectSnackbar(tester, '₹12,50,000', average: 1250000);
+      });
+
+      testWidgets('the UAE shows AED', (tester) async {
+        await useCountry(CountryConfig.uae);
+        await expectSnackbar(tester, 'AED 50,000');
+      });
+
+      testWidgets('it matches how the listing price itself is written', (tester) async {
+        await useCountry(CountryConfig.nigeria);
+        await expectSnackbar(tester, CountryService.price(50000));
+        expect(CountryService.price(50000), startsWith('₦'));
+      });
     });
   });
 }
+

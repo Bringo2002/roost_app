@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
+import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 
 class FairPriceIndicator extends StatelessWidget {
@@ -44,7 +45,9 @@ class FairPriceIndicator extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            l10n.propertyDetailFairPriceBasis(sampleSize, avg.round()),
+            // The same formatter as every other price in the app: the active
+            // country's currency symbol and number grouping.
+            l10n.propertyDetailFairPriceBasis(sampleSize, CountryService.price(avg)),
             style: const TextStyle(fontSize: 13),
           ),
           duration: const Duration(seconds: 3),
