@@ -325,7 +325,7 @@ void main() {
 
     // Reverted back to available after the PATCH failed.
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    expect(find.textContaining('Failed'), findsOneWidget);
+    expect(find.text('Request failed with status: 500'), findsOneWidget);
   });
 
   testWidgets('deleting a listing confirms, sends DELETE, and removes the row',
@@ -358,6 +358,31 @@ void main() {
 
     expect(deleteCalled, isTrue);
     expect(find.text('To Be Deleted'), findsNothing);
+  });
+
+  testWidgets('a failed delete puts the row back and shows the reason',
+      (tester) async {
+    ApiService.client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return _json(_page(
+            items: [_item(id: 1, title: 'Keep Me')], total: 1, available: 1));
+      }
+      if (request.method == 'DELETE') {
+        return _json({'error': 'Listing has active applications'}, 409);
+      }
+      fail('unexpected request: ${request.method} ${request.url}');
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Keep Me'), findsOneWidget);
+    expect(find.text('Listing has active applications'), findsOneWidget);
   });
 
   testWidgets(
@@ -418,5 +443,35 @@ void main() {
     // The regression this guards: verifying GPS must not trigger a
     // full-list reload just to reflect one property's change.
     expect(getCallCount, 1);
+  });
+
+  testWidgets('a failed GPS verification shows a plain message',
+      (tester) async {
+    LocationService.getCurrentPositionOverride = () async => _fakePosition();
+    ApiService.client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return _json(_page(
+            items: [_item(id: 1, status: 'PUBLISHED')],
+            total: 1,
+            available: 1));
+      }
+      // Not an object: adopting it throws a cast error, not an ApiException.
+      if (request.method == 'POST') return _json([]);
+      fail('unexpected request: ${request.method} ${request.url}');
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+
+    const pillText = 'Stand at property & tap to verify GPS location';
+    await tester.ensureVisible(find.text(pillText));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(pillText));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Couldn't verify this location. Please try again."),
+      findsOneWidget,
+    );
   });
 }
