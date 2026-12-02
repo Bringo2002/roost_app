@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:roost_app/config.dart';
 import 'package:roost_app/services/account_deletion_service.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -22,11 +23,11 @@ import 'package:roost_app/models/country_config.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/services/push_notification_service.dart';
 import 'package:roost_app/pages/profile/notifications_page.dart';
-import 'package:roost_app/pages/profile/privacy_policy_page.dart';
 import 'package:roost_app/pages/profile/about_page.dart';
 import 'package:roost_app/pages/profile/blocked_users_page.dart';
 import 'package:roost_app/pages/profile/change_password_page.dart';
 import 'package:roost_app/pages/profile/delete_account_page.dart';
+import 'package:roost_app/utils/open_web_page.dart';
 import 'package:roost_app/utils/server_time.dart';
 import 'package:roost_app/widgets/profile/deletion_scheduled_banner.dart';
 import 'package:roost_app/pages/profile/my_inspections_page.dart';
@@ -297,6 +298,17 @@ class _ProfilePageState extends State<ProfilePage> {
       );
     } finally {
       if (mounted) setState(() => _cancellingDeletion = false);
+    }
+  }
+
+  /// The privacy policy lives on the website so there is one copy to keep
+  /// accurate. Opens it in an in-app browser tab and says so if it cannot.
+  Future<void> _openPrivacyPolicy() async {
+    final opened = await openWebPage(Uri.parse(AppConfig.privacyPolicyUrl));
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open the privacy policy. Please try again.')),
+      );
     }
   }
 
@@ -750,9 +762,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         leading: const Icon(Icons.privacy_tip_outlined, color: Colors.white),
                         title: const Text('Privacy Policy', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
                         trailing: const Icon(Icons.chevron_right, color: Colors.grey),
-                        onTap: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyPolicyPage()));
-                        },
+                        onTap: _openPrivacyPolicy,
                       ),
                       const Divider(height: 1, color: AppColors.divider),
                       ListTile(
