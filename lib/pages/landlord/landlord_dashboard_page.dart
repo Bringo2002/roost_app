@@ -15,20 +15,14 @@ import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/utils/landlord_listing_organizer.dart';
 import 'package:roost_app/utils/publication_errors.dart';
+import 'package:roost_app/utils/user_message.dart';
 import 'package:roost_app/widgets/landlord/landlord_property_card.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// What to show a landlord when a request fails.
-///
-/// An [ApiException] message is written for people, so it is shown as is.
-/// Anything else (a parse error from a malformed response, a failed cast)
-/// is a contract or code problem a landlord cannot act on: show [fallback]
-/// and log the detail instead.
-String _userMessage(Object error, String fallback) {
-  if (error is ApiException) return error.toUserMessage(fallback);
-  debugPrint('LandlordDashboard: $error');
-  return fallback;
-}
+/// The shared [userMessage], tagged so the dashboard's log lines are
+/// traceable.
+String _userMessage(Object error, String fallback) =>
+    userMessage(error, fallback, source: 'LandlordDashboard');
 
 class LandlordDashboardPage extends StatefulWidget {
   const LandlordDashboardPage({super.key});
