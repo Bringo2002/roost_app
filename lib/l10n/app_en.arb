@@ -624,14 +624,13 @@
   },
   "propertyDetailFairPriceBasis": "Based on {count, plural, one {{count} similar listing} other {{count} similar listings}} nearby. Average rent: {average}.",
   "@propertyDetailFairPriceBasis": {
-    "description": "Snackbar shown when the fair price line is tapped, explaining what the comparison is based on. count is how many comparable listings were used; average is their average rent as a whole number, formatted for the locale.",
+    "description": "Snackbar shown when the fair price line is tapped, explaining what the comparison is based on. count is how many comparable listings were used; average is their average rent, already formatted with the active country's currency (e.g. \"KES 50,000\").",
     "placeholders": {
       "count": {
         "type": "int"
       },
       "average": {
-        "type": "int",
-        "format": "decimalPattern"
+        "type": "String"
       }
     }
   },
