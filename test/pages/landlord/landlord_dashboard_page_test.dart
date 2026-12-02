@@ -385,6 +385,37 @@ void main() {
     expect(find.text('Listing has active applications'), findsOneWidget);
   });
 
+  testWidgets('a failed prefetch before editing explains it plainly',
+      (tester) async {
+    // The edit form is a tall page; give it room so a layout overflow
+    // cannot fail this test, which is about the snackbar.
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    ApiService.client = MockClient((request) async {
+      if (request.url.path == '/api/v2/properties/my-listings') {
+        return _json(_page(
+            items: [_item(id: 1, title: 'Edit Me')], total: 1, available: 1));
+      }
+      // Not an object: parsing it throws a cast error, not an ApiException.
+      if (request.url.path == '/api/properties/1') return _json([]);
+      return _json({'error': 'unexpected request'}, 404);
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(
+      find.text("Couldn't load full listing details: Something went wrong."),
+      findsOneWidget,
+    );
+    expect(find.textContaining('subtype'), findsNothing);
+  });
+
   testWidgets(
       'verifying GPS adopts the response, including a server-recomputed verified flag',
       (tester) async {

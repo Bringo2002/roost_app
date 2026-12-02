@@ -202,8 +202,10 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       return Property.fromJson(json as Map<String, dynamic>);
     } catch (e) {
       if (mounted) {
+        final reason = _userMessage(e, 'Something went wrong.');
+        final message = "Couldn't load full listing details: $reason";
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Couldn't load full listing details: $e")),
+          SnackBar(content: Text(message)),
         );
       }
       return fallback;
