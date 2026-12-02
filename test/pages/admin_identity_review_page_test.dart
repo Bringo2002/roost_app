@@ -181,6 +181,13 @@ void main() {
       expect(find.byType(FullScreenImageGallery), findsOneWidget);
       expect(find.byType(CachedNetworkImage), findsNothing);
 
+      // The viewer names the document, not "Photo 1 of 1".
+      Finder imageNamed(String label) => find.byWidgetPredicate(
+            (widget) => widget is Semantics && widget.properties.image == true && widget.properties.label == label,
+          );
+      expect(imageNamed('National ID (front)'), findsOneWidget);
+      expect(imageNamed('Photo 1 of 1'), findsNothing);
+
       await tester.tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
 

@@ -431,7 +431,11 @@ class _DocumentCardState extends State<_DocumentCard> {
           behavior: HitTestBehavior.opaque,
           // The bytes go straight from memory to the viewer: nothing is
           // cached on disk and no URL is involved.
-          onTap: () => FullScreenImageGallery.openMemory(context, [bytes]),
+          onTap: () => FullScreenImageGallery.openMemory(
+            context,
+            [bytes],
+            semanticLabelFor: (_) => document.label,
+          ),
           child: SizedBox(
             height: _kImageHeight,
             width: double.infinity,
