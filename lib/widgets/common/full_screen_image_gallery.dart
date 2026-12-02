@@ -47,6 +47,7 @@ class FullScreenImageGallery extends StatefulWidget {
     this.initialCoverMode = false,
     this.heroTagFor,
     this.onPhotoChanged,
+    this.semanticLabelFor,
   }) : memoryImages = null;
 
   /// Shows photos that are already in memory, such as identity documents
@@ -61,6 +62,7 @@ class FullScreenImageGallery extends StatefulWidget {
     this.initialCoverMode = false,
     this.heroTagFor,
     this.onPhotoChanged,
+    this.semanticLabelFor,
   })  : imageUrls = const [],
         memoryImages = images;
 
@@ -86,6 +88,11 @@ class FullScreenImageGallery extends StatefulWidget {
   /// on the same photo, so closing flies the photo back to the right place.
   final ValueChanged<int>? onPhotoChanged;
 
+  /// The screen-reader label for the photo at an index. When null, each photo
+  /// is announced by its position ("Photo 2 of 5"). Set it when the photos
+  /// are something more specific than photos, such as named documents.
+  final String Function(int index)? semanticLabelFor;
+
   static void open(
     BuildContext context,
     List<String> imageUrls, {
@@ -93,6 +100,7 @@ class FullScreenImageGallery extends StatefulWidget {
     bool initialCoverMode = false,
     Object Function(int index)? heroTagFor,
     ValueChanged<int>? onPhotoChanged,
+    String Function(int index)? semanticLabelFor,
   }) {
     if (imageUrls.isEmpty) return;
     Navigator.push(
@@ -104,6 +112,7 @@ class FullScreenImageGallery extends StatefulWidget {
           initialCoverMode: initialCoverMode,
           heroTagFor: heroTagFor,
           onPhotoChanged: onPhotoChanged,
+          semanticLabelFor: semanticLabelFor,
         ),
       ),
     );
@@ -117,6 +126,7 @@ class FullScreenImageGallery extends StatefulWidget {
     int initialIndex = 0,
     bool initialCoverMode = false,
     ValueChanged<int>? onPhotoChanged,
+    String Function(int index)? semanticLabelFor,
   }) {
     if (images.isEmpty) return;
     Navigator.push(
@@ -127,6 +137,7 @@ class FullScreenImageGallery extends StatefulWidget {
           initialIndex: initialIndex,
           initialCoverMode: initialCoverMode,
           onPhotoChanged: onPhotoChanged,
+          semanticLabelFor: semanticLabelFor,
         ),
       ),
     );
@@ -388,7 +399,8 @@ class _FullScreenImageGalleryState extends State<FullScreenImageGallery> with Si
             maxScale: 5.0,
             child: Semantics(
               image: true,
-              label: AppLocalizations.of(context)!.photoPositionLabel(index + 1, widget.photoCount),
+              label: widget.semanticLabelFor?.call(index) ??
+                  AppLocalizations.of(context)!.photoPositionLabel(index + 1, widget.photoCount),
               child: _withHero(index, _buildPhoto(index)),
             ),
           ),
