@@ -97,4 +97,28 @@ void main() {
       expect(labels, isNot(contains('Direct Owner')));
     });
   });
+
+  group('Property.shareText', () {
+    late AppLocalizations en;
+    late AppLocalizations sw;
+
+    setUpAll(() async {
+      en = await AppLocalizations.delegate.load(const Locale('en'));
+      sw = await AppLocalizations.delegate.load(const Locale('sw'));
+    });
+
+    test('puts title, price, location and link on the lines the share sheet shows', () {
+      expect(
+        _property().shareText(en, price: 'KES 20,000/mo', link: 'https://roost.example/p/1'),
+        'Check out this listing on Roost:\nTest listing — KES 20,000/mo in Nairobi\nhttps://roost.example/p/1',
+      );
+    });
+
+    test('is Swahili in Swahili, keeping the listing data as is', () {
+      final text = _property().shareText(sw, price: 'KES 20,000/mo', link: 'https://roost.example/p/1');
+      expect(text, startsWith('Angalia tangazo hili kwenye Roost:'));
+      expect(text, contains('Test listing — KES 20,000/mo katika Nairobi'));
+      expect(text, endsWith('https://roost.example/p/1'));
+    });
+  });
 }

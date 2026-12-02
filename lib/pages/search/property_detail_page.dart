@@ -8,6 +8,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:roost_app/config.dart';
 import 'package:roost_app/controllers/property_detail_controller.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
+import 'package:roost_app/l10n/property_labels.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/pages/chat/chat_room_page.dart';
 import 'package:roost_app/pages/search/in_app_map_page.dart';
@@ -19,6 +20,7 @@ import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
 import 'package:roost_app/widgets/property_detail/amenities_section.dart';
+import 'package:roost_app/widgets/property_detail/community_check_prompt.dart';
 import 'package:roost_app/widgets/property_detail/community_check_sheet.dart';
 import 'package:roost_app/widgets/property_detail/dual_contact_card.dart';
 import 'package:roost_app/widgets/property_detail/free_viewings_banner.dart';
@@ -227,8 +229,11 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
     HapticFeedback.lightImpact();
     final p = _property;
     final link = p.id != null ? '${AppConfig.baseUrl}/api/properties/${p.id}' : AppConfig.baseUrl;
-    final shareText =
-        'Check out this listing on Roost:\n${p.title} — ${CountryService.pricePerMonth(p.price)} in ${p.location}\n$link';
+    final shareText = p.shareText(
+      AppLocalizations.of(context)!,
+      price: CountryService.pricePerMonth(p.price),
+      link: link,
+    );
     Share.share(shareText, subject: p.title);
   }
 
@@ -403,6 +408,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
   }
 
   List<Widget> _buildBodySlivers() {
+    final l10n = AppLocalizations.of(context)!;
     final p = _property;
     return [
       // Section 1: Title & Stats
@@ -413,7 +419,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
           Text(p.title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 24, fontWeight: FontWeight.bold, letterSpacing: -0.4)),
           if (p.buildingName != null && p.buildingName!.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
-            Text('at ${p.buildingName}', style: TextStyle(color: AppColors.grey400, fontSize: 15, fontStyle: FontStyle.italic)),
+            Text(l10n.propertyDetailAtBuilding(p.buildingName!), style: const TextStyle(color: AppColors.grey400, fontSize: 15, fontStyle: FontStyle.italic)),
           ],
           const SizedBox(height: 8),
 
@@ -468,7 +474,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 28),
-          const SectionHeader('Amenities'),
+          SectionHeader(l10n.propertyDetailSectionAmenities),
           const SizedBox(height: 14),
           AmenitiesSection(property: p),
 
@@ -483,7 +489,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
 
           if (p.description.trim().isNotEmpty) ...[
             const SizedBox(height: 28),
-            const SectionHeader('About this home'),
+            SectionHeader(l10n.propertyDetailSectionAbout),
             const SizedBox(height: 10),
             Text(p.description, style: TextStyle(color: AppColors.grey300, fontSize: 15, height: 1.6)),
           ],
@@ -496,11 +502,11 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
         children: [
           const SizedBox(height: 28),
           SectionHeader(
-            'Location & Surroundings',
+            l10n.propertyDetailSectionLocation,
             trailing: TextButton.icon(
               onPressed: _navigateToMap,
               icon: const Icon(Icons.fullscreen, color: AppColors.white, size: 18),
-              label: const Text('Fullscreen', style: TextStyle(color: AppColors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+              label: Text(l10n.propertyDetailFullscreen, style: const TextStyle(color: AppColors.white, fontSize: 13, fontWeight: FontWeight.bold)),
             ),
           ),
           const SizedBox(height: 10),
@@ -508,7 +514,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
 
           if (p.nearbyFacilities.isNotEmpty) ...[
             const SizedBox(height: 24),
-            SectionHeader(AppLocalizations.of(context)!.nearbyFacilitiesSectionTitle),
+            SectionHeader(l10n.nearbyFacilitiesSectionTitle),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -527,7 +533,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: 28),
-          const SectionHeader('Hosted by'),
+          SectionHeader(l10n.propertyDetailSectionHost),
           const SizedBox(height: 12),
           TrustVerificationCard(property: p),
 
@@ -544,7 +550,9 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
               if (_controller.communityCheckEligible && !_controller.communityCheckSubmitted) {
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: _buildCommunityCheckPrompt(),
+                  child: CommunityCheckPrompt(
+                    onConfirm: () => CommunityCheckSheet.show(context, _controller),
+                  ),
                 );
               }
               return const SizedBox.shrink();
@@ -554,7 +562,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
             child: TextButton.icon(
               onPressed: () => ReportSheet.show(context, _controller),
               icon: const Icon(Icons.flag_outlined, color: AppColors.grey500, size: 16),
-              label: const Text('Report an issue with this listing', style: TextStyle(color: AppColors.grey500, fontSize: 13)),
+              label: Text(l10n.propertyDetailReportListing, style: const TextStyle(color: AppColors.grey500, fontSize: 13)),
             ),
           ),
         ],
@@ -566,7 +574,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 32),
-            const SectionHeader('Similar Listings'),
+            SectionHeader(l10n.propertyDetailSectionSimilar),
             const SizedBox(height: 12),
             SizedBox(
               height: 280,
@@ -598,6 +606,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
   }
 
   Widget _buildMapPreview(Property p) {
+    final l10n = AppLocalizations.of(context)!;
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
       child: Container(
@@ -647,12 +656,12 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.touch_app, color: AppColors.white, size: 14),
-                      SizedBox(width: 6),
-                      Text('Tap to Explore Map', style: TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+                      const Icon(Icons.touch_app, color: AppColors.white, size: 14),
+                      const SizedBox(width: 6),
+                      Text(l10n.propertyDetailMapExploreHint, style: const TextStyle(color: AppColors.white, fontSize: 11, fontWeight: FontWeight.bold)),
                     ],
                   ),
                 ),
@@ -660,40 +669,6 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildCommunityCheckPrompt() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceRaised,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('Did this listing match what was advertised?', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
-          const SizedBox(height: 4),
-          Text('Since you applied to this property, your answer helps build trust for other renters.', style: TextStyle(color: AppColors.grey400, fontSize: 12)),
-          const SizedBox(height: 14),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton(
-              onPressed: () => CommunityCheckSheet.show(context, _controller),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.white,
-                side: const BorderSide(color: AppColors.grey700),
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: const Text('Confirm accuracy'),
-            ),
-          ),
-        ],
       ),
     );
   }

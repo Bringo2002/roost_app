@@ -973,5 +973,76 @@
   "marketPriceValueDrivers": "Value drivers",
   "@marketPriceValueDrivers": {
     "description": "Heading above the factors that raise or lower the estimate. Shown in capitals by the app."
+  },
+  "propertyDetailAtBuilding": "at {building}",
+  "@propertyDetailAtBuilding": {
+    "description": "Line under the title naming the building the listing is in.",
+    "placeholders": {
+      "building": {
+        "type": "String"
+      }
+    }
+  },
+  "propertyDetailSectionAmenities": "Amenities",
+  "@propertyDetailSectionAmenities": {
+    "description": "Section heading on the property detail page."
+  },
+  "propertyDetailSectionAbout": "About this home",
+  "@propertyDetailSectionAbout": {
+    "description": "Section heading above the listing description."
+  },
+  "propertyDetailSectionLocation": "Location & Surroundings",
+  "@propertyDetailSectionLocation": {
+    "description": "Section heading above the map preview."
+  },
+  "propertyDetailFullscreen": "Fullscreen",
+  "@propertyDetailFullscreen": {
+    "description": "Button next to the location heading that opens the full-screen map."
+  },
+  "propertyDetailSectionHost": "Hosted by",
+  "@propertyDetailSectionHost": {
+    "description": "Section heading above the host card."
+  },
+  "propertyDetailReportListing": "Report an issue with this listing",
+  "@propertyDetailReportListing": {
+    "description": "Button that opens the report sheet."
+  },
+  "propertyDetailSectionSimilar": "Similar Listings",
+  "@propertyDetailSectionSimilar": {
+    "description": "Section heading above the similar listings carousel."
+  },
+  "propertyDetailMapExploreHint": "Tap to Explore Map",
+  "@propertyDetailMapExploreHint": {
+    "description": "Small visual chip on the map preview. Decorative: screen readers use the map preview's own label."
+  },
+  "propertyDetailCommunityCheckTitle": "Did this listing match what was advertised?",
+  "@propertyDetailCommunityCheckTitle": {
+    "description": "Question in the community check prompt shown to tenants who applied."
+  },
+  "propertyDetailCommunityCheckBody": "Since you applied to this property, your answer helps build trust for other renters.",
+  "@propertyDetailCommunityCheckBody": {
+    "description": "Explanation under the community check question."
+  },
+  "propertyDetailCommunityCheckConfirm": "Confirm accuracy",
+  "@propertyDetailCommunityCheckConfirm": {
+    "description": "Button that opens the community check sheet."
+  },
+  "propertyDetailShareText": "Check out this listing on Roost:\n{title} — {price} in {location}\n{link}",
+  "@propertyDetailShareText": {
+    "description": "Text shared from the share button. price already includes the currency and period.",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "location": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
   }
 }

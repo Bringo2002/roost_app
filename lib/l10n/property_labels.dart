@@ -34,4 +34,9 @@ extension PropertyLocalizedLabels on Property {
         ? l10n.propertyDetailRoleEndorsedAgent
         : l10n.propertyDetailRoleAgent;
   }
+
+  /// The text the share button hands to the system share sheet. [price] is
+  /// already formatted (currency and period); [link] is the listing URL.
+  String shareText(AppLocalizations l10n, {required String price, required String link}) =>
+      l10n.propertyDetailShareText(title, price, location, link);
 }
