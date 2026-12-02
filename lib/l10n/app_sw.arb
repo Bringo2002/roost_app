@@ -200,5 +200,18 @@
   "marketPriceLow": "Chini",
   "marketPriceMedian": "Kati",
   "marketPriceHigh": "Juu",
-  "marketPriceValueDrivers": "Vichocheo vya thamani"
+  "marketPriceValueDrivers": "Vichocheo vya thamani",
+  "propertyDetailAtBuilding": "katika {building}",
+  "propertyDetailSectionAmenities": "Vistawishi",
+  "propertyDetailSectionAbout": "Kuhusu nyumba hii",
+  "propertyDetailSectionLocation": "Mahali na Mazingira",
+  "propertyDetailFullscreen": "Skrini nzima",
+  "propertyDetailSectionHost": "Mwenyeji",
+  "propertyDetailReportListing": "Ripoti tatizo na tangazo hili",
+  "propertyDetailSectionSimilar": "Mali Zinazofanana",
+  "propertyDetailMapExploreHint": "Gusa kuchunguza ramani",
+  "propertyDetailCommunityCheckTitle": "Je, tangazo hili lililingana na lilivyotangazwa?",
+  "propertyDetailCommunityCheckBody": "Kwa kuwa uliomba mali hii, jibu lako husaidia kujenga imani kwa wapangaji wengine.",
+  "propertyDetailCommunityCheckConfirm": "Thibitisha usahihi",
+  "propertyDetailShareText": "Angalia tangazo hili kwenye Roost:\n{title} — {price} katika {location}\n{link}"
 }
