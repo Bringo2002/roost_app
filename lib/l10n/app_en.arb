@@ -1043,5 +1043,74 @@
         "type": "String"
       }
     }
+  },
+  "applyTitle": "Apply",
+  "@applyTitle": {
+    "description": "Title of the screen where a tenant applies for a listing."
+  },
+  "applyIntro": "Share a few details so the host can review your application.",
+  "@applyIntro": {
+    "description": "One-line explanation under the listing name on the apply screen."
+  },
+  "applyFullNameLabel": "Full name",
+  "@applyFullNameLabel": {
+    "description": "Label of the required full-name field on the apply screen."
+  },
+  "applyFullNameRequired": "Enter your full name",
+  "@applyFullNameRequired": {
+    "description": "Error shown when the full-name field on the apply screen is left blank."
+  },
+  "applyTooLong": "Keep this under {max} characters",
+  "@applyTooLong": {
+    "description": "Error shown when an apply-screen text field is longer than the backend accepts.",
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "applyNationalIdLabel": "National ID (optional)",
+  "@applyNationalIdLabel": {
+    "description": "Label of the optional national ID field on the apply screen."
+  },
+  "applyEmploymentLabel": "Employment status (optional)",
+  "@applyEmploymentLabel": {
+    "description": "Heading above the employment status choices on the apply screen."
+  },
+  "applyEmploymentEmployed": "Employed",
+  "@applyEmploymentEmployed": {
+    "description": "Employment status choice on the apply screen."
+  },
+  "applyEmploymentSelfEmployed": "Self-employed",
+  "@applyEmploymentSelfEmployed": {
+    "description": "Employment status choice on the apply screen."
+  },
+  "applyEmploymentStudent": "Student",
+  "@applyEmploymentStudent": {
+    "description": "Employment status choice on the apply screen."
+  },
+  "applyEmploymentUnemployed": "Unemployed",
+  "@applyEmploymentUnemployed": {
+    "description": "Employment status choice on the apply screen."
+  },
+  "applyEmploymentOther": "Other",
+  "@applyEmploymentOther": {
+    "description": "Employment status choice on the apply screen."
+  },
+  "applyIncomeLabel": "Monthly income (optional)",
+  "@applyIncomeLabel": {
+    "description": "Label of the optional monthly income field on the apply screen. The currency symbol is shown inside the field."
+  },
+  "applyIncomeInvalid": "Enter an amount of 0 or more",
+  "@applyIncomeInvalid": {
+    "description": "Error shown when the monthly income on the apply screen is not a valid non-negative number."
+  },
+  "applySubmit": "Submit application",
+  "@applySubmit": {
+    "description": "Label of the submit button on the apply screen."
+  },
+  "applySubmitting": "Submitting application",
+  "@applySubmitting": {
+    "description": "Screen-reader label of the progress spinner shown in the submit button while the application is being sent."
   }
 }
