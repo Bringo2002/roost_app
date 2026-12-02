@@ -311,8 +311,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           _myListings.insert(index.clamp(0, _myListings.length), previous);
         }
       });
+      final message = _userMessage(
+        e,
+        "Couldn't update availability. Please try again.",
+      );
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed: $e')));
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _busyIds.remove(property.id));
     }
@@ -386,8 +390,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
         _availableCount = countsSnapshot.$3;
         _rentedCount = countsSnapshot.$4;
       });
+      final message = _userMessage(
+        e,
+        "Couldn't delete this listing. Please try again.",
+      );
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Failed to delete: $e')));
+          .showSnackBar(SnackBar(content: Text(message)));
     } finally {
       if (mounted) setState(() => _busyIds.remove(property.id));
     }
@@ -439,8 +447,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       );
     } catch (e) {
       if (!mounted) return;
+      final message = _userMessage(
+        e,
+        "Couldn't verify this location. Please try again.",
+      );
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$e')),
+        SnackBar(content: Text(message)),
       );
     } finally {
       if (mounted) setState(() => _busyIds.remove(property.id));
