@@ -175,6 +175,47 @@ void main() {
     expect(find.text('Should Not Render'), findsNothing);
   });
 
+  testWidgets('a malformed response shows a plain message and logs why',
+      (tester) async {
+    final logs = <String?>[];
+    final original = debugPrint;
+    // Restored in `finally`, not addTearDown: the framework checks that
+    // debugPrint is back to normal before teardown callbacks run.
+    debugPrint = (String? message, {int? wrapWidth}) => logs.add(message);
+    try {
+      ApiService.client = MockClient((request) async {
+        return _json({
+          'items': <Map<String, dynamic>>[],
+          'page': 0,
+          'size': 20,
+          'hasNext': false,
+        });
+      });
+
+      await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text('Something went wrong. Please try again.'), findsWidgets);
+      expect(find.textContaining('response.counts'), findsNothing);
+      expect(logs.any((l) => l!.contains('response.counts')), isTrue);
+    } finally {
+      debugPrint = original;
+    }
+  });
+
+  testWidgets('an API error message is shown as the load failure reason',
+      (tester) async {
+    ApiService.client = MockClient((request) async {
+      return _json({'error': 'Listings are unavailable'}, 503);
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Listings are unavailable'), findsWidgets);
+  });
+
   testWidgets('tapping Retry reloads after a failed first page',
       (tester) async {
     var callCount = 0;

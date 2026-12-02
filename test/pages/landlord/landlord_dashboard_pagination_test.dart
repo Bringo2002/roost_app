@@ -111,6 +111,32 @@ void main() {
     expect(requestedPages, ['0', '1']);
   });
 
+  testWidgets('a malformed next page shows a plain message', (tester) async {
+    ApiService.client = MockClient((request) async {
+      if (request.url.queryParameters['page'] == '0') {
+        return _json(
+          _page(
+            items:
+                List.generate(15, (i) => _item(id: i, title: 'Page0 Item $i')),
+            hasNext: true,
+            total: 16,
+            available: 16,
+          ),
+        );
+      }
+      return _json({'items': <Map<String, dynamic>>[]});
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+    await _dragToBottom(tester);
+
+    expect(
+      find.text("Couldn't load more listings. Please try again."),
+      findsWidgets,
+    );
+  });
+
   testWidgets('hasNext false means scrolling never requests a second page',
       (tester) async {
     var getCallCount = 0;
