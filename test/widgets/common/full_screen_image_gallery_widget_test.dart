@@ -15,6 +15,11 @@ const _urls = [
   'https://example.test/photo-c.jpg',
 ];
 
+/// The image [Semantics] node a photo is announced by.
+Finder _imageSemantics(String label) => find.byWidgetPredicate(
+      (widget) => widget is Semantics && widget.properties.image == true && widget.properties.label == label,
+    );
+
 /// Counts how many times a route was popped off the navigator.
 class _PopCounter extends NavigatorObserver {
   int pops = 0;
@@ -40,6 +45,7 @@ Future<_Harness> _openViewer(
   bool reduceMotion = false,
   Object Function(int index)? heroTagFor,
   List<Uint8List>? memoryImages,
+  String Function(int index)? semanticLabelFor,
 }) async {
   final harness = _Harness();
   await tester.pumpWidget(
@@ -58,12 +64,14 @@ Future<_Harness> _openViewer(
                       context,
                       memoryImages,
                       onPhotoChanged: harness.changedPhotos.add,
+                      semanticLabelFor: semanticLabelFor,
                     )
                   : FullScreenImageGallery.open(
                       context,
                       _urls,
                       onPhotoChanged: harness.changedPhotos.add,
                       heroTagFor: heroTagFor,
+                      semanticLabelFor: semanticLabelFor,
                     ),
               child: const Text('open'),
             ),
@@ -94,6 +102,19 @@ void main() {
       // The offline cache manager fails every load, so the viewer's own
       // error state is what is on screen.
       expect(find.text('Could not load image'), findsWidgets);
+    });
+
+    testWidgets('announces each photo by its position by default', (tester) async {
+      await _openViewer(tester);
+
+      expect(_imageSemantics('Photo 1 of 3'), findsOneWidget);
+    });
+
+    testWidgets('announces each photo with the caller\'s label when given', (tester) async {
+      await _openViewer(tester, semanticLabelFor: (index) => 'Document ${index + 1}');
+
+      expect(_imageSemantics('Document 1'), findsOneWidget);
+      expect(_imageSemantics('Photo 1 of 3'), findsNothing);
     });
 
     testWidgets('swiping to the next photo updates the counter and reports the new index', (tester) async {
@@ -202,6 +223,12 @@ void main() {
 
       expect(find.text('2 / 2'), findsOneWidget);
       expect(harness.changedPhotos, [1]);
+    });
+
+    testWidgets('use the caller\'s label too', (tester) async {
+      await _openViewer(tester, memoryImages: photos, semanticLabelFor: (index) => 'Scan ${index + 1}');
+
+      expect(_imageSemantics('Scan 1'), findsOneWidget);
     });
 
     testWidgets('a single photo shows no counter', (tester) async {
