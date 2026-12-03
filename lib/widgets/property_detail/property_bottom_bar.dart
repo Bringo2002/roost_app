@@ -13,11 +13,17 @@ class PropertyBottomBar extends StatelessWidget {
     required this.property,
     required this.onCall,
     required this.onChat,
+    this.onApply,
   });
 
   final Property property;
   final VoidCallback onCall;
   final VoidCallback onChat;
+
+  /// Opens the apply form. When null the Apply button is not shown and the
+  /// chat button keeps its full-width label, as for the listing's own host or
+  /// a listing that is already taken.
+  final VoidCallback? onApply;
 
   String _depositText() {
     final raw = property.deposit;
@@ -107,30 +113,67 @@ class PropertyBottomBar extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _BounceButton(
-                    onPressed: onChat,
-                    semanticLabel: l10n.propertyDetailChatWithHost,
-                    child: Container(
-                      height: 48,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(14),
+                  if (onApply == null)
+                    _BounceButton(
+                      onPressed: onChat,
+                      semanticLabel: l10n.propertyDetailChatWithHost,
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        alignment: Alignment.center,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.chat_bubble_outline, size: 17, color: AppColors.black),
+                            const SizedBox(width: 6),
+                            Text(
+                              l10n.propertyDetailChatWithHost,
+                              style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
+                            ),
+                          ],
+                        ),
                       ),
-                      alignment: Alignment.center,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.chat_bubble_outline, size: 17, color: AppColors.black),
-                          const SizedBox(width: 6),
-                          Text(
-                            l10n.propertyDetailChatWithHost,
-                            style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
-                          ),
-                        ],
+                    )
+                  else ...[
+                    // Apply is the primary action, so chat shrinks to an icon.
+                    _BounceButton(
+                      onPressed: onChat,
+                      semanticLabel: l10n.propertyDetailChatWithHost,
+                      child: Container(
+                        height: 48,
+                        width: 48,
+                        decoration: BoxDecoration(
+                          color: AppColors.grey800,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: AppColors.border),
+                        ),
+                        alignment: Alignment.center,
+                        child: const Icon(Icons.chat_bubble_outline, color: AppColors.white, size: 20),
                       ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    _BounceButton(
+                      onPressed: onApply!,
+                      semanticLabel: l10n.applyTitle,
+                      child: Container(
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          l10n.applyTitle,
+                          style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

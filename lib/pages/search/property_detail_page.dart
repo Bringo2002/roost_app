@@ -11,8 +11,10 @@ import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/l10n/property_labels.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/pages/chat/chat_room_page.dart';
+import 'package:roost_app/pages/search/apply_page.dart';
 import 'package:roost_app/pages/search/in_app_map_page.dart';
 import 'package:roost_app/services/api_service.dart';
+import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/listing_event_service.dart';
 import 'package:roost_app/services/nearby_places_service.dart';
 import 'package:roost_app/services/country_service.dart';
@@ -111,6 +113,10 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
 
   Property get _property => _refreshed ?? widget.property;
 
+  /// Email of the signed-in user, used to hide Apply on their own listing.
+  /// Null until loaded or when nobody is signed in, which hides Apply.
+  String? _viewerEmail;
+
   @override
   void initState() {
     super.initState();
@@ -122,6 +128,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
     _entranceController.forward();
     _fetchSimilarListings();
     _refreshNearbyFacilities();
+    _loadViewerEmail();
     final propertyId = widget.property.id;
     if (propertyId != null) {
       ListingEventService.instance.track(propertyId, ListingEventType.click);
@@ -214,6 +221,27 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
     if (phone.isNotEmpty) launchUrl(Uri.parse('tel:$phone'));
   }
 
+  Future<void> _loadViewerEmail() async {
+    final email = await AuthService.getUserEmail();
+    if (!mounted) return;
+    setState(() => _viewerEmail = email);
+  }
+
+  Future<void> _openApply() async {
+    final id = _property.id;
+    if (id == null) return;
+    final applied = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => ApplyPage(propertyId: id, propertyTitle: _property.title),
+      ),
+    );
+    if (applied != true || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.applySuccess)),
+    );
+  }
+
   void _openChat() {
     if (_property.owner != null) {
       Navigator.push(context, MaterialPageRoute(builder: (_) => ChatRoomPage(partner: _property.owner!)));
@@ -303,6 +331,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
           property: _property,
           onCall: _callPrimaryContact,
           onChat: _openChat,
+          onApply: canApplyFor(_property, _viewerEmail) ? _openApply : null,
         ),
       ),
       body: CustomScrollView(

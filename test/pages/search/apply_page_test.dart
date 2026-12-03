@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
+import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/user.dart';
 import 'package:roost_app/pages/search/apply_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -60,6 +62,8 @@ Finder get _incomeField => find.byType(TextFormField).at(2);
 Finder get _submit => find.widgetWithText(ElevatedButton, 'Submit application');
 
 void main() {
+  _eligibilityTests();
+
   setUp(() {
     AuthService.getTokenOverride = () async => _token('Jane Doe');
   });
@@ -158,5 +162,50 @@ void main() {
     expect(result, 'untouched');
     // The form is usable again so the tenant can retry.
     expect(_submit, findsOneWidget);
+  });
+}
+
+Property _listing({int? id = 7, bool available = true, User? owner}) => Property(
+      id: id,
+      title: 'Muthaiga Villa',
+      description: 'A lovely place to call home.',
+      location: 'Muthaiga, Nairobi',
+      price: 90000,
+      bedrooms: 3,
+      type: 'RENTAL',
+      landlordPhone: '+254712345678',
+      available: available,
+      owner: owner,
+    );
+
+User _hostUser(String email) =>
+    User(id: 1, name: 'Host', email: email, role: 'LANDLORD');
+
+void _eligibilityTests() {
+  group('canApplyFor', () {
+    test('is true for a signed-in tenant on an available listing', () {
+      expect(canApplyFor(_listing(owner: _hostUser('host@x.com')), 'tenant@x.com'), isTrue);
+    });
+
+    test('is true when the listing has no owner details to compare', () {
+      expect(canApplyFor(_listing(), 'tenant@x.com'), isTrue);
+    });
+
+    test('is false when nobody is signed in', () {
+      expect(canApplyFor(_listing(), null), isFalse);
+      expect(canApplyFor(_listing(), '  '), isFalse);
+    });
+
+    test('is false for the listing\'s own host, ignoring case', () {
+      expect(canApplyFor(_listing(owner: _hostUser('Host@X.com')), ' host@x.com '), isFalse);
+    });
+
+    test('is false for a taken listing', () {
+      expect(canApplyFor(_listing(available: false), 'tenant@x.com'), isFalse);
+    });
+
+    test('is false for a listing without an id', () {
+      expect(canApplyFor(_listing(id: null), 'tenant@x.com'), isFalse);
+    });
   });
 }
