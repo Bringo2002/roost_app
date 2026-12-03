@@ -5,7 +5,7 @@ import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/widgets/property_detail/property_bottom_bar.dart';
 
-Property _property() {
+Property _property({String? deposit}) {
   return Property(
     id: 1,
     title: 'Modern Apartments',
@@ -16,6 +16,7 @@ Property _property() {
     type: 'RENTAL',
     landlordPhone: '+254712345678',
     available: true,
+    deposit: deposit,
   );
 }
 
@@ -94,5 +95,53 @@ void main() {
       expect(find.text('Ongea na mwenyeji'), findsOneWidget);
       handle.dispose();
     });
+
+    testWidgets('the price block is read as one sentence, not three fragments', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(PropertyBottomBar(property: _property(), onCall: () {}, onChat: () {})),
+      );
+
+      expect(find.bySemanticsLabel('KES 60,000 per month'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'^/mo$')), findsNothing);
+      expect(find.bySemanticsLabel('Per month'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('a numeric deposit is part of the same sentence, in the active currency', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(PropertyBottomBar(property: _property(deposit: '120000'), onCall: () {}, onChat: () {})),
+      );
+
+      expect(find.bySemanticsLabel('KES 60,000 per month, Deposit: KES 120,000'), findsOneWidget);
+      expect(find.text('Deposit: KES 120,000'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a free-text deposit is passed through as written', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(PropertyBottomBar(property: _property(deposit: 'Two months'), onCall: () {}, onChat: () {})),
+      );
+
+      expect(find.bySemanticsLabel('KES 60,000 per month, Deposit: Two months'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
+  group('PropertyBottomBar touch targets', () {
+    testWidgets('the call and chat buttons are at least 44px', (tester) async {
+      await tester.pumpWidget(
+        _host(PropertyBottomBar(property: _property(), onCall: () {}, onChat: () {})),
+      );
+
+      final call = tester.getSize(find.ancestor(of: find.byIcon(Icons.phone_outlined), matching: find.byType(Container)).first);
+      final chat = tester.getSize(find.ancestor(of: find.text('Chat with host'), matching: find.byType(Container)).first);
+      expect(call.width, greaterThanOrEqualTo(44));
+      expect(call.height, greaterThanOrEqualTo(44));
+      expect(chat.height, greaterThanOrEqualTo(44));
+    });
   });
 }
+

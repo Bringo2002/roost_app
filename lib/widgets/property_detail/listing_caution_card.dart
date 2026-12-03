@@ -92,6 +92,11 @@ class ListingCautionCard extends StatelessWidget {
 
     if (known.isEmpty) return const SizedBox.shrink();
 
+    void openDetails() {
+      HapticFeedback.lightImpact();
+      _showDetails(context, known);
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -164,36 +169,26 @@ class ListingCautionCard extends StatelessWidget {
           // ── Learn more CTA ────────────────────────────────────────────
           SizedBox(
             width: double.infinity,
-            child: Material(
-              color: AppColors.grey800.withAlpha(180),
-              borderRadius: BorderRadius.circular(10),
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  _showDetails(context, known);
-                },
-                borderRadius: BorderRadius.circular(10),
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        color: AppColors.grey300,
-                        size: 14,
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Learn more',
-                        style: TextStyle(
-                          color: AppColors.grey200,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+            child: Semantics(
+              container: true,
+              button: true,
+              excludeSemantics: true,
+              label: 'Learn more about why this listing was flagged',
+              onTap: openDetails,
+              child: TextButton.icon(
+                onPressed: openDetails,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.grey800.withAlpha(180),
+                  foregroundColor: AppColors.grey200,
+                  minimumSize: const Size(double.infinity, 44),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  tapTargetSize: MaterialTapTargetSize.padded,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                icon: const Icon(Icons.info_outline, color: AppColors.grey300, size: 14),
+                label: const Text(
+                  'Learn more',
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                 ),
               ),
             ),

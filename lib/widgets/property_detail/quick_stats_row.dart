@@ -106,28 +106,34 @@ class _QuickStatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Read as one stop ("Apartment, Type"), like the count-up cards above.
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceRaised,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: AppColors.white, size: 22),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            const SizedBox(height: 2),
-            Text(subtitle, style: const TextStyle(color: AppColors.grey500, fontSize: 11), textAlign: TextAlign.center),
-          ],
+      child: Semantics(
+        container: true,
+        excludeSemantics: true,
+        label: '$title, $subtitle',
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+          decoration: BoxDecoration(
+            color: AppColors.surfaceRaised,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: AppColors.white, size: 22),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14),
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 2),
+              Text(subtitle, style: const TextStyle(color: AppColors.grey500, fontSize: 11), textAlign: TextAlign.center),
+            ],
+          ),
         ),
       ),
     );

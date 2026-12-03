@@ -5,7 +5,7 @@ import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/widgets/property_detail/quick_stats_row.dart';
 
-Property _property({int bedrooms = 2, int bathrooms = 2}) {
+Property _property({int bedrooms = 2, int bathrooms = 2, String houseType = ''}) {
   return Property(
     id: 1,
     title: 'Modern Apartments',
@@ -17,6 +17,7 @@ Property _property({int bedrooms = 2, int bathrooms = 2}) {
     landlordPhone: '+254712345678',
     available: true,
     bathrooms: bathrooms,
+    houseType: houseType,
   );
 }
 
@@ -51,5 +52,33 @@ void main() {
       expect(find.text('2 Bath'), findsOneWidget);
       handle.dispose();
     });
+
+    testWidgets('the house type card is one stop, like the count-up cards', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_host(QuickStatsRow(property: _property(houseType: 'Maisonette'))));
+
+      expect(find.bySemanticsLabel('Maisonette, Type'), findsOneWidget);
+      // Neither half is a stop of its own.
+      expect(find.bySemanticsLabel('Maisonette'), findsNothing);
+      expect(find.bySemanticsLabel('Type'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('a missing house type falls back to Apartment, still one stop', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_host(QuickStatsRow(property: _property())));
+
+      expect(find.bySemanticsLabel('Apartment, Type'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a studio (no bedroom count) is also one stop with its subtitle', (tester) async {
+      final handle = tester.ensureSemantics();
+      await tester.pumpWidget(_host(QuickStatsRow(property: _property(bedrooms: 0))));
+
+      expect(find.bySemanticsLabel(RegExp(r', Bedrooms$')), findsOneWidget);
+      handle.dispose();
+    });
   });
 }
+

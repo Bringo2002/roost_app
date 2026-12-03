@@ -344,4 +344,16 @@ void main() {
       handle.dispose();
     });
   });
+
+  group('TrustVerificationCard checkpoint touch targets', () {
+    testWidgets('each checkpoint pill is at least 44px tall', (tester) async {
+      await tester.pumpWidget(_wrap(TrustVerificationCard(property: _property())));
+
+      for (final title in const ['Phone SMS', 'GPS Location', 'Doc Proof']) {
+        final pill = find.ancestor(of: find.text(title), matching: find.byType(InkWell)).first;
+        expect(tester.getSize(pill).height, greaterThanOrEqualTo(44), reason: title);
+      }
+    });
+  });
 }
+

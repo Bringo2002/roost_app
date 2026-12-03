@@ -15,6 +15,11 @@ class FreeViewingsBanner extends StatelessWidget {
 
   final PropertyDetailController controller;
 
+  void _report(BuildContext context) {
+    HapticFeedback.lightImpact();
+    ReportViewingFeeSheet.show(context, controller);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -50,29 +55,28 @@ class FreeViewingsBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: () {
-                HapticFeedback.lightImpact();
-                ReportViewingFeeSheet.show(context, controller);
-              },
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
+          // A Material button: it is a button for assistive technology and is
+          // hit-testable over a 48px area (`padded`) while the pill itself
+          // stays compact. The name says what is being reported, since
+          // "Report" alone is ambiguous when read out of context.
+          Semantics(
+            container: true,
+            button: true,
+            excludeSemantics: true,
+            label: 'Report a viewing fee',
+            onTap: () => _report(context),
+            child: OutlinedButton(
+              onPressed: () => _report(context),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.white,
+                side: const BorderSide(color: AppColors.grey600),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.grey600),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Text(
-                  'Report',
-                  style: TextStyle(
-                    color: AppColors.white,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.padded,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
               ),
+              child: const Text('Report'),
             ),
           ),
         ],

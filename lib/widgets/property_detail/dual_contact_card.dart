@@ -133,7 +133,9 @@ class _ContactRow extends StatelessWidget {
         ),
         if (phone.isNotEmpty) ...[
           _ContactIconButton(icon: Icons.phone_outlined, onTap: () => launchUrl(Uri.parse('tel:$phone')), tooltip: 'Call $name'),
-          const SizedBox(width: 6),
+          // Each button is hit-testable over 48px (see _ContactIconButton), so
+          // the gap keeps neighbouring touch areas from overlapping.
+          const SizedBox(width: 8),
           _ContactIconButton(
             icon: Icons.chat_bubble_outline,
             onTap: () => launchUrl(Uri.parse('https://wa.me/${phone.replaceAll('+', '')}')),
@@ -145,6 +147,8 @@ class _ContactRow extends StatelessWidget {
   }
 }
 
+/// A 40px icon button that is hit-testable over 48px. [IconButton] gives it the
+/// button role and uses [tooltip] as its accessible name and long-press hint.
 class _ContactIconButton extends StatelessWidget {
   const _ContactIconButton({required this.icon, required this.onTap, required this.tooltip});
 
@@ -154,26 +158,22 @@ class _ContactIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: tooltip,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: () {
-            HapticFeedback.lightImpact();
-            onTap();
-          },
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: () {
+        HapticFeedback.lightImpact();
+        onTap();
+      },
+      icon: Icon(icon, size: 16),
+      style: IconButton.styleFrom(
+        foregroundColor: AppColors.white,
+        backgroundColor: AppColors.surface,
+        fixedSize: const Size(40, 40),
+        padding: EdgeInsets.zero,
+        tapTargetSize: MaterialTapTargetSize.padded,
+        shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Icon(icon, color: AppColors.white, size: 16),
-          ),
+          side: const BorderSide(color: AppColors.border),
         ),
       ),
     );
