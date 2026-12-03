@@ -1112,5 +1112,9 @@
   "applySubmitting": "Submitting application",
   "@applySubmitting": {
     "description": "Screen-reader label of the progress spinner shown in the submit button while the application is being sent."
+  },
+  "applySuccess": "Application sent. The host will review it.",
+  "@applySuccess": {
+    "description": "Message shown on the property detail page after the tenant submits an application."
   }
 }

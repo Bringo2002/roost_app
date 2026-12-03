@@ -229,5 +229,6 @@
   "applyIncomeLabel": "Mapato ya kila mwezi (si lazima)",
   "applyIncomeInvalid": "Weka kiasi cha 0 au zaidi",
   "applySubmit": "Tuma ombi",
-  "applySubmitting": "Inatuma ombi"
+  "applySubmitting": "Inatuma ombi",
+  "applySuccess": "Ombi limetumwa. Mwenyeji atalipitia."
 }
