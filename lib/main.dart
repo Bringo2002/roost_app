@@ -18,10 +18,10 @@ import 'package:roost_app/pages/search/search_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/favorites_service.dart';
-import 'package:roost_app/services/listing_event_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:roost_app/services/location_service.dart';
 import 'package:roost_app/services/country_service.dart';
+import 'package:roost_app/utils/home_feed.dart';
 import 'package:roost_app/utils/property_sorter.dart';
 import 'package:roost_app/utils/property_search.dart';
 import 'package:roost_app/theme/app_theme.dart';
@@ -443,6 +443,10 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
   final ScrollController _scrollController = ScrollController();
 
   String selectedType = 'all';
+
+  /// Which tab is showing. For You is the default: it is the same list as
+  /// Nearby until the user has some activity to rank by.
+  HomeFeedMode _mode = HomeFeedMode.forYou;
   String? _error;
   bool _showScrollToTop = false;
   bool _isSearchFocused = false;
@@ -641,16 +645,31 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
   /// but against the plain feed endpoint so availability/coordinate
   /// requirements from /filter don't apply here. See the field comment
   /// above for why that distinction matters for this feed specifically.
-  String _buildQuery(int page) {
-    final params = <String, String>{'page': '$page', 'size': '$_pageSize'};
-    final pos = _userPosition;
-    if (pos != null) {
-      params['lat'] = '${pos.latitude}';
-      params['lng'] = '${pos.longitude}';
-    }
-    return params.entries
-        .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
-        .join('&');
+  String _buildQuery(int page) => buildHomeFeedQuery(
+        mode: _mode,
+        page: page,
+        size: _pageSize,
+        lat: _userPosition?.latitude,
+        lng: _userPosition?.longitude,
+      );
+
+  /// Switches tab: clears the list and loads the first page of the new one.
+  /// Anything still in flight for the old tab is discarded when it lands.
+  void _setMode(HomeFeedMode mode) {
+    if (mode == _mode) return;
+    setState(() {
+      _mode = mode;
+      properties = [];
+      filtered = [];
+      loading = true;
+      _error = null;
+      _nextPage = 0;
+      _hasMore = true;
+      _loadingMore = false;
+      _isRefreshing = false;
+    });
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    _fetchProperties();
   }
 
   Future<void> _fetchProperties(
@@ -669,6 +688,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
     }
 
     final generation = _fetchGeneration;
+    final mode = _mode;
     final pageToFetch = loadMore ? _nextPage : 0;
 
     try {
@@ -677,14 +697,16 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
       final jsonList = await ApiService.get('/api/properties?$query');
       if (!mounted) return;
 
-      // Stale-response guard.
+      // Stale-response guard. A page for a tab the user has since left is
+      // dropped whether it was a refresh or a load-more.
+      if (mode != _mode) return;
       if (!loadMore && generation != _fetchGeneration) return;
 
       final props =
           (jsonList as List).map((json) => Property.fromJson(json)).toList();
       trace?.markApiResponseReceived(itemCount: props.length);
       setState(() {
-        properties = loadMore ? [...properties, ...props] : props;
+        properties = loadMore ? mergeFeedPage(properties, props) : props;
         _hasMore = props.length == _pageSize;
         _nextPage = pageToFetch + 1;
         _error = null;
@@ -695,6 +717,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
       _filterProperties(trace: trace);
     } catch (e) {
       if (!mounted) return;
+      if (mode != _mode) return;
       if (!loadMore && generation != _fetchGeneration) return;
       setState(() {
         loading = false;
@@ -739,15 +762,19 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
         return matchesQuery && matchesType;
       }).toList();
 
-      filtered = PropertySorter.sort(
-        matching,
-        userLat: _userPosition?.latitude,
-        userLng: _userPosition?.longitude,
-        prefHouseType: _prefHouseType,
-        prefBudgetMin: _prefBudgetMin,
-        prefBudgetMax: _prefBudgetMax,
-        prefTimeframe: _prefTimeframe,
-      );
+      // For You keeps the order the server ranked it in; re-sorting by distance
+      // and onboarding preferences here would undo the ranking.
+      filtered = _mode == HomeFeedMode.forYou
+          ? matching
+          : PropertySorter.sort(
+              matching,
+              userLat: _userPosition?.latitude,
+              userLng: _userPosition?.longitude,
+              prefHouseType: _prefHouseType,
+              prefBudgetMin: _prefBudgetMin,
+              prefBudgetMax: _prefBudgetMax,
+              prefTimeframe: _prefTimeframe,
+            );
     });
 
     trace?.markFilterSortComplete(resultCount: filtered.length);
@@ -839,6 +866,53 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
     );
   }
 
+  /// The For You | Nearby switch under the header.
+  Widget _buildModeSelector() {
+    final l10n = AppLocalizations.of(context)!;
+    Widget tab(HomeFeedMode mode, String label) {
+      final selected = _mode == mode;
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _setMode(mode),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: selected ? AppColors.white : AppColors.surfaceContainer,
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: selected ? AppColors.black : AppColors.textSecondary,
+                fontSize: 13.5,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Row(
+        children: [
+          tab(HomeFeedMode.forYou, l10n.homeTabForYou),
+          const SizedBox(width: 8),
+          tab(HomeFeedMode.nearby, l10n.homeTabNearby),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSkeletonFeed() {
     return ListView.builder(
       itemCount: 5,
@@ -853,6 +927,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
       return Column(
         children: [
           _buildBrandedHeader(),
+          _buildModeSelector(),
           Expanded(child: _buildSkeletonFeed()),
         ],
       );
@@ -881,6 +956,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
                               .getDynamicSearchHint(_userNeighborhood),
                         ),
                       ),
+                      _buildModeSelector(),
                     ],
                   )
                 : const SizedBox.shrink(),
@@ -968,7 +1044,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
                             index: index,
                             child: ImpressionTracker(
                               propertyId: property.id,
-                              source: ListingEventSource.homeNearby,
+                              source: _mode.eventSource,
                               child: PropertyCard(
                                 key: ValueKey(
                                     property.id ?? identityHashCode(property)),
