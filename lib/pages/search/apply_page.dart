@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/application_request.dart';
+import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/application_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -30,6 +31,20 @@ enum EmploymentStatus {
         EmploymentStatus.unemployed => l10n.applyEmploymentUnemployed,
         EmploymentStatus.other => l10n.applyEmploymentOther,
       };
+}
+
+/// Whether the signed-in user may be offered the Apply button for [property].
+///
+/// False when nobody is signed in ([viewerEmail] null or blank), when the
+/// listing is taken or has no id yet, and when the viewer is the listing's own
+/// host. Emails are compared ignoring case. The backend still has the final
+/// say, this only avoids showing an action that cannot succeed.
+bool canApplyFor(Property property, String? viewerEmail) {
+  final viewer = viewerEmail?.trim().toLowerCase();
+  if (viewer == null || viewer.isEmpty) return false;
+  if (property.id == null || !property.available) return false;
+  final ownerEmail = property.owner?.email.trim().toLowerCase();
+  return ownerEmail != viewer;
 }
 
 /// The form a tenant fills in to apply for a listing.
