@@ -32,6 +32,12 @@ class PropertyBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final depositText = _depositText();
+    // The price block is drawn as three fragments ("KES 60,000", " /mo", the
+    // deposit line); read aloud it is one sentence.
+    final priceSemantics = [
+      '${CountryService.price(property.price)} per month',
+      if (depositText.isNotEmpty) depositText,
+    ].join(', ');
 
     return Container(
       decoration: BoxDecoration(
@@ -49,34 +55,39 @@ class PropertyBottomBar extends StatelessWidget {
               child: Row(
                 children: [
                   Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                CountryService.price(property.price),
-                                style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -0.4),
-                              ),
-                              const Text(' /mo', style: TextStyle(color: AppColors.grey300, fontSize: 13, fontWeight: FontWeight.w500)),
-                            ],
+                    child: Semantics(
+                      container: true,
+                      excludeSemantics: true,
+                      label: priceSemantics,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.baseline,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  CountryService.price(property.price),
+                                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -0.4),
+                                ),
+                                const Text(' /mo', style: TextStyle(color: AppColors.grey300, fontSize: 13, fontWeight: FontWeight.w500)),
+                              ],
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          depositText.isNotEmpty ? depositText : 'Per month',
-                          style: const TextStyle(color: AppColors.grey500, fontSize: 11, fontWeight: FontWeight.w500),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            depositText.isNotEmpty ? depositText : 'Per month',
+                            style: const TextStyle(color: AppColors.grey500, fontSize: 11, fontWeight: FontWeight.w500),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
