@@ -1116,5 +1116,13 @@
   "applySuccess": "Application sent. The host will review it.",
   "@applySuccess": {
     "description": "Message shown on the property detail page after the tenant submits an application."
+  },
+  "homeTabForYou": "For You",
+  "@homeTabForYou": {
+    "description": "Home screen tab showing listings ranked by the areas the user has shown interest in."
+  },
+  "homeTabNearby": "Nearby",
+  "@homeTabNearby": {
+    "description": "Home screen tab showing listings nearest to the user."
   }
 }
