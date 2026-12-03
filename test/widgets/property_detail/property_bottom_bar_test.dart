@@ -95,4 +95,48 @@ void main() {
       handle.dispose();
     });
   });
+
+  group('PropertyBottomBar apply button', () {
+    testWidgets('is hidden, and chat keeps its label, when onApply is null', (tester) async {
+      await tester.pumpWidget(
+        _host(PropertyBottomBar(property: _property(), onCall: () {}, onChat: () {})),
+      );
+
+      expect(find.text('Apply'), findsNothing);
+      expect(find.text('Chat with host'), findsOneWidget);
+    });
+
+    testWidgets('shows an Apply button that triggers onApply, and chat becomes an icon', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      var applies = 0;
+      var chats = 0;
+      await tester.pumpWidget(
+        _host(
+          PropertyBottomBar(
+            property: _property(),
+            onCall: () {},
+            onChat: () => chats++,
+            onApply: () => applies++,
+          ),
+        ),
+      );
+
+      expect(find.text('Apply'), findsOneWidget);
+      expect(find.text('Chat with host'), findsNothing);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Apply')),
+        isSemantics(label: 'Apply', isButton: true, hasTapAction: true),
+      );
+      // Chat stays reachable by name for screen readers.
+      expect(find.bySemanticsLabel('Chat with host'), findsOneWidget);
+
+      await tester.tap(find.text('Apply'));
+      await tester.tap(find.byIcon(Icons.chat_bubble_outline));
+      expect(applies, 1);
+      expect(chats, 1);
+      handle.dispose();
+    });
+  });
 }
