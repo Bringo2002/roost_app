@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -89,7 +90,35 @@ class EncryptionService {
   /// Safe to call repeatedly -- it's a no-op once already initialized for
   /// the active account, but correctly re-initializes (and clears cached
   /// shared secrets) if a different account has since signed in.
-  static Future<void> ensureInitialized() async {
+  static Future<void> ensureInitialized() {
+    // One setup at a time: the home screen and a chat room can both ask
+    // during startup, and two first runs would generate two keypairs.
+    return _initInFlight ??= _ensureInitialized().whenComplete(() => _initInFlight = null);
+  }
+
+  static Future<void>? _initInFlight;
+
+  /// Makes sure this account has a key on the server so anyone can message
+  /// it, without the user doing anything. Safe to call at launch and after
+  /// sign-in: it never throws, because a failure here must not get in the
+  /// way of using the app. Setup is retried on the next launch.
+  static Future<void> registerKeyQuietly() async {
+    try {
+      await ensureInitialized();
+    } catch (_) {}
+  }
+
+  /// Clears the loaded keypair and caches so tests start from a clean slate.
+  @visibleForTesting
+  static void resetForTesting() {
+    _keyPair = null;
+    _activeEmail = null;
+    _initInFlight = null;
+    _sharedSecretCache.clear();
+    _remotePublicKeyCache.clear();
+  }
+
+  static Future<void> _ensureInitialized() async {
     final email = await AuthService.getUserEmail();
     if (email == null || email.isEmpty) {
       throw StateError('Cannot set up secure messaging: no signed-in user.');
@@ -120,6 +149,7 @@ class EncryptionService {
         ),
         type: KeyPairType.x25519,
       );
+      await _registerIfServerHasNoKey(storedPublic);
       return;
     }
 
@@ -163,6 +193,20 @@ class EncryptionService {
         'Please check your connection and try again.',
       );
     }
+  }
+
+  /// A device can hold a keypair the server has no record of (a database
+  /// move, a reset account, an upload that failed on first run). Without
+  /// this, that account stays unreachable until a reinstall. Only fills in
+  /// a missing key, so two devices on one account never overwrite each
+  /// other. Best effort: any failure is left for the next launch.
+  static Future<void> _registerIfServerHasNoKey(String publicKeyBase64) async {
+    try {
+      final me = await ApiService.get('/api/users/me');
+      final serverKey = me is Map ? me['publicKey'] as String? : null;
+      if (serverKey != null && serverKey.isNotEmpty) return;
+      await ApiService.put('/api/users/public-key', {'publicKey': publicKeyBase64});
+    } catch (_) {}
   }
 
   static Future<void> _writeKeyPair(

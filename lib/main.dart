@@ -17,6 +17,7 @@ import 'package:roost_app/pages/search/property_detail_page.dart';
 import 'package:roost_app/pages/search/search_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
+import 'package:roost_app/services/encryption_service.dart';
 import 'package:roost_app/services/favorites_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:roost_app/services/location_service.dart';
@@ -157,6 +158,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     _loadUserRole();
     _startUnreadPolling();
     PushNotificationService.initialize();
+    // Register this account's chat key now, so it can be messaged before it
+    // ever opens a chat.
+    unawaited(EncryptionService.registerKeyQuietly());
   }
 
   @override
