@@ -171,14 +171,16 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                     widget.onEdit();
                   },
                 ),
-              ListTile(
-                leading: const Icon(Icons.delete_outline, color: AppColors.destructive),
-                title: const Text('Delete', style: TextStyle(color: AppColors.destructive)),
-                onTap: () {
-                  Navigator.pop(context);
-                  widget.onDelete();
-                },
-              ),
+              // The server only lets the sender delete a message.
+              if (widget.isMe)
+                ListTile(
+                  leading: const Icon(Icons.delete_outline, color: AppColors.destructive),
+                  title: const Text('Delete', style: TextStyle(color: AppColors.destructive)),
+                  onTap: () {
+                    Navigator.pop(context);
+                    widget.onDelete();
+                  },
+                ),
             ],
           ),
         );
