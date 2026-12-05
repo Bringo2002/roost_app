@@ -342,8 +342,8 @@ class _VideoTourPill extends StatelessWidget {
             shape: StadiumBorder(side: BorderSide(color: AppColors.glassBorder)),
             child: InkWell(
               onTap: onTap,
-              child: const ConstrainedBox(
-                constraints: BoxConstraints(minHeight: GlassIconButton.size),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: GlassIconButton.size),
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
@@ -379,7 +379,7 @@ class _VideoTourPill extends StatelessWidget {
 /// behind a play button; nothing plays until it is tapped. The video plays
 /// once and stops on its last frame, where the button turns into a replay.
 class _HeroVideoSlide extends StatefulWidget {
-  const _HeroVideoSlide({required this.url, required this.active, required this.controllerFactory});
+  const _HeroVideoSlide({super.key, required this.url, required this.active, required this.controllerFactory});
 
   final String url;
   final bool active;
