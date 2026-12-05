@@ -10,6 +10,7 @@ import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 import 'package:roost_app/widgets/property_detail/full_screen_video_player.dart';
 import 'package:roost_app/widgets/property_detail/glass_icon_button.dart';
+import 'package:roost_app/widgets/property_detail/video_labels.dart';
 
 const double kHeroMediaHeight = 340;
 
@@ -21,16 +22,44 @@ const double kHeroMediaHeight = 340;
 /// keeps property 1 / photo 11 apart from property 11 / photo 1.
 String propertyPhotoHeroTag(int propertyId, int photoIndex) => 'property-photo-$propertyId-$photoIndex';
 
+/// Creates the controller that plays the property video at [url].
+///
+/// A seam for tests, which have no video backend to play through.
+typedef VideoControllerFactory = VideoPlayerController Function(Uri url);
+
+VideoPlayerController _networkVideoController(Uri url) => VideoPlayerController.networkUrl(url);
+
+/// Index of the video slide among [photoCount] photos.
+///
+/// The video sits right behind the first photo, so a viewer who swipes once
+/// meets it straight away. A listing with a video and no photos has only the
+/// video, on slide 0.
+int videoSlideIndex(int photoCount) => photoCount == 0 ? 0 : 1;
+
 /// Index of the gallery slide that shows the photo at [photoIndex].
 ///
-/// When the listing has a video it takes slide 0 and every photo moves along
-/// by one.
-int slideIndexForPhoto(int photoIndex, {required bool hasVideo}) => hasVideo ? photoIndex + 1 : photoIndex;
+/// With a video, the first photo keeps slide 0, the video takes slide 1 and
+/// every later photo moves along by one.
+int slideIndexForPhoto(int photoIndex, {required bool hasVideo}) =>
+    hasVideo && photoIndex > 0 ? photoIndex + 1 : photoIndex;
+
+/// Index of the photo shown on gallery slide [slide], or null when that slide
+/// is the video. The inverse of [slideIndexForPhoto].
+int? photoIndexForSlide(int slide, {required bool hasVideo, required int photoCount}) {
+  if (!hasVideo) return slide;
+  final video = videoSlideIndex(photoCount);
+  if (slide == video) return null;
+  return slide < video ? slide : slide - 1;
+}
 
 class HeroMediaGallery extends StatefulWidget {
-  const HeroMediaGallery({super.key, required this.property});
+  const HeroMediaGallery({super.key, required this.property, this.videoControllerFactory = _networkVideoController});
 
   final Property property;
+
+  /// How the video slide builds its player. Defaults to streaming from the
+  /// network; tests pass a fake.
+  final VideoControllerFactory videoControllerFactory;
 
   @override
   State<HeroMediaGallery> createState() => _HeroMediaGalleryState();
@@ -85,6 +114,19 @@ class _HeroMediaGalleryState extends State<HeroMediaGallery> {
     _pageController.jumpToPage(slideIndexForPhoto(photoIndex, hasVideo: _hasVideo));
   }
 
+  // Brings the video slide into view. Animates unless the person has asked
+  // for reduced motion; the swipe passes the photos in between, which only
+  // build and never start the video.
+  void _showVideo() {
+    if (!_pageController.hasClients) return;
+    final target = videoSlideIndex(_photoUrls.length);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pageController.jumpToPage(target);
+    } else {
+      _pageController.animateToPage(target, duration: const Duration(milliseconds: 350), curve: Curves.easeOutCubic);
+    }
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -94,6 +136,7 @@ class _HeroMediaGalleryState extends State<HeroMediaGallery> {
   @override
   Widget build(BuildContext context) {
     final slideCount = _photoUrls.length + (_hasVideo ? 1 : 0);
+    final onVideoSlide = _hasVideo && _currentIndex == videoSlideIndex(_photoUrls.length);
 
     return Stack(
       fit: StackFit.expand,
@@ -102,6 +145,9 @@ class _HeroMediaGalleryState extends State<HeroMediaGallery> {
         const _BottomScrim(),
         if (slideCount > 1) _buildDotIndicator(slideCount),
         if (slideCount > 1) _buildPhotoCounter(slideCount),
+        // Above the dots and the counter. On the video slide the controls take over.
+        if (_hasVideo && !onVideoSlide)
+          Positioned(bottom: 64, left: 16, child: _VideoTourPill(onTap: _showVideo)),
       ],
     );
   }
@@ -121,10 +167,15 @@ class _HeroMediaGalleryState extends State<HeroMediaGallery> {
       itemCount: slideCount,
       onPageChanged: (idx) => setState(() => _currentIndex = idx),
       itemBuilder: (context, idx) {
-        if (_hasVideo && idx == 0) {
-          return _HeroVideoSlide(url: widget.property.videoUrl!);
+        final photoIdx = photoIndexForSlide(idx, hasVideo: _hasVideo, photoCount: urls.length);
+        if (photoIdx == null) {
+          return _HeroVideoSlide(
+            key: ValueKey(widget.property.videoUrl),
+            url: widget.property.videoUrl!,
+            active: idx == _currentIndex,
+            controllerFactory: widget.videoControllerFactory,
+          );
         }
-        final photoIdx = _hasVideo ? idx - 1 : idx;
         final l10n = AppLocalizations.of(context)!;
         final propertyId = widget.property.id;
         final thumbnail = _PhotoThumbnail(url: urls[photoIdx]);
@@ -265,13 +316,74 @@ class _BottomScrim extends StatelessWidget {
 }
 
 // ──────────────────────────────────────────────────────────────────────────────
+// Video tour pill
+// ──────────────────────────────────────────────────────────────────────────────
+
+/// The pill that jumps to the video, shown on the photo slides.
+class _VideoTourPill extends StatelessWidget {
+  const _VideoTourPill({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: VideoLabels.tour,
+      hint: VideoLabels.tourHint,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(999),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: Material(
+            color: AppColors.glassFill,
+            shape: StadiumBorder(side: BorderSide(color: AppColors.glassBorder)),
+            child: InkWell(
+              onTap: onTap,
+              child: const ConstrainedBox(
+                constraints: BoxConstraints(minHeight: GlassIconButton.size),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.play_circle_outline, color: AppColors.white, size: 20),
+                      SizedBox(width: 6),
+                      Text(
+                        VideoLabels.tour,
+                        style: TextStyle(color: AppColors.white, fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ──────────────────────────────────────────────────────────────────────────────
 // Video slide
 // ──────────────────────────────────────────────────────────────────────────────
 
+/// The video as a gallery slide.
+///
+/// The player is created only once the slide is [active], and is paused again
+/// when the person swipes away, so a listing's video costs no data for anyone
+/// who never reaches it. Once ready it shows the first frame as a poster
+/// behind a play button; nothing plays until it is tapped. The video plays
+/// once and stops on its last frame, where the button turns into a replay.
 class _HeroVideoSlide extends StatefulWidget {
-  const _HeroVideoSlide({required this.url});
+  const _HeroVideoSlide({required this.url, required this.active, required this.controllerFactory});
 
   final String url;
+  final bool active;
+  final VideoControllerFactory controllerFactory;
 
   @override
   State<_HeroVideoSlide> createState() => _HeroVideoSlideState();
@@ -279,28 +391,78 @@ class _HeroVideoSlide extends StatefulWidget {
 
 class _HeroVideoSlideState extends State<_HeroVideoSlide> {
   VideoPlayerController? _controller;
-  bool _muted = true;
+  bool _muted = false;
   bool _failed = false;
+
+  /// Set by a tap on a video that is still loading, so it starts the moment it
+  /// is ready.
+  bool _playWhenReady = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url))
-      ..setLooping(true)
-      ..setVolume(0)
-      ..initialize().then((_) {
-        if (!mounted) return;
-        setState(() {});
-        _controller?.play();
-      }).catchError((_) {
-        if (mounted) setState(() => _failed = true);
-      });
+    if (widget.active) _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant _HeroVideoSlide oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.active && !oldWidget.active) {
+      if (_controller == null) _load();
+    } else if (!widget.active && oldWidget.active) {
+      _playWhenReady = false;
+      _controller?.pause();
+    }
+  }
+
+  void _load() {
+    final controller = widget.controllerFactory(Uri.parse(widget.url));
+    _controller = controller;
+    _failed = false;
+    // Plays once: a controller does not loop unless told to.
+    controller.addListener(_onValue);
+    controller.initialize().then((_) {
+      if (!mounted || _controller != controller) return;
+      setState(() {});
+      if (_playWhenReady && widget.active) controller.play();
+    }).catchError((Object _) {
+      if (mounted && _controller == controller) setState(() => _failed = true);
+    });
+  }
+
+  void _onValue() {
+    if (mounted) setState(() {});
+  }
+
+  /// Starts over with a fresh controller: the first tap on a slide that has not
+  /// loaded, or a retry after a failure.
+  void _start() {
+    _controller?.removeListener(_onValue);
+    _controller?.dispose();
+    _controller = null;
+    _playWhenReady = true;
+    setState(_load);
   }
 
   @override
   void dispose() {
+    _controller?.removeListener(_onValue);
     _controller?.dispose();
     super.dispose();
+  }
+
+  void _togglePlayback() {
+    final controller = _controller;
+    if (controller == null) return;
+    HapticFeedback.lightImpact();
+    if (!controller.value.isInitialized) {
+      setState(() => _playWhenReady = !_playWhenReady);
+    } else if (controller.value.isPlaying) {
+      controller.pause();
+    } else {
+      // At the end, play() starts over from the beginning.
+      controller.play();
+    }
   }
 
   void _toggleMute() {
@@ -311,58 +473,127 @@ class _HeroVideoSlideState extends State<_HeroVideoSlide> {
     });
   }
 
+  void _openFullScreen() {
+    _controller?.pause();
+    FullScreenVideoPlayer.open(context, widget.url);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_failed) {
-      return Container(
-        color: AppColors.surface,
-        child: const Center(
-          child: Icon(Icons.videocam_off_outlined, color: AppColors.grey500, size: 40),
+      return Semantics(
+        button: true,
+        label: VideoLabels.play,
+        excludeSemantics: true,
+        onTap: _start,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _start,
+          child: Container(
+            color: AppColors.surface,
+            child: const Center(
+              child: Icon(Icons.videocam_off_outlined, color: AppColors.grey500, size: 40),
+            ),
+          ),
         ),
       );
     }
 
     final controller = _controller;
-    if (controller == null || !controller.value.isInitialized) {
-      return Container(
-        color: AppColors.black,
-        child: const Center(
-          child: SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.grey400),
+    final value = controller?.value;
+    if (controller == null || value == null || !value.isInitialized) {
+      // Not started yet, or still fetching the first frame.
+      final loading = controller != null;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: loading ? _togglePlayback : _start,
+        child: Container(
+          color: AppColors.black,
+          child: Center(
+            child: loading
+                ? const SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.grey400),
+                  )
+                : const Icon(Icons.play_circle_outline, color: AppColors.grey400, size: 56),
           ),
         ),
       );
     }
 
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => FullScreenVideoPlayer.open(context, widget.url),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: controller.value.size.width,
-              height: controller.value.size.height,
-              child: VideoPlayer(controller),
+    final ended = value.isCompleted;
+    final IconData playbackIcon = value.isPlaying
+        ? Icons.pause_rounded
+        : ended
+        ? Icons.replay_rounded
+        : Icons.play_arrow_rounded;
+    final String playbackLabel = value.isPlaying
+        ? VideoLabels.pause
+        : ended
+        ? VideoLabels.replay
+        : VideoLabels.play;
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _togglePlayback,
+          child: ExcludeSemantics(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: value.size.width,
+                height: value.size.height,
+                child: VideoPlayer(controller),
+              ),
             ),
           ),
-          Positioned(
-            bottom: 16,
-            left: 16,
-            child: GlassIconButton(
-              icon: _muted ? Icons.volume_off : Icons.volume_up,
-              tooltip: _muted
-                  ? AppLocalizations.of(context)!.heroGalleryUnmuteVideo
-                  : AppLocalizations.of(context)!.heroGalleryMuteVideo,
-              onTap: _toggleMute,
-            ),
+        ),
+        Center(
+          child: GlassIconButton(icon: playbackIcon, tooltip: playbackLabel, onTap: _togglePlayback),
+        ),
+        Positioned(
+          bottom: 16,
+          left: 16,
+          child: GlassIconButton(
+            icon: _muted ? Icons.volume_off : Icons.volume_up,
+            tooltip: _muted
+                ? AppLocalizations.of(context)!.heroGalleryUnmuteVideo
+                : AppLocalizations.of(context)!.heroGalleryMuteVideo,
+            onTap: _toggleMute,
           ),
-        ],
-      ),
+        ),
+        // Above the dots and the counter, which own the bottom edge.
+        Positioned(
+          left: 16,
+          right: 16,
+          bottom: 64,
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  label: VideoLabels.progress,
+                  child: VideoProgressIndicator(
+                    controller,
+                    allowScrubbing: true,
+                    colors: VideoProgressColors(
+                      playedColor: AppColors.white,
+                      bufferedColor: AppColors.white.withValues(alpha: 0.3),
+                      backgroundColor: AppColors.white.withValues(alpha: 0.15),
+                    ),
+                    padding: const EdgeInsets.symmetric(vertical: 20),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              GlassIconButton(icon: Icons.fullscreen, tooltip: VideoLabels.fullScreen, onTap: _openFullScreen),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }

@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/theme/app_colors.dart';
+import 'package:roost_app/widgets/property_detail/video_labels.dart';
 
 /// Full-screen video player that opens when the user taps the property video
 /// in the hero media gallery. Provides play/pause, mute/unmute, a scrub bar,
-/// and a close button.
+/// and a close button. The video plays once and stops on its last frame, where
+/// the play button becomes a replay.
 class FullScreenVideoPlayer extends StatefulWidget {
   const FullScreenVideoPlayer({super.key, required this.videoUrl});
 
@@ -43,7 +45,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
     try {
       final controller = VideoPlayerController.networkUrl(
         Uri.parse(widget.videoUrl),
-      )..setLooping(true);
+      );
       _controller = controller;
 
       await controller.initialize();
@@ -76,6 +78,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
     if (c.value.isPlaying) {
       c.pause();
     } else {
+      // At the end, play() starts over from the beginning.
       c.play();
     }
   }
@@ -95,6 +98,8 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    // The replay button must not hide behind a tap once the video has ended.
+    final showControls = _showControls || (_controller?.value.isCompleted ?? false);
 
     return Scaffold(
       backgroundColor: AppColors.black,
@@ -109,7 +114,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
           ),
 
           // Controls overlay
-          if (_showControls && _initialized && !_failed) ...[
+          if (showControls && _initialized && !_failed) ...[
             // Top bar: close button
             Positioned(
               top: 0,
@@ -197,13 +202,25 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
     final controller = _controller;
     if (controller == null) return const SizedBox.shrink();
 
-    final isPlaying = controller.value.isPlaying;
+    final value = controller.value;
+    final IconData icon = value.isPlaying
+        ? Icons.pause_rounded
+        : value.isCompleted
+        ? Icons.replay_rounded
+        : Icons.play_arrow_rounded;
+    final String label = value.isPlaying
+        ? VideoLabels.pause
+        : value.isCompleted
+        ? VideoLabels.replay
+        : VideoLabels.play;
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
       onTap: _togglePlayPause,
-      child: AnimatedOpacity(
-        opacity: _showControls ? 1.0 : 0.0,
-        duration: const Duration(milliseconds: 200),
+      child: GestureDetector(
+        onTap: _togglePlayPause,
         child: Container(
           width: 64,
           height: 64,
@@ -211,11 +228,7 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
             color: AppColors.black.withValues(alpha: 0.5),
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
-            color: AppColors.white,
-            size: 40,
-          ),
+          child: Icon(icon, color: AppColors.white, size: 40),
         ),
       ),
     );
