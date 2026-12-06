@@ -10,6 +10,7 @@ import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 import 'package:roost_app/widgets/property_detail/full_screen_video_player.dart';
 import 'package:roost_app/widgets/property_detail/glass_icon_button.dart';
+import 'package:roost_app/widgets/property/property_image.dart';
 import 'package:roost_app/widgets/property_detail/video_labels.dart';
 
 const double kHeroMediaHeight = 340;
@@ -283,15 +284,41 @@ class _PhotoThumbnail extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: BoxFit.cover,
+      // Short fades: the defaults (500ms in, 1000ms out) leave the photo area
+      // looking empty for a second after the Hero lands.
+      fadeInDuration: const Duration(milliseconds: 200),
+      fadeOutDuration: const Duration(milliseconds: 200),
+      placeholder: (context, url) => _CardSizedPreview(url: url),
+      errorWidget: (context, url, error) => Container(
+        color: AppColors.surface,
+        child: const Icon(Icons.broken_image, color: AppColors.grey500, size: 48),
+      ),
+    );
+  }
+}
+
+/// What the photo area shows while the full-size photo loads: the same image
+/// the listing card already decoded (same url and decode width, so it comes
+/// straight from the in-memory image cache when the user just tapped that
+/// card). With nothing cached it falls back to the shimmer, as before.
+class _CardSizedPreview extends StatelessWidget {
+  const _CardSizedPreview({required this.url});
+
+  final String url;
+
+  @override
+  Widget build(BuildContext context) {
+    return CachedNetworkImage(
+      imageUrl: url,
+      fit: BoxFit.cover,
+      memCacheWidth: propertyPhotoMemCacheWidth(context),
+      fadeInDuration: Duration.zero,
       placeholder: (context, url) => Shimmer.fromColors(
         baseColor: AppColors.grey800,
         highlightColor: AppColors.grey700,
         child: Container(color: AppColors.black),
       ),
-      errorWidget: (context, url, error) => Container(
-        color: AppColors.surface,
-        child: const Icon(Icons.broken_image, color: AppColors.grey500, size: 48),
-      ),
+      errorWidget: (context, url, error) => const SizedBox.shrink(),
     );
   }
 }
