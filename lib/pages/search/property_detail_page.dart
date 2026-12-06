@@ -28,6 +28,7 @@ import 'package:roost_app/widgets/property_detail/community_check_sheet.dart';
 import 'package:roost_app/widgets/property_detail/dual_contact_card.dart';
 import 'package:roost_app/widgets/property_detail/free_viewings_banner.dart';
 import 'package:roost_app/widgets/property_detail/glass_icon_button.dart';
+import 'package:roost_app/widgets/property/property_image.dart';
 import 'package:roost_app/widgets/property_detail/hero_media_gallery.dart';
 import 'package:roost_app/widgets/property_detail/fair_price_indicator.dart';
 import 'package:roost_app/widgets/property_detail/listing_caution_card.dart';
@@ -299,7 +300,14 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
               child: Icon(Icons.home_outlined, color: AppColors.grey700, size: 64),
             ),
           )
-        : CachedNetworkImage(imageUrl: url, fit: BoxFit.cover);
+        : CachedNetworkImage(
+            imageUrl: url,
+            fit: BoxFit.cover,
+            // The card's decode width, so the card's already-decoded photo is
+            // reused and the flight shows it from its first frame.
+            memCacheWidth: propertyPhotoMemCacheWidth(context),
+            fadeInDuration: Duration.zero,
+          );
 
     return AnimatedBuilder(
       animation: animation,

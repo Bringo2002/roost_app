@@ -3,6 +3,23 @@ import 'package:flutter/material.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:shimmer/shimmer.dart';
 
+/// The width, in pixels, that a property photo is decoded at in memory.
+///
+/// The listing card and the detail page's Hero (the flight shuttle and the
+/// first gallery slide's preview) must pass this exact value as
+/// `memCacheWidth`. The decoded image is cached per (url, decode size), so any
+/// other width is a cache miss: the detail page then has to read and decode
+/// the photo again, and shows a black placeholder until it has. [width] is
+/// the widget's own width, or [double.infinity] to use the screen width.
+int propertyPhotoMemCacheWidth(
+  BuildContext context, {
+  double width = double.infinity,
+}) {
+  final dpr = MediaQuery.of(context).devicePixelRatio;
+  final logicalWidth = width.isFinite ? width : MediaQuery.of(context).size.width;
+  return (logicalWidth * dpr).round();
+}
+
 /// Displays a property's image (or swipeable gallery, when more than one
 /// URL is provided) with a fade-in placeholder, a graceful error fallback,
 /// an optional Hero transition, and optional overlay slots for a favorite
@@ -108,11 +125,8 @@ class _PropertyImageState extends State<PropertyImage> {
     // which squeezes/stretches any photo whose ratio differs from the
     // card's. With only the width set, the height follows the photo's
     // real aspect ratio and BoxFit.cover crops it correctly.
-    final dpr = MediaQuery.of(context).devicePixelRatio;
-    final logicalWidth = widget.width.isFinite
-        ? widget.width
-        : MediaQuery.of(context).size.width;
-    final cacheWidth = (logicalWidth * dpr).round();
+    final cacheWidth =
+        propertyPhotoMemCacheWidth(context, width: widget.width);
 
     Widget image = CachedNetworkImage(
       imageUrl: url,
