@@ -20,6 +20,7 @@ import 'package:roost_app/services/nearby_places_service.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
+import 'package:roost_app/widgets/common/hero_fade_route.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
 import 'package:roost_app/widgets/property_detail/amenities_section.dart';
 import 'package:roost_app/widgets/property_detail/community_check_prompt.dart';
@@ -47,23 +48,12 @@ class PropertyDetailPage extends StatefulWidget {
 
   final Property property;
 
-  /// Builds a [PageRouteBuilder] with a fade transition instead of
-  /// [MaterialPageRoute]'s default slide. The slide fights the Hero flight
-  /// (the destination is a moving target while the page slides in), which
-  /// causes the expand animation to stutter. A fade keeps the page
-  /// stationary so the Hero image can fly smoothly from card to header.
+  /// The route to open this page from a listing card, so the card's photo
+  /// can fly into the header. See [heroFadeRoute] for why it is not a plain
+  /// [MaterialPageRoute].
   static Route<T> route<T>(Property property) {
-    return PageRouteBuilder<T>(
-      pageBuilder: (context, animation, secondaryAnimation) =>
-          PropertyDetailPage(property: property),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(
-          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-          child: child,
-        );
-      },
-      transitionDuration: const Duration(milliseconds: 350),
-      reverseTransitionDuration: const Duration(milliseconds: 300),
+    return heroFadeRoute<T>(
+      builder: (_) => PropertyDetailPage(property: property),
     );
   }
 

@@ -1065,10 +1065,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
                                 onTap: () async {
                                   await Navigator.push(
                                     context,
-                                    MaterialPageRoute(
-                                      builder: (context) => PropertyDetailPage(
-                                          property: property),
-                                    ),
+                                    PropertyDetailPage.route(property),
                                   );
                                   _loadFavorites();
                                 },

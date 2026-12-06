@@ -417,7 +417,7 @@ class _SavedPageState extends State<SavedPage> {
                           onTap: () async {
                             await Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (_) => PropertyDetailPage(property: property)),
+                              PropertyDetailPage.route(property),
                             );
                             _loadSaved();
                           },
