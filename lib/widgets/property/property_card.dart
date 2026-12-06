@@ -246,10 +246,7 @@ class _PropertyCardState extends State<PropertyCard> {
               if (widget.onTap != null) {
                 widget.onTap!();
               } else {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => PropertyDetailPage(property: property)),
-                );
+                Navigator.push(context, PropertyDetailPage.route(property));
               }
             },
             child: Column(
