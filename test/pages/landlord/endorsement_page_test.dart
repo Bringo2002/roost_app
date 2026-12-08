@@ -1,0 +1,116 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:roost_app/models/property.dart';
+import 'package:roost_app/pages/landlord/endorsement_page.dart';
+import 'package:roost_app/services/api_service.dart';
+import 'package:roost_app/services/auth_service.dart';
+
+http.Response _json(Object body, [int statusCode = 200]) =>
+    http.Response(jsonEncode(body), statusCode,
+        headers: {'content-type': 'application/json'});
+
+Property _property() => Property(
+      id: 1,
+      title: 'Cozy Bedsitter',
+      description: 'desc',
+      location: 'Nairobi',
+      price: 25000,
+      bedrooms: 1,
+      type: 'RENTAL',
+      landlordPhone: '+254700000000',
+      available: true,
+      status: 'PUBLISHED',
+      managerRole: 'CARETAKER',
+      caretakerName: 'Sam Agent',
+      endorsementToken: 'tok-123',
+    );
+
+/// The full property the endorse endpoint returns once the owner approves.
+Map<String, dynamic> _endorsedProperty() => {
+      'id': 1,
+      'title': 'Cozy Bedsitter',
+      'location': 'Nairobi',
+      'price': 25000,
+      'bedrooms': 1,
+      'type': 'RENTAL',
+      'landlordPhone': '+254700000000',
+      'available': true,
+      'status': 'PUBLISHED',
+      'managerRole': 'CARETAKER',
+      'landlordEndorsed': true,
+      'imageUrls': <String>[],
+    };
+
+void main() {
+  setUp(() {
+    AuthService.getTokenOverride = () async => 'fake-token';
+  });
+
+  tearDown(() {
+    AuthService.getTokenOverride = null;
+    ApiService.client = http.Client();
+  });
+
+  Future<void> pumpPage(WidgetTester tester) async {
+    // The page is tall; give it room so nothing sits below the fold.
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(home: EndorsementPage(property: _property())),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  final nameField = find.widgetWithText(TextField, 'Your full name');
+  final phoneField = find.widgetWithText(TextField, 'Your phone number');
+  final approveButton =
+      find.widgetWithText(ElevatedButton, 'Approve & Endorse Listing');
+
+  testWidgets('Approve stays disabled until both verifier details are given',
+      (tester) async {
+    await pumpPage(tester);
+    expect(tester.widget<ElevatedButton>(approveButton).onPressed, isNull);
+
+    await tester.enterText(nameField, 'Jane Owner');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(approveButton).onPressed, isNull);
+
+    await tester.enterText(phoneField, '   ');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(approveButton).onPressed, isNull);
+
+    await tester.enterText(phoneField, '+254711000000');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(approveButton).onPressed, isNotNull);
+  });
+
+  testWidgets('approving posts the verifier details to the token route',
+      (tester) async {
+    final requests = <http.Request>[];
+    ApiService.client = MockClient((request) async {
+      requests.add(request);
+      return _json(_endorsedProperty());
+    });
+    await pumpPage(tester);
+
+    await tester.enterText(nameField, 'Jane Owner');
+    await tester.enterText(phoneField, '+254711000000');
+    await tester.pump();
+    await tester.tap(approveButton);
+    await tester.pumpAndSettle();
+
+    final request = requests.single;
+    expect(request.method, 'POST');
+    expect(request.url.path, '/api/properties/endorse/tok-123');
+    expect(jsonDecode(request.body), {
+      'verifierName': 'Jane Owner',
+      'verifierPhone': '+254711000000',
+    });
+    expect(find.text('Listing Fully Endorsed!'), findsOneWidget);
+  });
+}

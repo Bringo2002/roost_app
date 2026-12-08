@@ -20,11 +20,14 @@ class EndorsementPage extends StatefulWidget {
 
 class _EndorsementPageState extends State<EndorsementPage> {
   final TextEditingController _tokenCtrl = TextEditingController();
+  final TextEditingController _verifierNameCtrl = TextEditingController();
+  final TextEditingController _verifierPhoneCtrl = TextEditingController();
   Property? _property;
   bool _loading = false;
   bool _submitting = false;
   String? _error;
   bool _endorsedSuccess = false;
+  bool _canApprove = false;
 
   final NumberFormat _currencyFormat = NumberFormat.currency(
     symbol: 'KSh ',
@@ -48,7 +51,18 @@ class _EndorsementPageState extends State<EndorsementPage> {
   @override
   void dispose() {
     _tokenCtrl.dispose();
+    _verifierNameCtrl.dispose();
+    _verifierPhoneCtrl.dispose();
     super.dispose();
+  }
+
+  /// The endorsement endpoint requires the verifier's name and phone, so
+  /// Approve stays disabled until both are filled in. Rebuilds only when
+  /// the answer flips, not on every keystroke.
+  void _updateCanApprove() {
+    final canApprove = _verifierNameCtrl.text.trim().isNotEmpty &&
+        _verifierPhoneCtrl.text.trim().isNotEmpty;
+    if (canApprove != _canApprove) setState(() => _canApprove = canApprove);
   }
 
   Future<void> _fetchPropertyByToken(String token) async {
@@ -85,19 +99,28 @@ class _EndorsementPageState extends State<EndorsementPage> {
     setState(() => _submitting = true);
 
     try {
+      Property? endorsed;
       if (token.isNotEmpty) {
-        await ApiService.post('/api/properties/endorse', {
-          'token': token,
-          'action': approve ? 'approve' : 'decline',
-          'propertyId': _property!.id,
-        });
+        if (approve) {
+          final res = await ApiService.post('/api/properties/endorse/$token', {
+            'verifierName': _verifierNameCtrl.text.trim(),
+            'verifierPhone': _verifierPhoneCtrl.text.trim(),
+          });
+          endorsed = Property.fromJson(res);
+        } else {
+          await ApiService.post('/api/properties/endorse', {
+            'token': token,
+            'action': 'decline',
+            'propertyId': _property!.id,
+          });
+        }
       }
 
       if (mounted) {
         setState(() {
           _submitting = false;
           if (approve) {
-            _property = _property!.copyWith(landlordEndorsed: true);
+            _property = endorsed ?? _property!.copyWith(landlordEndorsed: true);
             _endorsedSuccess = true;
           }
         });
@@ -491,12 +514,25 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     ),
                   ),
                 ] else ...[
+                  _buildVerifierField(
+                    controller: _verifierNameCtrl,
+                    label: 'Your full name',
+                    keyboardType: TextInputType.name,
+                  ),
+                  const SizedBox(height: 12),
+                  _buildVerifierField(
+                    controller: _verifierPhoneCtrl,
+                    label: 'Your phone number',
+                    keyboardType: TextInputType.phone,
+                  ),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed:
-                          _submitting ? null : () => _submitEndorsement(true),
+                      onPressed: _submitting || !_canApprove
+                          ? null
+                          : () => _submitEndorsement(true),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.landlordAccent,
                         foregroundColor: Colors.black,
@@ -542,6 +578,33 @@ class _EndorsementPageState extends State<EndorsementPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildVerifierField({
+    required TextEditingController controller,
+    required String label,
+    required TextInputType keyboardType,
+  }) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      onChanged: (_) => _updateCanApprove(),
+      style: const TextStyle(color: Colors.white, fontSize: 14),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(color: Colors.grey[500]),
+        filled: true,
+        fillColor: AppColors.surfaceContainerHigh,
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 12,
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide.none,
+        ),
       ),
     );
   }
