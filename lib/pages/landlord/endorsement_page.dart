@@ -105,14 +105,16 @@ class _EndorsementPageState extends State<EndorsementPage> {
         if (approve) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Listing successfully endorsed! Trust badge granted.'),
+              content:
+                  Text('Listing successfully endorsed! Trust badge granted.'),
               backgroundColor: AppColors.landlordAccent,
             ),
           );
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Listing reported. Our compliance team will review it.'),
+              content:
+                  Text('Listing reported. Our compliance team will review it.'),
               backgroundColor: AppColors.destructive,
             ),
           );
@@ -129,7 +131,8 @@ class _EndorsementPageState extends State<EndorsementPage> {
           });
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Listing successfully endorsed! Trust badge granted.'),
+              content:
+                  Text('Listing successfully endorsed! Trust badge granted.'),
               backgroundColor: AppColors.landlordAccent,
             ),
           );
@@ -265,16 +268,19 @@ class _EndorsementPageState extends State<EndorsementPage> {
                 decoration: BoxDecoration(
                   color: AppColors.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
+                  border:
+                      Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.error_outline, color: AppColors.destructive, size: 20),
+                    const Icon(Icons.error_outline,
+                        color: AppColors.destructive, size: 20),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         _error!,
-                        style: const TextStyle(color: AppColors.destructive, fontSize: 13),
+                        style: const TextStyle(
+                            color: AppColors.destructive, fontSize: 13),
                       ),
                     ),
                   ],
@@ -328,7 +334,8 @@ class _EndorsementPageState extends State<EndorsementPage> {
               children: [
                 Icon(
                   isEndorsed ? Icons.verified : Icons.pending_actions,
-                  color: isEndorsed ? AppColors.landlordAccent : AppColors.warning,
+                  color:
+                      isEndorsed ? AppColors.landlordAccent : AppColors.warning,
                   size: 20,
                 ),
                 const SizedBox(width: 8),
@@ -337,7 +344,9 @@ class _EndorsementPageState extends State<EndorsementPage> {
                       ? 'Landlord Endorsed Listing'
                       : 'Pending Landlord Endorsement',
                   style: TextStyle(
-                    color: isEndorsed ? AppColors.landlordAccent : AppColors.warning,
+                    color: isEndorsed
+                        ? AppColors.landlordAccent
+                        : AppColors.warning,
                     fontWeight: FontWeight.bold,
                     fontSize: 13,
                   ),
@@ -345,7 +354,6 @@ class _EndorsementPageState extends State<EndorsementPage> {
               ],
             ),
           ),
-
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(
@@ -398,11 +406,9 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 20),
                 const Divider(color: Colors.white12),
                 const SizedBox(height: 16),
-
                 Row(
                   children: [
                     CircleAvatar(
@@ -436,9 +442,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 16),
-
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -454,9 +458,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     ),
                   ),
                 ),
-
                 const SizedBox(height: 24),
-
                 if (isEndorsed) ...[
                   Container(
                     width: double.infinity,
@@ -493,7 +495,8 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: _submitting ? null : () => _submitEndorsement(true),
+                      onPressed:
+                          _submitting ? null : () => _submitEndorsement(true),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.landlordAccent,
                         foregroundColor: Colors.black,
@@ -519,13 +522,12 @@ class _EndorsementPageState extends State<EndorsementPage> {
                             ),
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
                   SizedBox(
                     width: double.infinity,
                     child: TextButton(
-                      onPressed: _submitting ? null : () => _submitEndorsement(false),
+                      onPressed:
+                          _submitting ? null : () => _submitEndorsement(false),
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.destructive,
                       ),
@@ -557,7 +559,8 @@ class _EndorsementPageState extends State<EndorsementPage> {
         children: [
           const Row(
             children: [
-              Icon(Icons.shield_outlined, color: AppColors.landlordAccent, size: 24),
+              Icon(Icons.shield_outlined,
+                  color: AppColors.landlordAccent, size: 24),
               SizedBox(width: 10),
               Text(
                 'How Landlord Endorsement Works',
