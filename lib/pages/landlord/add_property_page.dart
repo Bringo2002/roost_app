@@ -773,9 +773,12 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
       final contentHash = sha256.convert(videoBytes).toString();
 
       // Request presigned URL (or dedup hit) from the backend.
+      // The URL is signed for this content type, so it must be the one the PUT
+      // below sends: an iPhone's .mov would otherwise be rejected as 403.
       final presign = await ApiService.requestPresignedUpload(
         'video',
         contentHash: contentHash,
+        contentType: contentType,
       );
 
       if (presign.existing) {
