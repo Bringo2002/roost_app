@@ -179,7 +179,11 @@ class ApiService {
   /// Requests a short-lived presigned PUT URL from the backend for a
   /// direct client-to-R2 upload, bypassing the application server entirely.
   ///
-  /// [type] must be `'photo'` or `'video'`. Returns a [PresignedUpload]
+  /// [type] must be `'photo'` or `'video'`. [contentType] is the MIME type the
+  /// PUT will carry; the URL is signed for it, so it must match the
+  /// `Content-Type` header of the upload. Omit it for the default (JPEG for
+  /// photos, MP4 for videos); an iPhone's QuickTime video must say
+  /// `'video/quicktime'`. Returns a [PresignedUpload]
   /// containing the presigned upload URL, the permanent public URL, and
   /// the R2 object key.
   ///
@@ -188,9 +192,11 @@ class ApiService {
   static Future<PresignedUpload> requestPresignedUpload(
     String type, {
     String? contentHash,
+    String? contentType,
   }) async {
     final body = <String, String>{'type': type};
     if (contentHash != null) body['contentHash'] = contentHash;
+    if (contentType != null) body['contentType'] = contentType;
     final response = await post('/api/properties/presign-upload', body);
     return PresignedUpload.fromJson(response as Map<String, dynamic>);
   }
