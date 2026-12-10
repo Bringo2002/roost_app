@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
+import 'package:roost_app/utils/user_message.dart';
 
 class EndorsementPage extends StatefulWidget {
   final String? initialToken;
@@ -95,6 +96,12 @@ class _EndorsementPageState extends State<EndorsementPage> {
   Future<void> _submitEndorsement(bool approve) async {
     if (_property == null) return;
     final token = _property!.endorsementToken ?? _tokenCtrl.text.trim();
+    if (approve && token.isEmpty) {
+      _showEndorseError(
+        'Enter the endorsement code you were sent, then try again.',
+      );
+      return;
+    }
 
     setState(() => _submitting = true);
 
@@ -119,8 +126,8 @@ class _EndorsementPageState extends State<EndorsementPage> {
       if (mounted) {
         setState(() {
           _submitting = false;
-          if (approve) {
-            _property = endorsed ?? _property!.copyWith(landlordEndorsed: true);
+          if (endorsed != null) {
+            _property = endorsed;
             _endorsedSuccess = true;
           }
         });
@@ -148,17 +155,12 @@ class _EndorsementPageState extends State<EndorsementPage> {
       if (mounted) {
         setState(() => _submitting = false);
         if (approve) {
-          setState(() {
-            _property = _property!.copyWith(landlordEndorsed: true);
-            _endorsedSuccess = true;
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content:
-                  Text('Listing successfully endorsed! Trust badge granted.'),
-              backgroundColor: AppColors.landlordAccent,
-            ),
+          final message = userMessage(
+            e,
+            'Could not endorse this listing. Please try again.',
+            source: 'EndorsementPage',
           );
+          _showEndorseError(message);
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
@@ -578,6 +580,15 @@ class _EndorsementPageState extends State<EndorsementPage> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showEndorseError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppColors.destructive,
       ),
     );
   }
