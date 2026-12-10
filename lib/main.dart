@@ -32,6 +32,7 @@ import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
 import 'package:roost_app/pages/profile/notifications_page.dart';
 import 'package:roost_app/pages/splash/splash_page.dart';
+import 'package:roost_app/services/crash_reporter.dart';
 import 'package:roost_app/services/push_notification_service.dart';
 import 'package:roost_app/services/navigator_key.dart';
 import 'package:roost_app/widgets/common/property_card_skeleton.dart';
@@ -49,9 +50,10 @@ import 'firebase_options.dart';
 Future<void> _initCrashReporting(WidgetsBinding binding) async {
   await FirebaseCrashlytics.instance
       .setCrashlyticsCollectionEnabled(!kDebugMode);
+  CrashReporting.instance = const FirebaseCrashReporter();
   FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
   binding.platformDispatcher.onError = (error, stack) {
-    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    CrashReporting.recordError(error, stack, fatal: true);
     return true;
   };
 }
