@@ -623,6 +623,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
         // 4. Obtain presigned URL (or dedup hit) from the backend.
         final presign = await ApiService.requestPresignedUpload(
           'photo',
+          sizeBytes: compressed.length,
           contentHash: contentHash,
         );
 
@@ -777,6 +778,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
       // below sends: an iPhone's .mov would otherwise be rejected as 403.
       final presign = await ApiService.requestPresignedUpload(
         'video',
+        sizeBytes: fileLength,
         contentHash: contentHash,
         contentType: contentType,
       );

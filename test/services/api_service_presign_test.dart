@@ -45,12 +45,14 @@ void main() {
 
       await ApiService.requestPresignedUpload(
         'video',
+        sizeBytes: 2048,
         contentHash: 'abc',
         contentType: 'video/quicktime',
       );
 
       expect(bodies.single, {
         'type': 'video',
+        'sizeBytes': '2048',
         'contentHash': 'abc',
         'contentType': 'video/quicktime',
       });
@@ -59,15 +61,37 @@ void main() {
     test('leaves the content type out when none is given, for the backend default', () async {
       final bodies = stubPresign();
 
-      await ApiService.requestPresignedUpload('photo', contentHash: 'abc');
+      await ApiService.requestPresignedUpload('photo', sizeBytes: 512, contentHash: 'abc');
 
-      expect(bodies.single, {'type': 'photo', 'contentHash': 'abc'});
+      expect(bodies.single, {'type': 'photo', 'sizeBytes': '512', 'contentHash': 'abc'});
+    });
+
+    test('sends the size as the exact byte count of the upload', () async {
+      final bodies = stubPresign();
+
+      await ApiService.requestPresignedUpload('photo', sizeBytes: 3891204);
+
+      expect(bodies.single['sizeBytes'], '3891204');
+    });
+
+    test('surfaces the backend message when the file is over the limit', () async {
+      ApiService.client = MockClient((_) async => http.Response(
+            jsonEncode({'error': 'Video is too large (max 500 MB).'}),
+            413,
+          ));
+
+      expect(
+        () => ApiService.requestPresignedUpload('video', sizeBytes: 600 * 1024 * 1024),
+        throwsA(isA<ApiException>()
+            .having((e) => e.message, 'message', 'Video is too large (max 500 MB).')
+            .having((e) => e.statusCode, 'statusCode', 413)),
+      );
     });
 
     test('parses the signed URL it gets back', () async {
       stubPresign();
 
-      final presign = await ApiService.requestPresignedUpload('video', contentType: 'video/mp4');
+      final presign = await ApiService.requestPresignedUpload('video', sizeBytes: 1, contentType: 'video/mp4');
 
       expect(presign.existing, isFalse);
       expect(presign.uploadUrl, 'https://bucket.example.test/put');
