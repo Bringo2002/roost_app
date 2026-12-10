@@ -93,10 +93,10 @@ class _EndorsementPageState extends State<EndorsementPage> {
     }
   }
 
-  Future<void> _submitEndorsement(bool approve) async {
+  Future<void> _approve() async {
     if (_property == null) return;
     final token = _property!.endorsementToken ?? _tokenCtrl.text.trim();
-    if (approve && token.isEmpty) {
+    if (token.isEmpty) {
       _showEndorseError(
         'Enter the endorsement code you were sent, then try again.',
       );
@@ -106,72 +106,42 @@ class _EndorsementPageState extends State<EndorsementPage> {
     setState(() => _submitting = true);
 
     try {
-      Property? endorsed;
-      if (token.isNotEmpty) {
-        if (approve) {
-          final res = await ApiService.post('/api/properties/endorse/$token', {
-            'verifierName': _verifierNameCtrl.text.trim(),
-            'verifierPhone': _verifierPhoneCtrl.text.trim(),
-          });
-          endorsed = Property.fromJson(res);
-        } else {
-          await ApiService.post('/api/properties/endorse', {
-            'token': token,
-            'action': 'decline',
-            'propertyId': _property!.id,
-          });
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          _submitting = false;
-          if (endorsed != null) {
-            _property = endorsed;
-            _endorsedSuccess = true;
-          }
-        });
-
-        if (approve) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content:
-                  Text('Listing successfully endorsed! Trust badge granted.'),
-              backgroundColor: AppColors.landlordAccent,
-            ),
-          );
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content:
-                  Text('Listing reported. Our compliance team will review it.'),
-              backgroundColor: AppColors.destructive,
-            ),
-          );
-          Navigator.pop(context);
-        }
-      }
+      final res = await ApiService.post('/api/properties/endorse/$token', {
+        'verifierName': _verifierNameCtrl.text.trim(),
+        'verifierPhone': _verifierPhoneCtrl.text.trim(),
+      });
+      final endorsed = Property.fromJson(res);
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _property = endorsed;
+        _endorsedSuccess = true;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Listing successfully endorsed! Trust badge granted.'),
+          backgroundColor: AppColors.landlordAccent,
+        ),
+      );
     } catch (e) {
-      if (mounted) {
-        setState(() => _submitting = false);
-        if (approve) {
-          final message = userMessage(
-            e,
-            'Could not endorse this listing. Please try again.',
-            source: 'EndorsementPage',
-          );
-          _showEndorseError(message);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Endorsement request declined.'),
-              backgroundColor: AppColors.destructive,
-            ),
-          );
-          Navigator.pop(context);
-        }
-      }
+      if (!mounted) return;
+      setState(() => _submitting = false);
+      final message = userMessage(
+        e,
+        'Could not endorse this listing. Please try again.',
+        source: 'EndorsementPage',
+      );
+      _showEndorseError(message);
     }
+  }
+
+  /// The backend has no route for declining or reporting an endorsement
+  /// request yet, so this sends nothing and says so, instead of claiming
+  /// the listing was reported.
+  void _decline() {
+    _showEndorseError(
+      "Declining or reporting isn't available from this page yet.",
+    );
   }
 
   @override
@@ -532,9 +502,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     width: double.infinity,
                     height: 50,
                     child: ElevatedButton(
-                      onPressed: _submitting || !_canApprove
-                          ? null
-                          : () => _submitEndorsement(true),
+                      onPressed: _submitting || !_canApprove ? null : _approve,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.landlordAccent,
                         foregroundColor: Colors.black,
@@ -564,8 +532,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
                   SizedBox(
                     width: double.infinity,
                     child: TextButton(
-                      onPressed:
-                          _submitting ? null : () => _submitEndorsement(false),
+                      onPressed: _submitting ? null : _decline,
                       style: TextButton.styleFrom(
                         foregroundColor: AppColors.destructive,
                       ),
