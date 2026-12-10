@@ -1,9 +1,11 @@
 import 'dart:async';
 import 'dart:math' show min;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:geolocator/geolocator.dart';
@@ -39,6 +41,21 @@ import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'firebase_options.dart';
 
+/// Sends uncaught errors to Crashlytics so crashes in the field are visible.
+///
+/// Collection is off in debug builds so development errors never reach the
+/// dashboard. Flutter framework errors and errors that escape every other
+/// handler (async code, platform callbacks) are both reported as fatal.
+Future<void> _initCrashReporting(WidgetsBinding binding) async {
+  await FirebaseCrashlytics.instance
+      .setCrashlyticsCollectionEnabled(!kDebugMode);
+  FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError;
+  binding.platformDispatcher.onError = (error, stack) {
+    FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
+    return true;
+  };
+}
+
 void main() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   // Keep the native launch screen (android/app/src/main/res/drawable*/
@@ -50,6 +67,7 @@ void main() async {
   // without a second Flutter-rendered "splash" screen underneath it.
   FlutterNativeSplash.preserve(widgetsBinding: binding);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await _initCrashReporting(binding);
   // Must be registered before runApp so background/terminated messages
   // are never dropped between app launches.
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
