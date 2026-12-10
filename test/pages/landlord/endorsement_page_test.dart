@@ -168,4 +168,26 @@ void main() {
     expect(requests, isEmpty);
     expect(find.text('Listing Fully Endorsed!'), findsNothing);
   });
+
+  testWidgets('Decline sends nothing and says it is not available yet',
+      (tester) async {
+    final requests = <http.Request>[];
+    ApiService.client = MockClient((request) async {
+      requests.add(request);
+      return _json({'error': 'unexpected request'}, 404);
+    });
+    await pumpPage(tester);
+
+    await tester.tap(
+      find.widgetWithText(TextButton, 'Decline / Report Unauthorized Listing'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Declining or reporting isn't available from this page yet."),
+      findsOneWidget,
+    );
+    expect(requests, isEmpty);
+    expect(approveButton, findsOneWidget);
+  });
 }
