@@ -9,10 +9,15 @@ class EndorsementPage extends StatefulWidget {
   final String? initialToken;
   final Property? property;
 
+  /// Called when the server confirms an endorsement, even if the page has
+  /// been closed by then, so the screen that opened it can refresh.
+  final VoidCallback? onEndorsed;
+
   const EndorsementPage({
     super.key,
     this.initialToken,
     this.property,
+    this.onEndorsed,
   });
 
   @override
@@ -104,6 +109,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
     }
 
     setState(() => _submitting = true);
+    final onEndorsed = widget.onEndorsed;
 
     try {
       final res = await ApiService.post('/api/properties/endorse/$token', {
@@ -111,6 +117,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
         'verifierPhone': _verifierPhoneCtrl.text.trim(),
       });
       final endorsed = Property.fromJson(res);
+      onEndorsed?.call();
       if (!mounted) return;
       setState(() {
         _submitting = false;
