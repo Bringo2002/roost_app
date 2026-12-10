@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -55,13 +56,22 @@ void main() {
     ApiService.client = http.Client();
   });
 
-  Future<void> pumpPage(WidgetTester tester, {Property? property}) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Property? property,
+    VoidCallback? onEndorsed,
+  }) async {
     // The page is tall; give it room so nothing sits below the fold.
     tester.view.physicalSize = const Size(1200, 4000);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(home: EndorsementPage(property: property ?? _property())),
+      MaterialApp(
+        home: EndorsementPage(
+          property: property ?? _property(),
+          onEndorsed: onEndorsed,
+        ),
+      ),
     );
     await tester.pumpAndSettle();
   }
@@ -189,5 +199,48 @@ void main() {
     );
     expect(requests, isEmpty);
     expect(approveButton, findsOneWidget);
+  });
+
+  testWidgets('a confirmed endorsement calls onEndorsed once', (tester) async {
+    var calls = 0;
+    ApiService.client = MockClient((request) async {
+      return _json(_endorsedProperty());
+    });
+    await pumpPage(tester, onEndorsed: () => calls++);
+
+    await fillAndApprove(tester);
+
+    expect(calls, 1);
+  });
+
+  testWidgets('a failed approval does not call onEndorsed', (tester) async {
+    var calls = 0;
+    ApiService.client = MockClient((request) async {
+      return _json({'error': 'This endorsement link has expired'}, 409);
+    });
+    await pumpPage(tester, onEndorsed: () => calls++);
+
+    await fillAndApprove(tester);
+
+    expect(calls, 0);
+  });
+
+  testWidgets('still reports an endorsement confirmed after the page closed',
+      (tester) async {
+    var calls = 0;
+    final response = Completer<http.Response>();
+    ApiService.client = MockClient((request) => response.future);
+    await pumpPage(tester, onEndorsed: () => calls++);
+
+    await tester.enterText(nameField, 'Jane Owner');
+    await tester.enterText(phoneField, '+254711000000');
+    await tester.pump();
+    await tester.tap(approveButton);
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    response.complete(_json(_endorsedProperty()));
+    await tester.pump();
+
+    expect(calls, 1);
   });
 }
