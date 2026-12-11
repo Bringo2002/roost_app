@@ -11,6 +11,7 @@ import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 import 'package:roost_app/widgets/property_detail/full_screen_video_player.dart';
 import 'package:roost_app/widgets/property_detail/glass_icon_button.dart';
 import 'package:roost_app/widgets/property/property_image.dart';
+import 'package:roost_app/widgets/property/thumbnail_first_image.dart';
 import 'package:roost_app/widgets/property_detail/video_labels.dart';
 
 const double kHeroMediaHeight = 340;
@@ -300,7 +301,8 @@ class _PhotoThumbnail extends StatelessWidget {
 /// What the photo area shows while the full-size photo loads: the same image
 /// the listing card already decoded (same url and decode width, so it comes
 /// straight from the in-memory image cache when the user just tapped that
-/// card). With nothing cached it falls back to the shimmer, as before.
+/// card), loaded from the card-size copy of the photo. With nothing cached it
+/// falls back to the shimmer, as before.
 class _CardSizedPreview extends StatelessWidget {
   const _CardSizedPreview({required this.url});
 
@@ -308,9 +310,8 @@ class _CardSizedPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
+    return ThumbnailFirstImage(
+      url: url,
       memCacheWidth: propertyPhotoMemCacheWidth(context),
       fadeInDuration: Duration.zero,
       placeholder: (context, url) => Shimmer.fromColors(
