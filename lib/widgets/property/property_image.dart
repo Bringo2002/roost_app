@@ -1,6 +1,8 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:roost_app/theme/app_colors.dart';
+import 'package:roost_app/widgets/property/photo_thumbnail_url.dart';
+import 'package:roost_app/widgets/property/thumbnail_first_image.dart';
 import 'package:shimmer/shimmer.dart';
 
 /// The width, in pixels, that a property photo is decoded at in memory.
@@ -101,8 +103,13 @@ class _PropertyImageState extends State<PropertyImage> {
       onPageChanged: (i) {
         setState(() => _index = i);
         if (i + 1 < widget.imageUrls.length) {
+          // The card-size copy is all the card shows. A photo that has none yet
+          // simply is not warmed.
           precacheImage(
-              CachedNetworkImageProvider(widget.imageUrls[i + 1]), context);
+            CachedNetworkImageProvider(photoThumbnailUrl(widget.imageUrls[i + 1])),
+            context,
+            onError: (exception, stackTrace) {},
+          );
         }
       },
       itemBuilder: (_, i) =>
@@ -128,9 +135,8 @@ class _PropertyImageState extends State<PropertyImage> {
     final cacheWidth =
         propertyPhotoMemCacheWidth(context, width: widget.width);
 
-    Widget image = CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
+    Widget image = ThumbnailFirstImage(
+      url: url,
       memCacheWidth: cacheWidth,
       fadeInDuration: const Duration(milliseconds: 200),
       placeholder: (context, url) => Shimmer.fromColors(
