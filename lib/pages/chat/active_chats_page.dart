@@ -1,11 +1,12 @@
-import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:roost_app/main.dart' show chatTabIndex, mainTabNotifier;
 import 'package:roost_app/models/conversation_summary.dart';
 import 'package:roost_app/services/chat_service.dart';
 import 'package:roost_app/services/encryption_service.dart';
 import 'package:roost_app/pages/chat/chat_room_page.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
+import 'package:roost_app/utils/polling_timer.dart';
 import 'package:roost_app/widgets/chat/chat_tile.dart';
 
 class ActiveChatsPage extends StatefulWidget {
@@ -19,21 +20,29 @@ class _ActiveChatsPageState extends State<ActiveChatsPage> {
   List<ConversationSummary> _conversations = [];
   bool _isLoading = true;
   String? _error;
-  Timer? _pollingTimer;
+  late final PollingTimer _poller;
 
   @override
   void initState() {
     super.initState();
     _loadChats();
-    // Poll conversations list every 5 seconds to keep unread badges, last messages, and presence current
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (mounted) _loadChats(silent: true);
-    });
+    // Refresh the list every 5 seconds to keep unread badges, last messages and
+    // presence current, but only while this tab is showing and the app is in
+    // the foreground. The home screen keeps every tab alive, so without the
+    // check this ran on the other tabs and in the background too.
+    _poller = PollingTimer(
+      interval: const Duration(seconds: 5),
+      onTick: () {
+        if (mounted) _loadChats(silent: true);
+      },
+      canRun: () => mainTabNotifier.value == chatTabIndex,
+      recheckOn: mainTabNotifier,
+    )..start();
   }
 
   @override
   void dispose() {
-    _pollingTimer?.cancel();
+    _poller.stop();
     super.dispose();
   }
 
