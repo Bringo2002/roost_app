@@ -45,6 +45,9 @@ void main() {
           builder: (context) => Scaffold(
             body: GestureDetector(
               key: const ValueKey('open'),
+              // The child is an empty SizedBox, which takes no taps of its own;
+              // without this the tap lands on nothing and the route never opens.
+              behavior: HitTestBehavior.opaque,
               onTap: () => Navigator.of(context).push(
                 heroFadeRoute<void>(
                   builder: (_) => const Scaffold(
@@ -65,10 +68,16 @@ void main() {
       );
     }
 
+    // The nearest HeroMode above the detail page's Hero. It is found through
+    // the Hero widget, not its child: while the photo is flying, the child is
+    // lifted into the overlay, where it has no HeroMode above it.
     HeroMode detailHeroMode(WidgetTester tester) => tester.widget<HeroMode>(
           find
               .ancestor(
-                of: find.byKey(detailKey),
+                of: find.descendant(
+                  of: find.byType(Scaffold).last,
+                  matching: find.byType(Hero),
+                ),
                 matching: find.byType(HeroMode),
               )
               .first,
