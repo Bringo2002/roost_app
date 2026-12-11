@@ -227,6 +227,16 @@ Open Flutter DevTools → Performance tab → enable "Track Widget Builds" to id
 - Set explicit `width`, `height`, or `fit` on every image widget to prevent layout jumps and unbounded memory allocation.
 - Provide a `placeholder` and `errorWidget` for every `CachedNetworkImage` instance.
 
+### Design System and Test Seams
+
+- **Monochrome only.** Take every color from `AppColors` (or `AmenityColors` for the amenity picker). `test/theme/no_raw_colors_test.dart` fails the build on a raw `Color(0x…)`, `Color.fromARGB` / `fromRGBO`, or a chromatic `Colors.*` (red, blue, green and so on). Neutral `Colors.white`, `Colors.black`, `Colors.transparent` and `Colors.grey` are allowed, and so are the few files listed at the top of that test.
+- **Do not use `Radio` or `RadioListTile`.** Both are deprecated in current Flutter.
+- **Faking the network and sign-in in tests.** Replace `ApiService.client` with an `http` `MockClient`, and set `AuthService.getTokenOverride`, `saveTokenOverride` or `refreshTokenOverride` instead of touching secure storage. Reset them in `tearDown`.
+
+### Chat Encryption Keys
+
+Messages are end-to-end encrypted, so a person can be messaged only once their public key is on the server. `EncryptionService.ensureInitialized()` creates the keypair on the device and uploads the public half, and uploads the stored one again if the server has none. The home screen calls `EncryptionService.registerKeyQuietly()` at launch so every account is reachable without opening a chat first. Do not move that behind a chat screen: the server cannot create a key on someone's behalf without breaking the encryption.
+
 ### Offline / Error / Empty State Rule
 
 Every network call in the widget tree must render three distinct states:
@@ -268,7 +278,7 @@ Run the full suite and static analysis before every commit:
 flutter test && flutter analyze
 ```
 
-Both must pass with zero failures and zero analysis issues.
+Both must pass with zero failures and zero analysis issues. CI (`.github/workflows/ci.yml`) runs the same two commands on every pull request, with `flutter test --coverage`.
 
 ---
 
@@ -294,6 +304,8 @@ When producing code for this repository:
 - Any mention of `anthropic.com`, `openai.com`, or other AI vendor domains
 
 Commits must read as if authored solely by the human developer. This is a **security and privacy rule** — AI session metadata has no place in version control history and is extremely difficult to fully purge once pushed to a remote.
+
+The CI step "Reject AI attribution trailers" (`.github/workflows/ci.yml`, script `.github/scripts/check-commit-trailers.sh`) fails a pull request whose commits carry any of these, so the rule is checked before a merge rather than after.
 
 ### When to Stop and Ask
 
