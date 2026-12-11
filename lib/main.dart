@@ -141,6 +141,9 @@ class _AuthCheckState extends State<AuthCheck> {
 
 final ValueNotifier<int> mainTabNotifier = ValueNotifier<int>(0);
 
+/// Position of the chats list in the home screen's bottom navigation.
+const int chatTabIndex = 2;
+
 /// Notifies [_HomePageState] (and any other listener) when the logged-in
 /// user's role changes -- e.g. TENANT → LANDLORD after "Become a Host".
 /// This lets the bottom-nav "+" button appear immediately without an app

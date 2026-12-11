@@ -8,6 +8,7 @@ import 'package:record/record.dart';
 import 'package:roost_app/models/user.dart';
 import 'package:roost_app/models/message.dart';
 import 'package:roost_app/services/api_service.dart';
+import 'package:roost_app/utils/polling_timer.dart';
 import 'package:roost_app/services/chat_service.dart';
 import 'package:roost_app/services/user_safety_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -42,7 +43,8 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   bool _isLoadingMore = false;
   bool _hasMoreHistory = true;
   String? _currentUserEmail;
-  Timer? _pollingTimer;
+  PollingTimer? _poller;
+  int _pollTicks = 0;
   late User _livePartner = widget.partner;
 
   PlatformFile? _pendingFile;
@@ -95,7 +97,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();
     _searchController.dispose();
-    _pollingTimer?.cancel();
+    _poller?.stop();
     _recordTimer?.cancel();
     _audioRecorder.dispose();
     super.dispose();
@@ -130,14 +132,18 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     await _loadInitialMessages();
     if (!mounted) return;
 
-    // Poll for new messages, presence and typing status every 5 seconds.
-    _pollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
-      if (mounted) {
+    // Poll for new messages and typing status every 5 seconds, and presence
+    // every 30 (online status changes slowly). Polling pauses while the app is
+    // in the background and catches up once when it returns.
+    _poller = PollingTimer(
+      interval: const Duration(seconds: 5),
+      onTick: () {
+        if (!mounted) return;
         _pollNewMessages();
-        _refreshPresence();
         _checkTypingStatus();
-      }
-    });
+        if (_pollTicks++ % 6 == 0) _refreshPresence();
+      },
+    )..start();
   }
 
   Future<void> _refreshPresence() async {
