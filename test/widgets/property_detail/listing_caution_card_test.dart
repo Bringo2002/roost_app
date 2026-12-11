@@ -52,7 +52,8 @@ void main() {
 
       final size = tester.getSize(find.byType(TextButton));
       expect(size.height, greaterThanOrEqualTo(44));
-      expect(size.width, tester.getSize(find.byType(ListingCautionCard)).width - 32);
+      // The card pads its content by 16 and draws a 1px border on each side.
+      expect(size.width, tester.getSize(find.byType(ListingCautionCard)).width - 2 * (16 + 1));
     });
 
     testWidgets('is a button whose name says what it opens', (tester) async {
