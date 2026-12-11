@@ -109,8 +109,7 @@ class CountryService {
   String formatPrice(num amount) {
     final symbol = _current.currencySymbol;
     final separator = (symbol.length > 1 && !symbol.endsWith(' ')) ? ' ' : '';
-    final numberPart = NumberFormat('#,##0', _current.locale).format(amount);
-    return '$symbol$separator$numberPart';
+    return '$symbol$separator${formatNumber(amount)}';
   }
 
   /// Format price with a period suffix, e.g. "KES 25,000/mo"
@@ -120,7 +119,13 @@ class CountryService {
 
   /// Format just the number (no symbol), locale-aware.
   String formatNumber(num amount) {
-    final formatter = NumberFormat('#,##0', _current.locale);
+    // The locale's own grouping, no decimals. A fixed '#,##0' pattern would
+    // force groups of three everywhere, so India would read 1,250,000 instead
+    // of 12,50,000.
+    final formatter = NumberFormat.decimalPatternDigits(
+      locale: _current.locale,
+      decimalDigits: 0,
+    );
     return formatter.format(amount);
   }
 

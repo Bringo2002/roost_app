@@ -7,6 +7,7 @@ import 'package:roost_app/models/country_config.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/widgets/property_detail/fair_price_indicator.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Property _property({double? average = 50000, int? sampleSize = 12, double? percentDiff = -20}) {
   return Property(
@@ -205,15 +206,14 @@ void main() {
     });
 
     group('average rent follows the active country', () {
-      // CountryService is a singleton. setCountry() updates its in-memory
-      // state before it awaits SharedPreferences, which has no platform mock
-      // in a widget test and throws; that is irrelevant here and swallowed
-      // (same approach as country_config_test.dart).
-      Future<void> useCountry(CountryConfig country) async {
-        try {
-          await CountryService.instance.setCountry(country);
-        } catch (_) {}
-      }
+      // CountryService is a singleton and setCountry() also saves the choice to
+      // SharedPreferences. Without a mock that call goes to a platform plugin
+      // that a widget test does not have, and on some machines it never
+      // returns, so the test hangs until the 10 minute timeout.
+      setUp(() => SharedPreferences.setMockInitialValues({}));
+
+      Future<void> useCountry(CountryConfig country) =>
+          CountryService.instance.setCountry(country);
 
       Future<void> expectSnackbar(WidgetTester tester, String text, {double average = 50000}) async {
         await tester.pumpWidget(
