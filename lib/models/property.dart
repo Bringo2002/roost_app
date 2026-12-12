@@ -652,6 +652,9 @@ class Property {
 
   // ─── Management Role Getters ───────────────────────────────────────────────
 
+  /// Whether the listing has a video tour; a blank URL counts as none.
+  bool get hasVideo => videoUrl != null && videoUrl!.trim().isNotEmpty;
+
   bool get isDirectLandlord => managerRole == 'LANDLORD';
   bool get isCaretaker => managerRole == 'CARETAKER';
   bool get isAgent => managerRole == 'AGENT';

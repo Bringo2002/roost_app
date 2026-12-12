@@ -7,6 +7,7 @@ import 'package:roost_app/pages/search/property_detail_page.dart';
 import 'package:roost_app/pages/search/in_app_map_page.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/property/property_image.dart';
+import 'package:roost_app/widgets/property/video_badge.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/l10n/property_labels.dart';
@@ -365,6 +366,8 @@ class _PropertyCardState extends State<PropertyCard> {
                   // (top-right). Same monochrome caution language as
                   // the detail page: a firmer border and a warning icon,
                   // no red.
+                  // Bottom-right: the corners above and the page dots are taken.
+                  if (property.hasVideo) const Positioned(bottom: 10, right: 10, child: VideoBadge()),
                   if (property.riskFlags.isNotEmpty)
                     Positioned(
                       bottom: 10,
