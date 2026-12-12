@@ -488,7 +488,9 @@ class AuthService {
       debugPrint('Secure storage read failed (corrupt entry?): $e');
       try {
         await _storage.delete(key: _tokenKey);
-      } catch (_) {}
+      } catch (deleteError) {
+        debugPrint('Could not clear the corrupt token entry: $deleteError');
+      }
       return null;
     }
     if (token == null || token.isEmpty) {

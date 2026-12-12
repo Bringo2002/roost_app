@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
-import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -105,7 +105,9 @@ class EncryptionService {
   static Future<void> registerKeyQuietly() async {
     try {
       await ensureInitialized();
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Chat key setup failed, will retry next launch: $e');
+    }
   }
 
   /// Clears the loaded keypair and caches so tests start from a clean slate.
@@ -206,7 +208,9 @@ class EncryptionService {
       final serverKey = me is Map ? me['publicKey'] as String? : null;
       if (serverKey != null && serverKey.isNotEmpty) return;
       await ApiService.put('/api/users/public-key', {'publicKey': publicKeyBase64});
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Could not register the chat key, will retry next launch: $e');
+    }
   }
 
   static Future<void> _writeKeyPair(
