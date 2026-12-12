@@ -851,12 +851,15 @@ class _LandlordVerificationHubPageState
           ),
           const SizedBox(width: 10),
           ElevatedButton(
-            onPressed: () async {
-              await Navigator.push(
+            onPressed: () {
+              Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const EndorsementPage()),
+                MaterialPageRoute(
+                  builder: (_) => EndorsementPage(
+                    onEndorsed: _fetchVerificationData,
+                  ),
+                ),
               );
-              _fetchVerificationData();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.landlordAccent,

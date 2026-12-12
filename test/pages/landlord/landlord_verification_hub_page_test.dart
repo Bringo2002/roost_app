@@ -211,4 +211,65 @@ void main() {
     // A local gpsVerified flip alone would leave this at 0/1.
     expect(find.text('1/1 Verified'), findsOneWidget);
   });
+
+  testWidgets('leaving the endorsement page unendorsed does not reload',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    var listingFetches = 0;
+    ApiService.client = MockClient((request) async {
+      listingFetches++;
+      return _json([_property(id: 1)]);
+    });
+
+    await tester.pumpWidget(wrap(const LandlordVerificationHubPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Endorse'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.arrow_back));
+    await tester.pumpAndSettle();
+
+    expect(listingFetches, 1);
+  });
+
+  testWidgets('an endorsement made from the hub reloads the listings',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    var listingFetches = 0;
+    final awaitingOwner = {
+      ..._property(id: 1),
+      'endorsementToken': 'tok-123',
+      'managerRole': 'CARETAKER',
+      'landlordEndorsed': false,
+    };
+    ApiService.client = MockClient((request) async {
+      if (request.url.path == '/api/properties/my-listings') {
+        listingFetches++;
+        return _json([_property(id: 1)]);
+      }
+      // GET loads the listing by its code; POST endorses it.
+      final endorsed = request.method == 'POST';
+      return _json({...awaitingOwner, 'landlordEndorsed': endorsed});
+    });
+    final nameField = find.widgetWithText(TextField, 'Your full name');
+    final phoneField = find.widgetWithText(TextField, 'Your phone number');
+
+    await tester.pumpWidget(wrap(const LandlordVerificationHubPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Endorse'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'tok-123');
+    await tester.tap(find.text('Verify'));
+    await tester.pumpAndSettle();
+    await tester.enterText(nameField, 'Jane Owner');
+    await tester.enterText(phoneField, '+254711000000');
+    await tester.pump();
+    await tester.tap(find.text('Approve & Endorse Listing'));
+    await tester.pumpAndSettle();
+
+    expect(listingFetches, 2);
+  });
 }
