@@ -432,7 +432,7 @@ class _PropertyCardState extends State<PropertyCard> {
                         Text(
                           l10n.propertyCardTakenBadge,
                           style: const TextStyle(
-                            color: AppColors.grey500,
+                            color: AppColors.textTertiary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -485,7 +485,7 @@ class _PropertyCardState extends State<PropertyCard> {
                         const SizedBox(width: 6),
                         Text(
                           '· ${widget.distanceLabel}',
-                          style: const TextStyle(color: AppColors.grey500, fontSize: 12, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: AppColors.textTertiary, fontSize: 12, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ],

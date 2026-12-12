@@ -88,7 +88,7 @@ class PropertyBottomBar extends StatelessWidget {
                           const SizedBox(height: 2),
                           Text(
                             depositText.isNotEmpty ? depositText : 'Per month',
-                            style: const TextStyle(color: AppColors.grey500, fontSize: 11, fontWeight: FontWeight.w500),
+                            style: const TextStyle(color: AppColors.textTertiary, fontSize: 11, fontWeight: FontWeight.w500),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

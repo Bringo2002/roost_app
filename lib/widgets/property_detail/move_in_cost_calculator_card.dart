@@ -144,7 +144,7 @@ ${l10n.moveInSummaryFooter}
                       Text(
                         l10n.moveInSubtitle,
                         style: const TextStyle(
-                          color: AppColors.grey500,
+                          color: AppColors.textTertiary,
                           fontSize: 11.5,
                         ),
                       ),
@@ -256,7 +256,7 @@ ${l10n.moveInSummaryFooter}
                       Text(
                         l10n.moveInBreakdownHeading.toUpperCase(),
                         style: const TextStyle(
-                          color: AppColors.grey500,
+                          color: AppColors.textTertiary,
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 1.2,
@@ -486,7 +486,7 @@ class _TotalPanel extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             suffix,
-            style: const TextStyle(color: AppColors.grey500, fontSize: 12),
+            style: const TextStyle(color: AppColors.textTertiary, fontSize: 12),
           ),
           const SizedBox(height: 10),
           Container(
@@ -503,7 +503,7 @@ class _TotalPanel extends StatelessWidget {
                 Text(
                   AppLocalizations.of(context)!.moveInExcludesElectricity,
                   style: const TextStyle(
-                    color: AppColors.grey500,
+                    color: AppColors.textTertiary,
                     fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
@@ -576,7 +576,7 @@ class _ExpenseRow extends StatelessWidget {
                       title,
                       style: TextStyle(
                         color: isDimmed
-                            ? AppColors.grey500
+                            ? AppColors.textTertiary
                             : AppColors.textPrimary,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
@@ -620,7 +620,7 @@ class _ExpenseRow extends StatelessWidget {
                   child: Text(
                     amount,
                     style: TextStyle(
-                      color: isDimmed ? AppColors.grey500 : AppColors.white,
+                      color: isDimmed ? AppColors.textTertiary : AppColors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
                     ),

@@ -895,7 +895,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         style: const TextStyle(color: AppColors.white, fontSize: 16),
         decoration: const InputDecoration(
           hintText: 'Search messages...',
-          hintStyle: TextStyle(color: AppColors.grey500),
+          hintStyle: TextStyle(color: AppColors.textTertiary),
           // Same fix as RoostSearchBar: the app-wide InputDecorationTheme
           // fills in enabledBorder/focusedBorder/filled whenever a field
           // doesn't set them itself -- `border: InputBorder.none` alone
@@ -1371,7 +1371,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                 },
                 decoration: InputDecoration(
                   hintText: 'Message...',
-                  hintStyle: const TextStyle(color: AppColors.grey500),
+                  hintStyle: const TextStyle(color: AppColors.textTertiary),
                   // `border` alone only covers the default/disabled case --
                   // the app-wide InputDecorationTheme defines its own
                   // enabledBorder/focusedBorder (radius 14, visible stroke),

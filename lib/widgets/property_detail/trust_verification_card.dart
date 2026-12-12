@@ -120,7 +120,7 @@ class TrustVerificationCard extends StatelessWidget {
                             Flexible(
                               child: Text(
                                 _responseTimeLabel(l10n),
-                                style: const TextStyle(color: AppColors.grey500, fontSize: 12),
+                                style: const TextStyle(color: AppColors.textTertiary, fontSize: 12),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

@@ -516,7 +516,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
               const SizedBox(height: 12),
               Text(
                 'Inspected on ${DateFormat('MMM d, yyyy – h:mm a').format(DateTime.now())}',
-                style: const TextStyle(color: AppColors.grey500, fontSize: 11),
+                style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
               ),
             ],
           ),
@@ -636,7 +636,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
         Text(
           title,
           style: const TextStyle(
-            color: AppColors.grey500,
+            color: AppColors.textTertiary,
             fontSize: 10.5,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
@@ -758,7 +758,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
   InputDecoration _meterDecoration(String label) {
     return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(color: AppColors.grey500, fontSize: 13),
+      labelStyle: const TextStyle(color: AppColors.textTertiary, fontSize: 13),
       filled: true,
       fillColor: AppColors.black,
       contentPadding: const EdgeInsets.all(14),
@@ -860,7 +860,7 @@ class _InspectionItemCard extends StatelessWidget {
                             Text(
                               c.label,
                               style: TextStyle(
-                                color: selected ? AppColors.white : AppColors.grey500,
+                                color: selected ? AppColors.white : AppColors.textTertiary,
                                 fontSize: 9,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -1036,7 +1036,7 @@ class _SummaryStat extends StatelessWidget {
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(color: AppColors.grey500, fontSize: 11),
+              style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
             ),
           ],
         ),
@@ -1117,7 +1117,7 @@ class _RoomSummaryCard extends StatelessWidget {
           AppColors.grey800,
           AppColors.grey300,
         ),
-      _ => ('All Good', AppColors.grey900, AppColors.grey500),
+      _ => ('All Good', AppColors.grey900, AppColors.textTertiary),
     };
 
     return Container(
@@ -1183,7 +1183,7 @@ class _SignatureRow extends StatelessWidget {
               ),
               Text(
                 signed ? 'Signed · tap to redo' : 'Tap to sign',
-                style: TextStyle(color: signed ? AppColors.grey400 : AppColors.grey500, fontSize: 11.5),
+                style: TextStyle(color: signed ? AppColors.grey400 : AppColors.textTertiary, fontSize: 11.5),
               ),
             ],
           ),

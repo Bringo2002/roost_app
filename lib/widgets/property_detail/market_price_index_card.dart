@@ -326,7 +326,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
             child: Text(
               l10n.marketPriceValueDrivers.toUpperCase(),
               style: const TextStyle(
-                color: AppColors.grey500,
+                color: AppColors.textTertiary,
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1,
@@ -352,7 +352,7 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
         Text(
           l10n.marketPricePosition.toUpperCase(),
           style: const TextStyle(
-            color: AppColors.grey500,
+            color: AppColors.textTertiary,
             fontSize: 11,
             fontWeight: FontWeight.bold,
             letterSpacing: 1,
@@ -547,7 +547,7 @@ class _DriverRow extends StatelessWidget {
             Text(
               driver.impact,
               style: TextStyle(
-                color: driver.isPositive ? AppColors.white : AppColors.grey500,
+                color: driver.isPositive ? AppColors.white : AppColors.textTertiary,
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),

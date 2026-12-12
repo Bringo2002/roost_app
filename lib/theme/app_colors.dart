@@ -33,6 +33,10 @@ class AppColors {
   static const Color grey200 = Color(0xFFE0E0E0);
   static const Color grey300 = Color(0xFFBDBDBD);
   static const Color grey400 = Color(0xFF9E9E9E);
+  /// Between [grey400] and [grey500]: the lightest grey that still reads as
+  /// quieter than [textSecondary], and 5.04:1 against [surfaceRaised] (WCAG AA
+  /// asks for 4.5:1; [grey500] is 3.78:1 there).
+  static const Color grey450 = Color(0xFF8A8A8A);
   static const Color grey500 = Color(0xFF757575);
   static const Color grey600 = Color(0xFF616161);
   static const Color grey700 = Color(0xFF424242);
@@ -42,7 +46,7 @@ class AppColors {
   // Text
   static const Color textPrimary = white;
   static const Color textSecondary = grey300;
-  static const Color textTertiary = grey500;
+  static const Color textTertiary = grey450;
 
   // Borders / dividers
   static const Color border = grey700;
