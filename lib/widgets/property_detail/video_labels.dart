@@ -12,4 +12,6 @@ abstract final class VideoLabels {
   static const String replay = 'Replay video';
   static const String fullScreen = 'Full screen';
   static const String progress = 'Video progress';
+  static const String badge = 'Video';
+  static const String badgeSemantics = 'Has a video tour';
 }

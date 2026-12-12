@@ -104,7 +104,7 @@ class _HeroMediaGalleryState extends State<HeroMediaGallery> {
       }
     }
     _photoUrls = urls;
-    _hasVideo = widget.property.videoUrl != null && widget.property.videoUrl!.isNotEmpty;
+    _hasVideo = widget.property.hasVideo;
   }
 
   // Keeps this gallery on the photo the full-screen viewer is showing, so that

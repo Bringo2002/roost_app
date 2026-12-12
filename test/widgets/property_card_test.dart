@@ -67,6 +67,7 @@ Property _property({
   String managerRole = 'LANDLORD',
   User? owner,
   String landlordPhone = '+254712345678',
+  String? videoUrl,
 }) {
   return Property(
     id: id,
@@ -86,6 +87,7 @@ Property _property({
     bathrooms: bathrooms,
     managerRole: managerRole,
     owner: owner,
+    videoUrl: videoUrl,
   );
 }
 
@@ -139,6 +141,21 @@ void main() {
     testWidgets('shows Worth checking badge when the property has risk flags', (tester) async {
       await tester.pumpWidget(_wrap(PropertyCard(property: _property(riskFlags: const ['unverified_photos']))));
       expect(find.text('Worth checking'), findsOneWidget);
+    });
+
+    testWidgets('shows a Video badge when the listing has a video tour', (tester) async {
+      await tester.pumpWidget(
+        _wrap(PropertyCard(property: _property(videoUrl: 'https://example.test/tour.mp4'))),
+      );
+      expect(find.text('Video'), findsOneWidget);
+    });
+
+    testWidgets('shows no Video badge without a video, or with a blank video URL', (tester) async {
+      await tester.pumpWidget(_wrap(PropertyCard(property: _property())));
+      expect(find.text('Video'), findsNothing);
+
+      await tester.pumpWidget(_wrap(PropertyCard(property: _property(videoUrl: '  '))));
+      expect(find.text('Video'), findsNothing);
     });
 
     testWidgets('pluralizes the bathroom count correctly', (tester) async {
@@ -313,6 +330,20 @@ void main() {
 
       await tester.pumpWidget(_wrap(PropertyCard(property: _property(title: 'Riverside Studio'))));
       expect(find.bySemanticsLabel(RegExp('Riverside Studio')), findsOneWidget);
+
+      handle.dispose();
+    });
+  });
+
+  group('PropertyCard video badge accessibility', () {
+    testWidgets('the card says it has a video tour, rather than a bare "Video"', (tester) async {
+      final handle = tester.ensureSemantics();
+
+      await tester.pumpWidget(
+        _wrap(PropertyCard(property: _property(title: 'Riverside Studio', videoUrl: 'https://example.test/tour.mp4'))),
+      );
+
+      expect(find.bySemanticsLabel(RegExp('Has a video tour')), findsOneWidget);
 
       handle.dispose();
     });
