@@ -99,19 +99,6 @@ void main() {
       ]);
     });
 
-    test('the For You tab is reported as its own source', () async {
-      final service = build();
-
-      service.track(1, ListingEventType.impression,
-          source: ListingEventSource.homeForYou);
-      service.track(1, ListingEventType.impression,
-          source: ListingEventSource.homeNearby);
-      await service.flush();
-
-      expect(eventsOf(bodies.single).map((e) => e['source']),
-          ['HOME_FOR_YOU', 'HOME_NEARBY']);
-    });
-
     test('the same listing seen in two feeds is one impression per feed', () async {
       final service = build();
 

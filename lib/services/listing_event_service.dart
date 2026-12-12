@@ -22,12 +22,8 @@ enum ListingEventType {
 /// The feed surface that showed a listing. [wireName] is the exact enum
 /// name `POST /api/events/listings` expects in an item's `source`.
 enum ListingEventSource {
-  /// The home feed's Nearby tab (distance-sorted when location is known, else newest).
+  /// The home feed (distance-sorted when location is known, else newest).
   homeNearby('HOME_NEARBY'),
-
-  /// The home feed's For You tab, ranked by the areas the user's activity
-  /// points at.
-  homeForYou('HOME_FOR_YOU'),
 
   /// Search results in the default order.
   search('SEARCH'),
