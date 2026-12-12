@@ -164,7 +164,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   Future<void> _refreshPresence() async {
     final updated = await ChatService.getUserProfile(widget.partner.id);
     if (updated != null && mounted) {
-      setState(() => _livePartner = updated);
+      setState(() => _livePartner = _livePartner.updatedFromProfile(updated));
     }
   }
 
@@ -506,8 +506,8 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Clear this chat?', style: TextStyle(color: Colors.white, fontSize: 18)),
         content: Text(
-          'This removes all messages with ${widget.partner.name} from your view only. '
-          '${widget.partner.name} will still see their full history.',
+          'This removes all messages with ${_livePartner.name} from your view only. '
+          '${_livePartner.name} will still see their full history.',
           style: const TextStyle(color: Colors.grey, fontSize: 14),
         ),
         actions: [
@@ -545,7 +545,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Delete this chat?', style: TextStyle(color: Colors.white, fontSize: 18)),
         content: Text(
-          'This removes ${widget.partner.name} from your chat list. '
+          'This removes ${_livePartner.name} from your chat list. '
           'It\'ll reappear if they message you again.',
           style: const TextStyle(color: Colors.grey, fontSize: 14),
         ),
@@ -577,7 +577,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   Future<void> _openReportSheet() async {
     final sent = await ReportUserSheet.show(
       context,
-      userName: widget.partner.name,
+      userName: _livePartner.name,
       onSubmit: (reason, note) => UserSafetyService.report(widget.partner.id, reason, note: note),
     );
     if (!mounted || sent != true) return;
@@ -587,7 +587,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   }
 
   Future<void> _confirmBlock() async {
-    if (!await confirmBlockUser(context, widget.partner.name)) return;
+    if (!await confirmBlockUser(context, _livePartner.name)) return;
     if (!mounted) return;
 
     try {
@@ -604,7 +604,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.pop(context); // back to the chat list, which reloads
     messenger.showSnackBar(
-      SnackBar(content: Text('${widget.partner.name} blocked')),
+      SnackBar(content: Text('${_livePartner.name} blocked')),
     );
   }
 
@@ -1113,7 +1113,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
             const SizedBox(height: 12),
             Text('No messages yet', style: AppTextStyles.title.copyWith(fontSize: 15)),
             const SizedBox(height: 4),
-            Text('Say hi to ${widget.partner.name}', style: AppTextStyles.meta),
+            Text('Say hi to ${_livePartner.name}', style: AppTextStyles.meta),
           ],
         ),
       );

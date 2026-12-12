@@ -41,6 +41,24 @@ class User {
     return DateTime.now().difference(lastActiveAt!) < const Duration(seconds: 45);
   }
 
+  /// This user refreshed with what a public profile carries: name, role,
+  /// avatar and last-active time.
+  ///
+  /// A public profile has no phone or email, so those stay as they were
+  /// rather than being wiped by the refresh.
+  User updatedFromProfile(User profile) {
+    return User(
+      id: id,
+      name: profile.name,
+      email: email,
+      role: profile.role,
+      phone: phone,
+      avatarUrl: profile.avatarUrl,
+      lastActiveAt: profile.lastActiveAt,
+      responseTime: responseTime,
+    );
+  }
+
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: (json['id'] as num?)?.toInt() ?? 0,
