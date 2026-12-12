@@ -18,9 +18,11 @@ import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/theme/app_theme.dart';
 import 'package:roost_app/utils/chat_notification.dart';
 import 'package:roost_app/utils/chat_send_error.dart';
+import 'package:roost_app/utils/pending_send_queue.dart';
 import 'package:roost_app/utils/presence_formatter.dart';
 import 'package:roost_app/widgets/chat/block_user_dialog.dart';
 import 'package:roost_app/widgets/chat/message_bubble.dart';
+import 'package:roost_app/widgets/chat/pending_message_bubble.dart';
 import 'package:roost_app/widgets/chat/report_user_sheet.dart';
 import 'package:intl/intl.dart';
 
@@ -49,6 +51,18 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
 
   PlatformFile? _pendingFile;
   bool _sending = false;
+
+  /// Plain-text messages waiting for the server. Shown after the confirmed
+  /// messages so a send feels instant and a failed one is never lost.
+  late final PendingSendQueue _pendingQueue = PendingSendQueue(
+    send: (p) => ChatService.sendMessage(
+      widget.partner.id,
+      p.text,
+      replyToMessageId: p.replyToMessageId,
+    ),
+    onSent: _onPendingSent,
+    errorText: chatSendErrorMessage,
+  )..addListener(_onPendingChanged);
 
   // Telegram Messaging features
   Message? _replyToMessage;
@@ -98,6 +112,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     _scrollController.dispose();
     _searchController.dispose();
     _poller?.stop();
+    _pendingQueue.dispose();
     _recordTimer?.cancel();
     _audioRecorder.dispose();
     super.dispose();
@@ -345,6 +360,21 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     }
   }
 
+  void _onPendingChanged() {
+    if (mounted) setState(() {});
+  }
+
+  /// Adds the server-confirmed message unless the poll already delivered it.
+  void _onPendingSent(Message message) {
+    if (!mounted) return;
+    setState(() {
+      if (!_messages.any((m) => m.id == message.id)) {
+        _messages.add(message);
+      }
+    });
+    _scrollToBottom();
+  }
+
   Future<void> _sendMessage() async {
     final text = _messageController.text.trim();
     final file = _pendingFile;
@@ -352,6 +382,17 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     final editMsg = _editMessage;
 
     if (text.isEmpty && file == null) return;
+
+    // Plain text goes through the queue: the composer clears at once and a
+    // failure keeps the text for a retry.
+    if (file == null && editMsg == null) {
+      _pendingQueue.add(text, replyToMessageId: replyId);
+      setState(() => _replyToMessage = null);
+      _messageController.clear();
+      _scrollToBottom();
+      return;
+    }
+
     if (_sending) return;
 
     setState(() {
@@ -379,30 +420,18 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           });
         }
       } else {
-        Message? newMessage;
-        if (file != null) {
-          newMessage = await ChatService.sendAttachment(
-            widget.partner.id,
-            fileName: file.name,
-            mimeType: _guessMimeType(file.extension),
-            fileBytes: Uint8List.fromList(file.bytes!),
-            caption: text.isEmpty ? null : text,
-            replyToMessageId: replyId,
-          );
-        } else {
-          newMessage = await ChatService.sendMessage(
-            widget.partner.id,
-            text,
-            replyToMessageId: replyId,
-          );
-        }
+        final newMessage = await ChatService.sendAttachment(
+          widget.partner.id,
+          fileName: file!.name,
+          mimeType: _guessMimeType(file.extension),
+          fileBytes: Uint8List.fromList(file.bytes!),
+          caption: text.isEmpty ? null : text,
+          replyToMessageId: replyId,
+        );
 
         if (!mounted) return;
         if (newMessage != null) {
-          setState(() {
-            _messages.add(newMessage!);
-          });
-          _scrollToBottom();
+          _onPendingSent(newMessage);
         }
       }
     } catch (e) {
@@ -1073,7 +1102,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
       );
     }
 
-    if (_messages.isEmpty) {
+    final pending = _searchQuery.isEmpty ? _pendingQueue.items : const <PendingMessage>[];
+
+    if (_messages.isEmpty && pending.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1092,7 +1123,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         ? _messages
         : _messages.where((m) => m.content.toLowerCase().contains(_searchQuery.toLowerCase())).toList();
 
-    if (displayMessages.isEmpty) {
+    if (displayMessages.isEmpty && pending.isEmpty) {
       return const Center(
         child: Text('No matching messages found', style: TextStyle(color: AppColors.textSecondary)),
       );
@@ -1101,7 +1132,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     return ListView.builder(
       controller: _scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      itemCount: displayMessages.length + (_isLoadingMore && _searchQuery.isEmpty ? 1 : 0),
+      itemCount: displayMessages.length +
+          pending.length +
+          (_isLoadingMore && _searchQuery.isEmpty ? 1 : 0),
       itemBuilder: (context, index) {
         if (_isLoadingMore && _searchQuery.isEmpty && index == 0) {
           return const Padding(
@@ -1116,6 +1149,15 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
           );
         }
         final messageIndex = _isLoadingMore && _searchQuery.isEmpty ? index - 1 : index;
+        if (messageIndex >= displayMessages.length) {
+          final item = pending[messageIndex - displayMessages.length];
+          return PendingMessageBubble(
+            key: ValueKey('pending-${item.localId}'),
+            message: item,
+            onRetry: () => _pendingQueue.retry(item.localId),
+            onDiscard: () => _pendingQueue.discard(item.localId),
+          );
+        }
         final message = displayMessages[messageIndex];
         final isMe = message.sender.email == _currentUserEmail;
         final replyMsg = _findMessageById(message.replyToMessageId);
