@@ -533,16 +533,16 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       await launchUrl(whatsappUri, mode: LaunchMode.externalApplication);
     } else {
       if (mounted) {
-        final result = await Navigator.push<Property>(
+        Navigator.push(
           context,
           MaterialPageRoute(
             builder: (_) => EndorsementPage(
               initialToken: token,
               property: property,
+              onEndorsed: _loadListings,
             ),
           ),
         );
-        if (result != null) _loadListings();
       }
     }
   }

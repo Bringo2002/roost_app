@@ -505,4 +505,42 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('endorsing from the share fallback reloads the listings',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    var listingFetches = 0;
+    final caretakerListing = {
+      ..._item(id: 1),
+      'managerRole': 'CARETAKER',
+      'endorsementToken': 'tok-123',
+    };
+    ApiService.client = MockClient((request) async {
+      if (request.url.path == '/api/v2/properties/my-listings') {
+        listingFetches++;
+        return _json(_page(items: [caretakerListing], total: 1, available: 1));
+      }
+      return _json({
+        ..._fullProperty(id: 1),
+        'managerRole': 'CARETAKER',
+        'landlordEndorsed': true,
+      });
+    });
+    final nameField = find.widgetWithText(TextField, 'Your full name');
+    final phoneField = find.widgetWithText(TextField, 'Your phone number');
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Send Link'));
+    await tester.pumpAndSettle();
+    await tester.enterText(nameField, 'Jane Owner');
+    await tester.enterText(phoneField, '+254711000000');
+    await tester.pump();
+    await tester.tap(find.text('Approve & Endorse Listing'));
+    await tester.pumpAndSettle();
+
+    expect(listingFetches, 2);
+  });
 }

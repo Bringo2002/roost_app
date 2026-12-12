@@ -160,7 +160,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context, _property),
+          onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Landlord Endorsement',
