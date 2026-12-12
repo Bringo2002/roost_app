@@ -7,6 +7,15 @@ import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 
+/// How far the action labels follow the system text size.
+///
+/// The bar is pinned to the bottom of the screen and its buttons are a fixed
+/// 48px tall, so a label that grew without limit would push the buttons off
+/// the side of a phone (at 3x, "Chat with host" alone is wider than the
+/// screen). Up to this scale the labels still grow with the user's setting;
+/// beyond it the price, which can shrink to fit, takes up the slack.
+const _kMaxActionLabelScale = 1.3;
+
 class PropertyBottomBar extends StatelessWidget {
   const PropertyBottomBar({
     super.key,
@@ -130,9 +139,12 @@ class PropertyBottomBar extends StatelessWidget {
                           children: [
                             const Icon(Icons.chat_bubble_outline, size: 17, color: AppColors.black),
                             const SizedBox(width: 6),
-                            Text(
-                              l10n.propertyDetailChatWithHost,
-                              style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
+                            MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: _kMaxActionLabelScale,
+                              child: Text(
+                                l10n.propertyDetailChatWithHost,
+                                style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
+                              ),
                             ),
                           ],
                         ),
@@ -167,9 +179,12 @@ class PropertyBottomBar extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         alignment: Alignment.center,
-                        child: Text(
-                          l10n.applyTitle,
-                          style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
+                        child: MediaQuery.withClampedTextScaling(
+                          maxScaleFactor: _kMaxActionLabelScale,
+                          child: Text(
+                            l10n.applyTitle,
+                            style: const TextStyle(color: AppColors.black, fontWeight: FontWeight.bold, fontSize: 13.5),
+                          ),
                         ),
                       ),
                     ),
