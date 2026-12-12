@@ -13,9 +13,7 @@ class MessageReaction {
   factory MessageReaction.fromJson(Map<String, dynamic> json) {
     return MessageReaction(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      user: json['user'] != null
-          ? User.fromJson(json['user'])
-          : User(id: 0, name: 'Unknown', email: '', role: ''),
+      user: User.fromJson(json['user'] as Map<String, dynamic>),
       emoji: json['emoji'] ?? '',
     );
   }
@@ -91,8 +89,8 @@ class Message {
   factory Message.fromJson(Map<String, dynamic> json) {
     return Message(
       id: (json['id'] as num?)?.toInt() ?? 0,
-      sender: json['sender'] != null ? User.fromJson(json['sender']) : User(id: 0, name: 'Unknown', email: '', role: ''),
-      recipient: json['recipient'] != null ? User.fromJson(json['recipient']) : User(id: 0, name: 'Unknown', email: '', role: ''),
+      sender: User.fromJson(json['sender'] as Map<String, dynamic>),
+      recipient: User.fromJson(json['recipient'] as Map<String, dynamic>),
       content: json['content'] ?? '',
       nonce: json['nonce'],
       timestamp: json['timestamp'] != null

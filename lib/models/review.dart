@@ -22,9 +22,7 @@ class Review {
     return Review(
       id: (json['id'] as num?)?.toInt() ?? 0,
       propertyId: (json['propertyId'] as num?)?.toInt() ?? 0,
-      reviewer: json['reviewer'] != null 
-          ? User.fromJson(json['reviewer']) 
-          : User(id: 0, name: 'Unknown', email: '', role: ''),
+      reviewer: User.fromJson(json['reviewer'] as Map<String, dynamic>),
       rating: (json['rating'] as num?)?.toInt() ?? 0,
       comment: json['comment'] ?? '',
       createdAt: parseServerDateTime(json['createdAt'] as String?) ?? DateTime.now(),
