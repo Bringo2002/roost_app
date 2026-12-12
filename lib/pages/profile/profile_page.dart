@@ -504,7 +504,7 @@ class _ProfilePageState extends State<ProfilePage> {
                             const SizedBox(height: 2),
                             Text(
                               email,
-                              style: TextStyle(color: AppColors.grey500, fontSize: 12),
+                              style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -545,7 +545,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         title: const Text('View Public Profile', style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w600)),
                         subtitle: Text(
                           isLandlord ? 'Preview how tenants view your trust badges & listings' : 'Preview your user profile',
-                          style: TextStyle(color: AppColors.grey500, fontSize: 12),
+                          style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
                         ),
                         trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                         onTap: _openPublicProfile,

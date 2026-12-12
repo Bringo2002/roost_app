@@ -588,7 +588,7 @@ class _PublicHostProfilePageState extends State<PublicHostProfilePage> {
           const SizedBox(height: 2),
           Text(
             label,
-            style: TextStyle(color: AppColors.grey500, fontSize: 10),
+            style: TextStyle(color: AppColors.textTertiary, fontSize: 10),
             textAlign: TextAlign.center,
           ),
         ],

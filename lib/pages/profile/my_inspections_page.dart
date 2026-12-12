@@ -245,7 +245,7 @@ class _MyInspectionsPageState extends State<MyInspectionsPage> {
                     completed
                         ? 'Completed ${DateFormat('MMM d, yyyy').format(inspection.completedAt!)}'
                         : 'In progress · started ${DateFormat('MMM d, yyyy').format(inspection.createdAt)}',
-                    style: TextStyle(color: AppColors.grey500, fontSize: 12),
+                    style: TextStyle(color: AppColors.textTertiary, fontSize: 12),
                   ),
                 ],
               ),

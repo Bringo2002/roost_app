@@ -2,7 +2,50 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roost_app/theme/app_colors.dart';
 
+/// WCAG 2.x contrast ratio between two colours, from 1:1 to 21:1.
+double _contrast(Color a, Color b) {
+  final la = a.computeLuminance();
+  final lb = b.computeLuminance();
+  final lighter = la > lb ? la : lb;
+  final darker = la > lb ? lb : la;
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 void main() {
+  group('AppColors tertiary text', () {
+    // Small secondary text (captions, hints, timestamps) is set in this
+    // colour on the app's dark surfaces. WCAG AA asks for 4.5:1 for text.
+    const surfaces = <String, Color>{
+      'background': AppColors.background,
+      'surface': AppColors.surface,
+      'surfaceRaised': AppColors.surfaceRaised,
+      'surfaceContainer': AppColors.surfaceContainer,
+      'grey900': AppColors.grey900,
+    };
+
+    for (final entry in surfaces.entries) {
+      test('is readable on ${entry.key}', () {
+        expect(_contrast(AppColors.textTertiary, entry.value), greaterThanOrEqualTo(4.5));
+      });
+    }
+
+    test('is the value the contrast above was checked at', () {
+      expect(AppColors.textTertiary, const Color(0xFF8A8A8A));
+    });
+
+    test('stays clearly quieter than secondary text', () {
+      expect(
+        AppColors.textTertiary.computeLuminance(),
+        lessThan(AppColors.textSecondary.computeLuminance()),
+      );
+      // Far enough apart to read as a separate level, not a near-duplicate.
+      expect(
+        _contrast(AppColors.textSecondary, AppColors.textTertiary),
+        greaterThan(1.5),
+      );
+    });
+  });
+
   group('AppColors neutral container ramp', () {
     // Exact-value locks: these tokens replaced raw literals across the app
     // as a no-visual-change refactor, so a silent shift would be a visible

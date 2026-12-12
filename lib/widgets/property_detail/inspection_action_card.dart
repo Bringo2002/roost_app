@@ -58,7 +58,7 @@ class InspectionActionCard extends StatelessWidget {
                     Text(
                       'Digital deposit protection report',
                       style: TextStyle(
-                        color: AppColors.grey500,
+                        color: AppColors.textTertiary,
                         fontSize: 11.5,
                       ),
                     ),

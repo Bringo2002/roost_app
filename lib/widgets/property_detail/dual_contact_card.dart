@@ -38,7 +38,7 @@ class DualContactCard extends StatelessWidget {
         children: [
           const Text('Property Contacts', style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.bold, fontSize: 14)),
           const SizedBox(height: 4),
-          const Text('Both contacts are shown for your trust and convenience', style: TextStyle(color: AppColors.grey500, fontSize: 11)),
+          const Text('Both contacts are shown for your trust and convenience', style: TextStyle(color: AppColors.textTertiary, fontSize: 11)),
           const SizedBox(height: 16),
           _ContactRow(
             roleLabel: property.isCaretaker ? 'On-site Caretaker' : 'Authorized Agent',
@@ -119,12 +119,12 @@ class _ContactRow extends StatelessWidget {
               const SizedBox(height: 3),
               Row(
                 children: [
-                  Text(roleLabel, style: const TextStyle(color: AppColors.grey500, fontSize: 11)),
+                  Text(roleLabel, style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
                   if (livesOnSite) ...[
                     const SizedBox(width: 6),
                     const Icon(Icons.location_on, color: AppColors.grey600, size: 11),
                     const SizedBox(width: 2),
-                    const Text('Lives on-site', style: TextStyle(color: AppColors.grey500, fontSize: 10)),
+                    const Text('Lives on-site', style: TextStyle(color: AppColors.textTertiary, fontSize: 10)),
                   ],
                 ],
               ),

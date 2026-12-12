@@ -589,7 +589,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
             child: TextButton.icon(
               onPressed: () => ReportSheet.show(context, _controller),
               icon: const Icon(Icons.flag_outlined, color: AppColors.grey500, size: 16),
-              label: Text(l10n.propertyDetailReportListing, style: const TextStyle(color: AppColors.grey500, fontSize: 13)),
+              label: Text(l10n.propertyDetailReportListing, style: const TextStyle(color: AppColors.textTertiary, fontSize: 13)),
             ),
           ),
         ],
