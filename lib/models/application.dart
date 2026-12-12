@@ -1,11 +1,12 @@
-import 'package:roost_app/models/user.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/utils/server_time.dart';
 
+/// A rental application as the server returns it to the applicant.
+///
+/// The response carries no applicant: the caller is the applicant.
 class Application {
   final int id;
   final Property property;
-  final User applicant;
   final String fullName;
   final String nationalId;
   final String employmentStatus;
@@ -16,7 +17,6 @@ class Application {
   Application({
     required this.id,
     required this.property,
-    required this.applicant,
     required this.fullName,
     required this.nationalId,
     required this.employmentStatus,
@@ -31,9 +31,6 @@ class Application {
       property: json['property'] != null 
           ? Property.fromJson(json['property']) 
           : Property(title: '', description: '', location: '', price: 0.0, bedrooms: 1, type: '', landlordPhone: '', available: false),
-      applicant: json['applicant'] != null 
-          ? User.fromJson(json['applicant']) 
-          : User(id: 0, name: 'Unknown', email: '', role: ''),
       fullName: json['fullName'] ?? '',
       nationalId: json['nationalId'] ?? '',
       employmentStatus: json['employmentStatus'] ?? '',
