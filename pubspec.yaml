@@ -23,10 +23,10 @@ dependencies:
   share_plus: ^10.1.4
   signature: ^5.5.0
   image_picker: ^1.1.2
-  firebase_core: ^4.0.0
-  firebase_messaging: ^16.0.0
-  firebase_auth: ^6.0.0
-  firebase_crashlytics: ^5.4.1
+  firebase_core: 4.13.0
+  firebase_messaging: 16.5.0
+  firebase_auth: 6.5.7
+  firebase_crashlytics: 5.2.7
   google_sign_in: ^7.0.0
   shared_preferences: ^2.5.5
   jwt_decoder: ^2.0.1
