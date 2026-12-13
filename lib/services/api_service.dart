@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:roost_app/config.dart';
 import 'package:roost_app/models/publication_violation.dart';
 import 'package:roost_app/models/presigned_upload.dart';
+import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/auth_service.dart';
 
 class ApiException implements Exception {
@@ -73,9 +74,12 @@ class ApiService {
   ///
   /// [handle] turns a response into the caller's result and throws on
   /// failure; it defaults to [_handleResponse] (JSON). [timeout] is longer
-  /// for callers that move a large body.
+  /// for callers that move a large body. [method] and [endpoint] name the call
+  /// in crash reports; see [ApiErrorReporting] for what is and is not reported.
   static Future<dynamic> _safeRequest(
     Future<http.Response> Function() request, {
+    required String method,
+    required String endpoint,
     dynamic Function(http.Response) handle = _handleResponse,
     Duration timeout = _timeoutDuration,
   }) async {
@@ -90,12 +94,19 @@ class ApiService {
       }
       return handle(response);
     } on SocketException {
+      ApiErrorReporting.noteConnectivityProblem(method, endpoint, 'offline');
       throw ApiException('No internet connection');
     } on TimeoutException {
+      ApiErrorReporting.noteConnectivityProblem(method, endpoint, 'timeout');
       throw ApiException('Request timed out. Please try again.');
-    } catch (e) {
-      if (e is ApiException) rethrow;
+    } catch (e, stack) {
+      if (e is ApiException) {
+        ApiErrorReporting.reportServerError(
+            method, endpoint, e.statusCode, stack);
+        rethrow;
+      }
       debugPrint('ApiService unexpected error: $e');
+      ApiErrorReporting.reportUnexpected(method, endpoint, e, stack);
       throw ApiException('Something went wrong. Please try again.');
     }
   }
@@ -105,7 +116,7 @@ class ApiService {
       final headers = await _getHeaders();
       return client.get(Uri.parse('${AppConfig.baseUrl}$endpoint'),
           headers: headers);
-    });
+    }, method: 'GET', endpoint: endpoint);
   }
 
   /// GETs a binary response, such as a stored document, with the signed-in
@@ -120,6 +131,8 @@ class ApiService {
         return client.get(Uri.parse('${AppConfig.baseUrl}$endpoint'),
             headers: headers);
       },
+      method: 'GET',
+      endpoint: endpoint,
       timeout: const Duration(seconds: 30),
       handle: (response) {
         if (response.statusCode >= 200 && response.statusCode < 300) {
@@ -140,7 +153,7 @@ class ApiService {
         headers: headers,
         body: body != null ? jsonEncode(body) : null,
       );
-    });
+    }, method: 'POST', endpoint: endpoint);
   }
 
   static Future<dynamic> put(String endpoint, Map<String, dynamic> body) async {
@@ -151,7 +164,7 @@ class ApiService {
         headers: headers,
         body: jsonEncode(body),
       );
-    });
+    }, method: 'PUT', endpoint: endpoint);
   }
 
   static Future<dynamic> patch(
@@ -163,7 +176,7 @@ class ApiService {
         headers: headers,
         body: jsonEncode(body),
       );
-    });
+    }, method: 'PATCH', endpoint: endpoint);
   }
 
   static Future<dynamic> delete(String endpoint) async {
@@ -171,7 +184,7 @@ class ApiService {
       final headers = await _getHeaders();
       return client.delete(Uri.parse('${AppConfig.baseUrl}$endpoint'),
           headers: headers);
-    });
+    }, method: 'DELETE', endpoint: endpoint);
   }
 
   // ── Presigned upload helpers ─────────────────────────────────────────
