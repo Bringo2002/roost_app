@@ -32,7 +32,7 @@ void main() {
       expect(property.totalInitialMoveInCost, equals(45000 + (45000 * 2) + 1500 + 500 + 2500));
     });
 
-    test('parses snake_case utility fields from backend API', () {
+    test('reads the camelCase utility fields the backend sends', () {
       final json = {
         'title': 'Modern 2BR',
         'description': 'Spacious unit',
@@ -42,11 +42,11 @@ void main() {
         'type': 'RENTAL',
         'landlordPhone': '+254712345678',
         'available': true,
-        'water_fee': 2000.0,
-        'garbage_fee': 600.0,
-        'service_charge': 3500.0,
-        'deposit_months': 1,
-        'electricity_type': 'postpaid',
+        'waterFee': 2000.0,
+        'garbageFee': 600.0,
+        'serviceCharge': 3500.0,
+        'depositMonths': 1,
+        'electricityType': 'postpaid',
       };
 
       final property = Property.fromJson(json);
@@ -56,6 +56,30 @@ void main() {
       expect(property.serviceCharge, equals(3500.0));
       expect(property.depositMonths, equals(1));
       expect(property.electricityType, equals('postpaid'));
+    });
+
+    test('does not read snake_case keys, which the backend never sends', () {
+      final property = Property.fromJson({
+        'title': 'Modern 2BR',
+        'description': 'Spacious unit',
+        'location': 'Westlands, Nairobi',
+        'price': 75000.0,
+        'bedrooms': 2,
+        'type': 'RENTAL',
+        'landlordPhone': '+254712345678',
+        'available': true,
+        'water_fee': 2000.0,
+        'electricity_type': 'postpaid',
+        'lat': -1.288,
+        'lng': 36.818,
+        'image_urls': ['https://example.com/a.jpg'],
+      });
+
+      expect(property.waterFee, equals(0.0));
+      expect(property.electricityType, equals('tokens'));
+      expect(property.latitude, isNull);
+      expect(property.longitude, isNull);
+      expect(property.imageUrls, isEmpty);
     });
 
     test('parses numeric string values safely (with commas and decimals)', () {

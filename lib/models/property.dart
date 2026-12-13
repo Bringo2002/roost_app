@@ -413,59 +413,50 @@ class Property {
     return Property(
       id: _parseNumToInt(json['id']),
       title: json['title'] ?? '',
-      buildingName: json['buildingName']?.toString()
-          ?? json['building_name']?.toString()
-          ?? json['apartmentName']?.toString()
-          ?? json['apartment_name']?.toString()
-          ?? json['propertyName']?.toString()
-          ?? json['property_name']?.toString(),
+      buildingName: json['buildingName']?.toString(),
       description: json['description'] ?? '',
       location: json['location'] ?? '',
       price: _parseNumToDouble(json['price']),
       bedrooms: _parseNumToInt(json['bedrooms']),
       type: json['type'] ?? 'RENTAL',
-      landlordPhone: json['landlordPhone']?.toString() ?? json['landlord_phone']?.toString() ?? '',
-      landlordName: json['landlordName']?.toString() ?? json['landlord_name']?.toString(),
-      landlordId: json['landlordId']?.toString() ?? json['landlord_id']?.toString(),
+      landlordPhone: json['landlordPhone']?.toString() ?? '',
+      landlordName: json['landlordName']?.toString(),
+      landlordId: json['landlordId']?.toString(),
       available: json['available'] ?? true,
-      imageUrl: json['imageUrl']?.toString() ?? json['image_url']?.toString(),
+      imageUrl: json['imageUrl']?.toString(),
       verified: json['verified'] == true,
-      gpsVerified: json['gpsVerified'] == true || json['gps_verified'] == true,
-      documentVerified: json['documentVerified'] == true || json['document_verified'] == true,
-      communityVerified: json['communityVerified'] == true || json['community_verified'] == true,
+      gpsVerified: json['gpsVerified'] == true,
+      documentVerified: json['documentVerified'] == true,
+      communityVerified: json['communityVerified'] == true,
       verification: json['verification'] is Map
           ? PropertyVerification.fromJson(
               Map<String, dynamic>.from(json['verification'] as Map))
           : null,
       status: json['status'] ?? 'PUBLISHED',
-      latitude: json['latitude'] != null ? _parseNumToDouble(json['latitude']) : (json['lat'] != null ? _parseNumToDouble(json['lat']) : null),
-      longitude: json['longitude'] != null ? _parseNumToDouble(json['longitude']) : (json['lng'] != null ? _parseNumToDouble(json['lng']) : null),
+      latitude: json['latitude'] != null ? _parseNumToDouble(json['latitude']) : null,
+      longitude: json['longitude'] != null ? _parseNumToDouble(json['longitude']) : null,
       owner: json['owner'] is Map<String, dynamic> ? User.fromJson(json['owner']) : null,
       imageUrls: json['imageUrls'] is List
           ? (json['imageUrls'] as List).map((e) => e.toString()).toList()
-          : (json['image_urls'] is List
-              ? (json['image_urls'] as List).map((e) => e.toString()).toList()
-              : []),
+          : [],
       documentUrls: json['documentUrls'] is List
           ? (json['documentUrls'] as List).map((e) => e.toString()).toList()
-          : (json['document_urls'] is List
-              ? (json['document_urls'] as List).map((e) => e.toString()).toList()
-              : []),
+          : [],
       // Absent on slim list items and on listings cached before this field
       // existed; a present value of the wrong type is a contract break.
       documentCount: json['documentCount'] == null ? 0 : json['documentCount'] as int,
-      averageRating: _parseNumToDouble(json['averageRating'] ?? json['average_rating']),
-      reviewCount: _parseNumToInt(json['reviewCount'] ?? json['review_count']),
-      reportCount: _parseNumToInt(json['reportCount'] ?? json['report_count']),
-      videoUrl: json['videoUrl']?.toString() ?? json['video_url']?.toString(),
-      houseType: json['houseType']?.toString() ?? json['house_type']?.toString() ?? 'BEDSITTER',
+      averageRating: _parseNumToDouble(json['averageRating']),
+      reviewCount: _parseNumToInt(json['reviewCount']),
+      reportCount: _parseNumToInt(json['reportCount']),
+      videoUrl: json['videoUrl']?.toString(),
+      houseType: json['houseType']?.toString() ?? 'BEDSITTER',
       bathrooms: _parseNumToInt(json['bathrooms'], defaultValue: 1),
       furnished: json['furnished'] == true,
       parking: json['parking'] == true,
       water: json['water'] != false,
       wifi: json['wifi'] == true,
       security: json['security'] != false,
-      petFriendly: json['petFriendly'] == true || json['pet_friendly'] == true,
+      petFriendly: json['petFriendly'] == true,
       balcony: json['balcony'] == true,
       ac: json['ac'] == true,
       heating: json['heating'] == true,
@@ -480,52 +471,48 @@ class Property {
       storage: json['storage'] == true,
       pool: json['pool'] == true,
       gym: json['gym'] == true,
-      playArea: json['playArea'] == true || json['play_area'] == true,
+      playArea: json['playArea'] == true,
       cleaning: json['cleaning'] == true,
       garbage: json['garbage'] == true,
       wheelchair: json['wheelchair'] == true,
       solar: json['solar'] == true,
       generator: json['generator'] == true,
       deposit: json['deposit']?.toString(),
-      moveInDate: json['moveInDate']?.toString() ?? json['move_in_date']?.toString(),
-      viewCount: _parseNumToInt(json['viewCount'] ?? json['view_count']),
-      saveCount: _parseNumToInt(json['saveCount'] ?? json['save_count']),
-      listedAt: json['listedAt']?.toString() ?? json['listed_at']?.toString(),
-      lastConfirmedAt: json['lastConfirmedAt']?.toString() ?? json['last_confirmed_at']?.toString(),
+      moveInDate: json['moveInDate']?.toString(),
+      viewCount: _parseNumToInt(json['viewCount']),
+      saveCount: _parseNumToInt(json['saveCount']),
+      listedAt: json['listedAt']?.toString(),
+      lastConfirmedAt: json['lastConfirmedAt']?.toString(),
       country: json['country']?.toString() ?? 'KE',
-      nearbyFacilities: _parseNearbyFacilities(json['nearbyFacilities'] ?? json['nearby_facilities']),
+      nearbyFacilities: _parseNearbyFacilities(json['nearbyFacilities']),
       customAmenities: json['customAmenities'] is List
           ? (json['customAmenities'] as List).map((e) => e.toString()).toList()
-          : (json['custom_amenities'] is List
-              ? (json['custom_amenities'] as List).map((e) => e.toString()).toList()
-              : []),
+          : [],
       riskFlags: json['riskFlags'] is List
           ? (json['riskFlags'] as List).map((e) => e.toString()).toList()
-          : (json['risk_flags'] is List
-              ? (json['risk_flags'] as List).map((e) => e.toString()).toList()
-              : []),
-      priceComparisonAverage: json['priceComparisonAverage'] != null || json['price_comparison_average'] != null
-          ? _parseNumToDouble(json['priceComparisonAverage'] ?? json['price_comparison_average'])
+          : [],
+      priceComparisonAverage: json['priceComparisonAverage'] != null
+          ? _parseNumToDouble(json['priceComparisonAverage'])
           : null,
-      priceComparisonSampleSize: json['priceComparisonSampleSize'] != null || json['price_comparison_sample_size'] != null
-          ? _parseNumToInt(json['priceComparisonSampleSize'] ?? json['price_comparison_sample_size'])
+      priceComparisonSampleSize: json['priceComparisonSampleSize'] != null
+          ? _parseNumToInt(json['priceComparisonSampleSize'])
           : null,
-      priceComparisonPercentDiff: json['priceComparisonPercentDiff'] != null || json['price_comparison_percent_diff'] != null
-          ? _parseNumToDouble(json['priceComparisonPercentDiff'] ?? json['price_comparison_percent_diff'])
+      priceComparisonPercentDiff: json['priceComparisonPercentDiff'] != null
+          ? _parseNumToDouble(json['priceComparisonPercentDiff'])
           : null,
-      managerRole: json['managerRole']?.toString() ?? json['manager_role']?.toString() ?? 'LANDLORD',
-      caretakerName: json['caretakerName']?.toString() ?? json['caretaker_name']?.toString(),
-      caretakerPhone: json['caretakerPhone']?.toString() ?? json['caretaker_phone']?.toString(),
-      caretakerLivesOnSite: json['caretakerLivesOnSite'] != false && json['caretaker_lives_on_site'] != false,
-      landlordEndorsed: json['landlordEndorsed'] == true || json['landlord_endorsed'] == true,
-      endorsementToken: json['endorsementToken']?.toString() ?? json['endorsement_token']?.toString(),
-      ownerVerifyName: json['ownerVerifyName']?.toString() ?? json['owner_verify_name']?.toString(),
-      ownerVerifyPhone: json['ownerVerifyPhone']?.toString() ?? json['owner_verify_phone']?.toString(),
-      depositMonths: _parseNumToInt(json['depositMonths'] ?? json['deposit_months'], defaultValue: 1),
-      waterFee: _parseNumToDouble(json['waterFee'] ?? json['water_fee']),
-      garbageFee: _parseNumToDouble(json['garbageFee'] ?? json['garbage_fee']),
-      serviceCharge: _parseNumToDouble(json['serviceCharge'] ?? json['service_charge']),
-      electricityType: (json['electricityType'] ?? json['electricity_type'])?.toString() ?? 'tokens',
+      managerRole: json['managerRole']?.toString() ?? 'LANDLORD',
+      caretakerName: json['caretakerName']?.toString(),
+      caretakerPhone: json['caretakerPhone']?.toString(),
+      caretakerLivesOnSite: json['caretakerLivesOnSite'] != false,
+      landlordEndorsed: json['landlordEndorsed'] == true,
+      endorsementToken: json['endorsementToken']?.toString(),
+      ownerVerifyName: json['ownerVerifyName']?.toString(),
+      ownerVerifyPhone: json['ownerVerifyPhone']?.toString(),
+      depositMonths: _parseNumToInt(json['depositMonths'], defaultValue: 1),
+      waterFee: _parseNumToDouble(json['waterFee']),
+      garbageFee: _parseNumToDouble(json['garbageFee']),
+      serviceCharge: _parseNumToDouble(json['serviceCharge']),
+      electricityType: json['electricityType']?.toString() ?? 'tokens',
     );
   }
 
