@@ -20,8 +20,8 @@ void main() {
       'houseType': '1BR',
       'landlordPhone': '+254700000001',
       'available': true,
-      'lat': -1.288,
-      'lng': 36.818,
+      'latitude': -1.288,
+      'longitude': 36.818,
       'verified': false,
       'listedAt': '2026-01-01T10:00:00Z',
     });
@@ -38,8 +38,8 @@ void main() {
       'houseType': '2BR',
       'landlordPhone': '+254700000002',
       'available': true,
-      'lat': -1.290,
-      'lng': 36.782,
+      'latitude': -1.290,
+      'longitude': 36.782,
       'verified': true, // Verified!
       'listedAt': '2026-01-02T10:00:00Z',
     });
@@ -56,8 +56,8 @@ void main() {
       'houseType': '1BR',
       'landlordPhone': '+254700000003',
       'available': true,
-      'lat': -4.043,
-      'lng': 39.668,
+      'latitude': -4.043,
+      'longitude': 39.668,
       'verified': true,
       'listedAt': '2026-01-03T10:00:00Z',
     });
@@ -74,8 +74,8 @@ void main() {
       'houseType': '1BR',
       'landlordPhone': '+254700000004',
       'available': true,
-      'lat': null,
-      'lng': null,
+      'latitude': null,
+      'longitude': null,
       'verified': true,
       'listedAt': '2026-01-04T10:00:00Z',
     });
@@ -111,8 +111,8 @@ void main() {
         'houseType': '1BR',
         'landlordPhone': '+254700000005',
         'available': true,
-        'lat': -1.288,
-        'lng': 36.818,
+        'latitude': -1.288,
+        'longitude': 36.818,
         'verified': true, // Verified!
         'listedAt': '2026-01-05T10:00:00Z',
       });
@@ -174,8 +174,8 @@ void main() {
         'houseType': '1BR',
         'landlordPhone': '+254700000000',
         'available': true,
-        'lat': lat,
-        'lng': lng,
+        'latitude': lat,
+        'longitude': lng,
         'verified': verified,
         'listedAt': listedAt,
       });
