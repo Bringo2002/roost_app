@@ -16,6 +16,48 @@ void main() {
     return CountryService.instance;
   }
 
+  group('CountryService listing prices', () {
+    test("a listing is priced in its own country's currency, not the viewer's", () async {
+      final service = await using(CountryConfig.kenya);
+
+      expect(service.formatPriceFor('GB', 2500), '£2,500');
+      expect(service.formatPriceFor('IN', 1250000), '₹12,50,000');
+      expect(service.formatPriceFor('KE', 25000), 'KES 25,000');
+    });
+
+    test('the country code is not case sensitive', () async {
+      final service = await using(CountryConfig.kenya);
+
+      expect(service.formatPriceFor('us', 2500), r'$2,500');
+    });
+
+    test('a missing or blank country uses the active country', () async {
+      final service = await using(CountryConfig.india);
+
+      expect(service.formatPriceFor(null, 25000), '₹25,000');
+      expect(service.formatPriceFor('  ', 25000), '₹25,000');
+    });
+
+    test('a listing in the active country is formatted exactly like any other price', () async {
+      final service = await using(CountryConfig.unitedKingdom);
+
+      expect(service.formatPriceFor('GB', 2500), service.formatPrice(2500));
+    });
+
+    test('the static helpers add the monthly suffix and keep the listing currency', () async {
+      await using(CountryConfig.kenya);
+
+      expect(CountryService.priceFor('GB', 2500), '£2,500');
+      expect(CountryService.pricePerMonthFor('GB', 2500), '£2,500/mo');
+    });
+
+    test('a country the app has no hand-tuned config for still gets a currency', () async {
+      final service = await using(CountryConfig.kenya);
+
+      expect(service.formatPriceFor('FR', 2500), isNotEmpty);
+    });
+  });
+
   group('CountryService price formatting', () {
     test('Kenya groups in thousands with a spaced currency code', () async {
       final service = await using(CountryConfig.kenya);
