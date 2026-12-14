@@ -171,7 +171,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
                                             Text('Rent', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
                                             const SizedBox(height: 2),
                                             Text(
-                                              CountryService.pricePerMonth(property.price),
+                                              CountryService.pricePerMonthFor(property.country, property.price),
                                               style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
                                             ),
                                           ],

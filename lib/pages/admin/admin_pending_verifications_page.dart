@@ -551,7 +551,7 @@ class _AuditCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                '${property.location} · ${CountryService.price(property.price)}',
+                '${property.location} · ${CountryService.priceFor(property.country, property.price)}',
                 style: const TextStyle(color: Colors.white54, fontSize: 12),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -856,7 +856,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
               ),
               const SizedBox(height: 2),
               Text(
-                '${widget.property.location} · ${CountryService.price(widget.property.price)}',
+                '${widget.property.location} · ${CountryService.priceFor(widget.property.country, widget.property.price)}',
                 style: const TextStyle(color: Colors.white54, fontSize: 13),
               ),
               const SizedBox(height: 4),

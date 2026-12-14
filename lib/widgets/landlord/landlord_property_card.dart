@@ -145,7 +145,7 @@ class LandlordPropertyCard extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              CountryService.price(property.price),
+                              CountryService.priceFor(property.country, property.price),
                               style: AppTextStyles.priceCompact.copyWith(
                                 color: AppColors.accent,
                                 fontSize: 16,

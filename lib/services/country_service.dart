@@ -106,10 +106,26 @@ class CountryService {
   ///   Kenya  → "KES 25,000"
   ///   India  → "₹25,000"   (uses Indian lakh grouping via en_IN)
   ///   US     → "$2,500"
-  String formatPrice(num amount) {
-    final symbol = _current.currencySymbol;
+  String formatPrice(num amount) => _formatPrice(_current, amount);
+
+  /// Format a price in the currency of a listing's own country, not the
+  /// viewer's. A flat in London is listed in pounds whatever country the
+  /// person browsing it is in. [countryCode] is the listing's ISO country
+  /// code; null or blank falls back to the active country.
+  String formatPriceFor(String? countryCode, num amount) =>
+      _formatPrice(_configFor(countryCode), amount);
+
+  String _formatPrice(CountryConfig config, num amount) {
+    final symbol = config.currencySymbol;
     final separator = (symbol.length > 1 && !symbol.endsWith(' ')) ? ' ' : '';
-    return '$symbol$separator${formatNumber(amount)}';
+    return '$symbol$separator${_formatNumber(config, amount)}';
+  }
+
+  CountryConfig _configFor(String? countryCode) {
+    final code = countryCode?.trim();
+    if (code == null || code.isEmpty) return _current;
+    if (code.toUpperCase() == _current.code) return _current;
+    return CountryConfig.fromCode(code);
   }
 
   /// Format price with a period suffix, e.g. "KES 25,000/mo"
@@ -118,12 +134,14 @@ class CountryService {
   }
 
   /// Format just the number (no symbol), locale-aware.
-  String formatNumber(num amount) {
+  String formatNumber(num amount) => _formatNumber(_current, amount);
+
+  String _formatNumber(CountryConfig config, num amount) {
     // The locale's own grouping, no decimals. A fixed '#,##0' pattern would
     // force groups of three everywhere, so India would read 1,250,000 instead
     // of 12,50,000.
     final formatter = NumberFormat.decimalPatternDigits(
-      locale: _current.locale,
+      locale: config.locale,
       decimalDigits: 0,
     );
     return formatter.format(amount);
@@ -145,4 +163,13 @@ class CountryService {
 
   /// Shorthand: `CountryService.pricePerMonth(25000)` → "KES 25,000/mo"
   static String pricePerMonth(num amount) => _instance.formatPriceWithPeriod(amount);
+
+  /// A listing's price in its own country's currency:
+  /// `CountryService.priceFor(property.country, property.price)`.
+  static String priceFor(String? countryCode, num amount) =>
+      _instance.formatPriceFor(countryCode, amount);
+
+  /// [priceFor] with the "/mo" suffix.
+  static String pricePerMonthFor(String? countryCode, num amount) =>
+      '${_instance.formatPriceFor(countryCode, amount)}/mo';
 }

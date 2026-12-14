@@ -45,9 +45,8 @@ class FairPriceIndicator extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            // The same formatter as every other price in the app: the active
-            // country's currency symbol and number grouping.
-            l10n.propertyDetailFairPriceBasis(sampleSize, CountryService.price(avg)),
+            // The listing's own currency, like every other price shown for it.
+            l10n.propertyDetailFairPriceBasis(sampleSize, CountryService.priceFor(property.country, avg)),
             style: const TextStyle(fontSize: 13),
           ),
           duration: const Duration(seconds: 3),

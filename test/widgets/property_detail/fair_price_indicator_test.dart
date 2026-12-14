@@ -9,7 +9,7 @@ import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/widgets/property_detail/fair_price_indicator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Property _property({double? average = 50000, int? sampleSize = 12, double? percentDiff = -20}) {
+Property _property({double? average = 50000, int? sampleSize = 12, double? percentDiff = -20, String country = 'KE'}) {
   return Property(
     id: 1,
     title: 'Modern Apartments',
@@ -29,6 +29,7 @@ Property _property({double? average = 50000, int? sampleSize = 12, double? perce
     priceComparisonAverage: average,
     priceComparisonSampleSize: sampleSize,
     priceComparisonPercentDiff: percentDiff,
+    country: country,
   );
 }
 
@@ -118,6 +119,15 @@ void main() {
       handle.dispose();
     });
 
+    testWidgets("the average rent is shown in the listing's own currency", (tester) async {
+      await tester.pumpWidget(_wrap(FairPriceIndicator(property: _property(percentDiff: -20, country: 'GB'))));
+
+      await tester.tap(find.text('20% below similar listings nearby'));
+      await tester.pump();
+
+      expect(find.text('Based on 12 similar listings nearby. Average rent: £50,000.'), findsOneWidget);
+    });
+
     testWidgets('a real tap shows it too', (tester) async {
       await tester.pumpWidget(_wrap(FairPriceIndicator(property: _property(percentDiff: -20))));
 
@@ -205,7 +215,7 @@ void main() {
       expect(find.text('Based on 12 similar listings nearby. Average rent: KES 1,250,000.'), findsOneWidget);
     });
 
-    group('average rent follows the active country', () {
+    group("average rent follows the listing's country", () {
       // CountryService is a singleton and setCountry() also saves the choice to
       // SharedPreferences. Without a mock that call goes to a platform plugin
       // that a widget test does not have, and on some machines it never
@@ -215,9 +225,17 @@ void main() {
       Future<void> useCountry(CountryConfig country) =>
           CountryService.instance.setCountry(country);
 
-      Future<void> expectSnackbar(WidgetTester tester, String text, {double average = 50000}) async {
+      // The viewer's own country is Kenya in every test below except the
+      // Kenyan listing's, so a currency that comes out right can only have
+      // come from the listing, not from where the person is browsing.
+      Future<void> expectSnackbar(
+        WidgetTester tester,
+        String text, {
+        required String country,
+        double average = 50000,
+      }) async {
         await tester.pumpWidget(
-          _wrap(FairPriceIndicator(property: _property(percentDiff: -20, average: average))),
+          _wrap(FairPriceIndicator(property: _property(percentDiff: -20, average: average, country: country))),
         );
         await tester.tap(find.text('20% below similar listings nearby'));
         await tester.pump();
@@ -226,30 +244,26 @@ void main() {
 
       setUp(() => addTearDown(() => useCountry(CountryConfig.kenya)));
 
-      testWidgets('Kenya shows KES', (tester) async {
-        await useCountry(CountryConfig.kenya);
-        await expectSnackbar(tester, 'KES 50,000');
-      });
-
-      testWidgets('the United States shows a dollar sign with no gap', (tester) async {
-        await useCountry(CountryConfig.unitedStates);
-        await expectSnackbar(tester, r'$50,000');
-      });
-
-      testWidgets('India shows rupees with Indian digit grouping', (tester) async {
+      testWidgets('a Kenyan listing shows KES, even to a viewer in India', (tester) async {
         await useCountry(CountryConfig.india);
-        await expectSnackbar(tester, '₹12,50,000', average: 1250000);
+        await expectSnackbar(tester, 'KES 50,000', country: 'KE');
       });
 
-      testWidgets('the UAE shows AED', (tester) async {
-        await useCountry(CountryConfig.uae);
-        await expectSnackbar(tester, 'AED 50,000');
+      testWidgets('a listing in the United States shows a dollar sign with no gap', (tester) async {
+        await expectSnackbar(tester, r'$50,000', country: 'US');
+      });
+
+      testWidgets('a listing in India shows rupees with Indian digit grouping', (tester) async {
+        await expectSnackbar(tester, '₹12,50,000', country: 'IN', average: 1250000);
+      });
+
+      testWidgets('a listing in the UAE shows AED', (tester) async {
+        await expectSnackbar(tester, 'AED 50,000', country: 'AE');
       });
 
       testWidgets('it matches how the listing price itself is written', (tester) async {
-        await useCountry(CountryConfig.nigeria);
-        await expectSnackbar(tester, CountryService.price(50000));
-        expect(CountryService.price(50000), startsWith('₦'));
+        await expectSnackbar(tester, CountryService.priceFor('NG', 50000), country: 'NG');
+        expect(CountryService.priceFor('NG', 50000), startsWith('₦'));
       });
     });
   });
