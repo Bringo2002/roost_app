@@ -16,13 +16,17 @@ import 'package:roost_app/models/property.dart';
 class NearbyPlacesService {
   NearbyPlacesService._();
 
-  /// Google Maps API key — same key used by the embedded map widget,
-  /// loaded at build time from `android/local.properties`.
-  /// For production, this should come from a secure config source;
-  /// hardcoded here because the key is already baked into the APK
-  /// manifest and is restricted by package name + API type on the
-  /// Google Cloud Console.
-  static const String _apiKey = 'AIzaSyCbgBOKTBUDphlWnEWlm4NjQ6f8rxtcVF8';
+  /// Google Places (web service) API key, supplied at build time:
+  ///
+  ///     flutter build appbundle --dart-define=PLACES_API_KEY=<key>
+  ///
+  /// It is deliberately NOT committed to the repository. When it is absent
+  /// the client-side fallback is simply off and the "Nearby" section shows
+  /// whatever the backend returned. Use a key that is separate from the
+  /// Maps SDK key in the manifest, restricted to the Places API only, with
+  /// a quota and billing alert. Anything compiled into an app can be
+  /// extracted, so a backend proxy is the longer-term fix.
+  static const String _apiKey = String.fromEnvironment('PLACES_API_KEY');
 
   static const String _baseUrl =
       'https://maps.googleapis.com/maps/api/place/nearbysearch/json';
@@ -66,6 +70,8 @@ class NearbyPlacesService {
     required double latitude,
     required double longitude,
   }) async {
+    if (_apiKey.isEmpty) return const [];
+
     final cacheKey = '${latitude.toStringAsFixed(5)},${longitude.toStringAsFixed(5)}';
     if (_cache.containsKey(cacheKey)) return _cache[cacheKey]!;
 

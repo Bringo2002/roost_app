@@ -282,6 +282,19 @@ class PushNotificationService {
     }
   }
 
+  /// Best-effort: tells the backend this device no longer belongs to the
+  /// signed-in account, so the next person to sign in on it does not
+  /// receive the previous account's pushes. Must run while the auth token
+  /// is still stored, i.e. before logout clears it.
+  static Future<void> unregisterTokenFromBackend() async {
+    try {
+      await ApiService.delete('/api/users/me/fcm-token')
+          .timeout(const Duration(seconds: 3));
+    } catch (e) {
+      debugPrint('PushNotificationService: failed to unregister FCM token: $e');
+    }
+  }
+
   /// Returns all stored notifications for active user
   static List<NotificationItem> getNotifications() {
     return List.unmodifiable(_notifications);

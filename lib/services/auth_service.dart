@@ -603,6 +603,8 @@ class AuthService {
   static Future<void> logout() async {
     // First, so crash reports stop naming this account even if storage fails.
     CrashReporting.setUserId(null);
+    // Needs the token, so it has to come before the delete below.
+    await PushNotificationService.unregisterTokenFromBackend();
     await _storage.delete(key: _tokenKey);
     try {
       final prefs = await SharedPreferences.getInstance();
