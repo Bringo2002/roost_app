@@ -27,6 +27,11 @@ abstract class CrashReporter {
   /// Attaches a key and value to every later report. [value] must be an
   /// int, double, String or bool.
   Future<void> setKey(String key, Object value);
+
+  /// Ties later reports to an account, so a crash can be traced to who hit
+  /// it. Pass `null` at sign-out. Use only the opaque account id, never an
+  /// email, phone number or name.
+  Future<void> setUserId(String? id);
 }
 
 /// Sends reports to Firebase Crashlytics.
@@ -53,6 +58,11 @@ class FirebaseCrashReporter extends CrashReporter {
   @override
   Future<void> setKey(String key, Object value) =>
       FirebaseCrashlytics.instance.setCustomKey(key, value);
+
+  // Crashlytics takes a non-null identifier; an empty one stands for "no user".
+  @override
+  Future<void> setUserId(String? id) =>
+      FirebaseCrashlytics.instance.setUserIdentifier(id ?? '');
 }
 
 /// Does nothing. The default until Firebase is ready.
@@ -72,6 +82,9 @@ class NoopCrashReporter extends CrashReporter {
 
   @override
   Future<void> setKey(String key, Object value) async {}
+
+  @override
+  Future<void> setUserId(String? id) async {}
 }
 
 /// The app's single entry point to crash reporting.
@@ -101,6 +114,9 @@ class CrashReporting {
 
   static Future<void> setKey(String key, Object value) =>
       _guard('setKey', () => instance.setKey(key, value));
+
+  static Future<void> setUserId(String? id) =>
+      _guard('setUserId', () => instance.setUserId(id));
 
   static Future<void> _guard(String what, Future<void> Function() call) async {
     try {

@@ -19,6 +19,9 @@ class FakeCrashReporter extends CrashReporter {
   final List<String> logs = [];
   final Map<String, Object> keys = {};
 
+  /// The id passed to the latest [setUserId] call, or null after sign-out.
+  String? userId;
+
   @override
   Future<void> recordError(
     Object error,
@@ -37,5 +40,10 @@ class FakeCrashReporter extends CrashReporter {
   @override
   Future<void> setKey(String key, Object value) async {
     keys[key] = value;
+  }
+
+  @override
+  Future<void> setUserId(String? id) async {
+    userId = id;
   }
 }

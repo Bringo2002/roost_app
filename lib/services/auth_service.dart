@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:roost_app/config.dart';
+import 'package:roost_app/services/crash_reporter.dart';
 import 'package:roost_app/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -450,10 +451,35 @@ class AuthService {
   @visibleForTesting
   static Future<void> Function(String token)? saveTokenOverride;
 
-  static Future<void> _saveToken(String token) {
+  static Future<void> _saveToken(String token) async {
     final override = saveTokenOverride;
-    if (override != null) return override(token);
-    return _saveTokenToStorage(token);
+    if (override != null) {
+      await override(token);
+    } else {
+      await _saveTokenToStorage(token);
+    }
+    _identifyForCrashReports(token);
+  }
+
+  /// The account id in [token]'s `uid` claim, as text, or null if there is
+  /// none. Tokens issued before the backend added the claim have no `uid`, so
+  /// null is normal and means "unknown account", never an error. Anything that
+  /// is not a whole number is ignored, so an email can never end up here.
+  @visibleForTesting
+  static String? crashUserIdFromToken(String? token) {
+    if (token == null || token.isEmpty) return null;
+    try {
+      final uid = JwtDecoder.decode(token)['uid'];
+      if (uid is int) return uid.toString();
+      if (uid is String && RegExp(r'^\d+$').hasMatch(uid)) return uid;
+    } catch (_) {
+      // An unreadable token has no account to name.
+    }
+    return null;
+  }
+
+  static void _identifyForCrashReports(String? token) {
+    CrashReporting.setUserId(crashUserIdFromToken(token));
   }
 
   static Future<void> _saveTokenToStorage(String token) async {
@@ -575,6 +601,8 @@ class AuthService {
   }
 
   static Future<void> logout() async {
+    // First, so crash reports stop naming this account even if storage fails.
+    CrashReporting.setUserId(null);
     await _storage.delete(key: _tokenKey);
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -605,6 +633,7 @@ class AuthService {
         await logout();
         return false;
       }
+      _identifyForCrashReports(token);
       return true;
     } catch (_) {
       await logout();
