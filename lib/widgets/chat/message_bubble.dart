@@ -431,11 +431,17 @@ class _Attachment extends StatelessWidget {
     final bytes = message.attachmentBytes;
 
     if (bytes == null) {
-      return _AttachmentPlaceholder(
-        isMe: isMe,
-        icon: Icons.error_outline,
-        label: "Couldn't load attachment",
-      );
+      return message.attachmentLoadFailed
+          ? _AttachmentPlaceholder(
+              isMe: isMe,
+              icon: Icons.error_outline,
+              label: "Couldn't load attachment",
+            )
+          : _AttachmentPlaceholder(
+              isMe: isMe,
+              icon: Icons.hourglass_empty,
+              label: 'Loading attachment…',
+            );
     }
 
     if (_isImage) {

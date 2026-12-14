@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:roost_app/services/api_service.dart';
@@ -92,7 +93,9 @@ class ChatService {
     int? afterId,
     int limit = kHistoryPageSize,
   }) async {
-    final params = <String, String>{'limit': '$limit'};
+    // Attachments are left out of the response and fetched one by one by
+    // loadAttachments, so opening a chat never waits on every photo in it.
+    final params = <String, String>{'limit': '$limit', 'inlineAttachments': 'false'};
     if (afterId != null) params['afterId'] = '$afterId';
     if (beforeId != null) params['beforeId'] = '$beforeId';
     final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
@@ -121,7 +124,8 @@ class ChatService {
           message.attachmentFileName = cached.fileName;
           message.attachmentMimeType = cached.mimeType;
           message.attachmentSizeBytes = cached.sizeBytes;
-        } else {
+        } else if (message.attachmentData != null && message.attachmentData!.isNotEmpty) {
+          // A server that ignores inlineAttachments still sends the bytes.
           await _decryptAttachment(message, userId);
           if (message.attachmentBytes != null) {
             _decryptedAttachmentCache[message.id] = _CachedAttachment(
@@ -131,10 +135,122 @@ class ChatService {
               sizeBytes: message.attachmentSizeBytes,
             );
           }
+        } else {
+          await _decryptAttachmentMeta(message, userId);
         }
       }
     }
     return messages;
+  }
+
+  /// How many attachments are downloaded at the same time.
+  static const int _attachmentFetchConcurrency = 3;
+
+  /// Downloads in progress, by message id, so two callers asking for the same
+  /// attachment share one request.
+  static final Map<int, Future<void>> _attachmentFetches = {};
+
+  /// Replaces the decryption step in tests, which have no real key pair.
+  @visibleForTesting
+  static Future<List<int>?> Function(int otherUserId, String content, String nonce)?
+      decryptBytesOverride;
+
+  /// Downloads and decrypts the attachment of every message in [messages]
+  /// that does not have its bytes yet, newest first, a few at a time.
+  /// [messages] is expected oldest first, like [getChatHistory] returns it.
+  ///
+  /// Each message is updated in place and [onChanged] is called after each
+  /// one finishes, so the screen can show attachments as they arrive. A
+  /// message that cannot be loaded gets [Message.attachmentLoadFailed] set.
+  static Future<void> loadAttachments(
+    List<Message> messages,
+    int partnerId, {
+    void Function()? onChanged,
+  }) async {
+    final pending = messages
+        .where((m) => m.hasAttachment && m.attachmentBytes == null && !m.attachmentLoadFailed)
+        .toList()
+        .reversed
+        .toList();
+    if (pending.isEmpty) return;
+
+    var next = 0;
+    Future<void> worker() async {
+      while (next < pending.length) {
+        final message = pending[next++];
+        await _loadAttachment(message, partnerId);
+        onChanged?.call();
+      }
+    }
+
+    await Future.wait(
+      List.generate(min(_attachmentFetchConcurrency, pending.length), (_) => worker()),
+    );
+  }
+
+  static Future<void> _loadAttachment(Message message, int partnerId) async {
+    if (_applyCachedAttachment(message)) return;
+    await (_attachmentFetches[message.id] ??= _fetchAttachment(message, partnerId).whenComplete(() {
+      // A block body: returning remove()'s value, the future itself, would
+      // make it wait on itself forever.
+      _attachmentFetches.remove(message.id);
+    }));
+    // A second Message object for the same id (after a refresh) shared the
+    // request but was not the one filled in.
+    _applyCachedAttachment(message);
+  }
+
+  static bool _applyCachedAttachment(Message message) {
+    final cached = _decryptedAttachmentCache[message.id];
+    if (cached == null) return false;
+    message.attachmentBytes = cached.bytes;
+    message.attachmentFileName = cached.fileName;
+    message.attachmentMimeType = cached.mimeType;
+    message.attachmentSizeBytes = cached.sizeBytes;
+    return true;
+  }
+
+  static Future<void> _fetchAttachment(Message message, int partnerId) async {
+    try {
+      final stored = await ApiService.getBytes('/api/chat/${message.id}/attachment');
+      final decrypt = decryptBytesOverride ?? EncryptionService.decryptBytesFrom;
+      final bytes = await decrypt(partnerId, base64Encode(stored), message.attachmentNonce!);
+      if (bytes == null) {
+        debugPrint('ChatService: could not decrypt the attachment of message ${message.id}');
+        message.attachmentLoadFailed = true;
+        return;
+      }
+      final plain = Uint8List.fromList(bytes);
+      message.attachmentBytes = plain;
+      _decryptedAttachmentCache[message.id] = _CachedAttachment(
+        bytes: plain,
+        fileName: message.attachmentFileName,
+        mimeType: message.attachmentMimeType,
+        sizeBytes: message.attachmentSizeBytes,
+      );
+    } catch (e) {
+      debugPrint('ChatService: failed to load the attachment of message ${message.id}: $e');
+      message.attachmentLoadFailed = true;
+    }
+  }
+
+  /// Decrypts only the small description of an attachment (name, type and
+  /// size), which is all a message needs before its bytes arrive.
+  static Future<void> _decryptAttachmentMeta(Message message, int otherUserId) async {
+    try {
+      final metaJson = await EncryptionService.decryptFrom(
+        otherUserId,
+        message.attachmentMeta!,
+        message.attachmentMetaNonce,
+      );
+      final meta = jsonDecode(metaJson) as Map<String, dynamic>;
+      message.attachmentFileName = meta['name'] as String?;
+      message.attachmentMimeType = meta['mimeType'] as String?;
+      message.attachmentSizeBytes = (meta['size'] as num?)?.toInt();
+    } catch (e) {
+      debugPrint('ChatService: could not read the attachment details of message ${message.id}: $e');
+      message.attachmentLoadFailed = true;
+    }
   }
 
   static Future<void> _decryptAttachment(Message message, int otherUserId) async {
@@ -157,10 +273,12 @@ class ChatService {
       if (bytes != null) {
         message.attachmentBytes = Uint8List.fromList(bytes);
       }
-    } catch (_) {
+    } catch (e) {
       // Leave attachment fields null; the UI shows a "couldn't load
       // attachment" state when attachmentBytes is null but hasAttachment
       // is true.
+      debugPrint('ChatService: could not decrypt the attachment of message ${message.id}: $e');
+      message.attachmentLoadFailed = true;
     }
   }
 

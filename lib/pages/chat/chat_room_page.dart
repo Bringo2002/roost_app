@@ -213,6 +213,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         _hasMoreHistory = messages.length >= ChatService.kHistoryPageSize;
       });
       _scrollToBottom();
+      _loadAttachments();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -249,6 +250,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         _messages = [..._messages, ...newMessages];
       });
       _scrollToBottom();
+      _loadAttachments();
     } catch (_) {
       // Silent -- this is a background poll tick, not a user-initiated
       // action, so a transient network hiccup shouldn't surface an error.
@@ -277,6 +279,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         _messages = [...older, ..._messages];
         _hasMoreHistory = older.length >= ChatService.kHistoryPageSize;
       });
+      _loadAttachments();
 
       // Prepending shifts every existing message down the list, which
       // would otherwise yank the viewport to a different spot. Restore
@@ -312,10 +315,23 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         }
         _messages = byId.values.toList()..sort((a, b) => a.timestamp.compareTo(b.timestamp));
       });
+      _loadAttachments();
     } catch (_) {
       // Silent -- same rationale as _pollNewMessages: background refresh,
       // not a user-initiated action worth surfacing an error for.
     }
+  }
+
+  /// Downloads the attachments of the loaded messages that do not have their
+  /// bytes yet, redrawing as each one arrives.
+  void _loadAttachments() {
+    ChatService.loadAttachments(
+      List.of(_messages),
+      widget.partner.id,
+      onChanged: () {
+        if (mounted) setState(() {});
+      },
+    );
   }
 
   void _scrollToBottom() {
@@ -714,7 +730,10 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
       Message? forwarded;
       if (message.hasAttachment) {
         if (message.attachmentBytes == null) {
-          throw Exception('Attachment bytes not loaded yet');
+          await ChatService.loadAttachments([message], widget.partner.id);
+        }
+        if (message.attachmentBytes == null) {
+          throw Exception('The attachment could not be loaded');
         }
         forwarded = await ChatService.forwardAttachmentMessage(
           partner.id,

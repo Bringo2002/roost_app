@@ -66,7 +66,17 @@ class Message {
   String? attachmentMimeType;
   int? attachmentSizeBytes;
 
-  bool get hasAttachment => attachmentData != null && attachmentData!.isNotEmpty;
+  /// True when the server says this message has a stored attachment, even if
+  /// its bytes were not included in the history response. The attachment is
+  /// then fetched separately; see [ChatService.loadAttachments].
+  final bool attachmentStored;
+
+  /// Set when fetching or decrypting the attachment failed, so the bubble can
+  /// tell "couldn't load" apart from "still loading".
+  bool attachmentLoadFailed = false;
+
+  bool get hasAttachment =>
+      attachmentStored || (attachmentData != null && attachmentData!.isNotEmpty);
 
   Message({
     required this.id,
@@ -84,6 +94,7 @@ class Message {
     this.attachmentNonce,
     this.attachmentMeta,
     this.attachmentMetaNonce,
+    this.attachmentStored = false,
   });
 
   factory Message.fromJson(Map<String, dynamic> json) {
@@ -107,6 +118,7 @@ class Message {
       attachmentNonce: json['attachmentNonce'],
       attachmentMeta: json['attachmentMeta'],
       attachmentMetaNonce: json['attachmentMetaNonce'],
+      attachmentStored: json['hasAttachment'] == true,
     );
   }
 }
