@@ -402,7 +402,7 @@ class _InAppMapPageState extends State<InAppMapPage> {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              CountryService.pricePerMonth(widget.property.price),
+                              CountryService.pricePerMonthFor(widget.property.country, widget.property.price),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 16,

@@ -39,7 +39,7 @@ class PropertyBottomBar extends StatelessWidget {
     if (raw == null || raw.trim().isEmpty) return '';
     final cleaned = raw.replaceAll(RegExp(r'[^0-9.]'), '');
     final numVal = num.tryParse(cleaned);
-    if (numVal != null && numVal > 0) return 'Deposit: ${CountryService.price(numVal)}';
+    if (numVal != null && numVal > 0) return 'Deposit: ${CountryService.priceFor(property.country, numVal)}';
     return 'Deposit: $raw';
   }
 
@@ -50,7 +50,7 @@ class PropertyBottomBar extends StatelessWidget {
     // The price block is drawn as three fragments ("KES 60,000", " /mo", the
     // deposit line); read aloud it is one sentence.
     final priceSemantics = [
-      '${CountryService.price(property.price)} per month',
+      '${CountryService.priceFor(property.country, property.price)} per month',
       if (depositText.isNotEmpty) depositText,
     ].join(', ');
 
@@ -87,7 +87,7 @@ class PropertyBottomBar extends StatelessWidget {
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Text(
-                                  CountryService.price(property.price),
+                                  CountryService.priceFor(property.country, property.price),
                                   style: const TextStyle(color: AppColors.textPrimary, fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -0.4),
                                 ),
                                 const Text(' /mo', style: TextStyle(color: AppColors.grey300, fontSize: 13, fontWeight: FontWeight.w500)),

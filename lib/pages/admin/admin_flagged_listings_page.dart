@@ -142,7 +142,7 @@ class _AdminFlaggedListingsPageState extends State<AdminFlaggedListingsPage> {
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
-                                        '${property.location} · ${CountryService.price(property.price)}',
+                                        '${property.location} · ${CountryService.priceFor(property.country, property.price)}',
                                         style: TextStyle(color: Colors.grey[500], fontSize: 12),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,

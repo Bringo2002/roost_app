@@ -68,6 +68,7 @@ Property _property({
   User? owner,
   String landlordPhone = '+254712345678',
   String? videoUrl,
+  String country = 'KE',
 }) {
   return Property(
     id: id,
@@ -88,6 +89,7 @@ Property _property({
     managerRole: managerRole,
     owner: owner,
     videoUrl: videoUrl,
+    country: country,
   );
 }
 
@@ -111,6 +113,15 @@ void main() {
       // string, so this doesn't churn if the currency prefix ever changes.
       expect(find.textContaining('32,000'), findsOneWidget);
       expect(find.text('Kilimani, Nairobi'), findsOneWidget);
+    });
+
+    testWidgets("shows the price in the listing's own currency, not the viewer's", (tester) async {
+      // The active country is Kenya in this test run, so a pound sign can
+      // only come from the listing's own country.
+      await tester.pumpWidget(_wrap(PropertyCard(property: _property(price: 2500, country: 'GB'))));
+
+      expect(find.textContaining('£2,500'), findsOneWidget);
+      expect(find.textContaining('KES'), findsNothing);
     });
 
     testWidgets('shows Verified badge only when property.verified is true', (tester) async {

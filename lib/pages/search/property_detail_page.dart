@@ -250,7 +250,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
     final link = p.id != null ? '${AppConfig.baseUrl}/api/properties/${p.id}' : AppConfig.baseUrl;
     final shareText = p.shareText(
       AppLocalizations.of(context)!,
-      price: CountryService.pricePerMonth(p.price),
+      price: CountryService.pricePerMonthFor(p.country, p.price),
       link: link,
     );
     Share.share(shareText, subject: p.title);

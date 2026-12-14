@@ -208,7 +208,7 @@ class _PropertyCardState extends State<PropertyCard> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final formattedPrice = CountryService.pricePerMonth(property.price);
+    final formattedPrice = CountryService.pricePerMonthFor(property.country, property.price);
     final bathText = l10n.propertyCardBathCount(property.bathrooms);
     final bedroomText = property.bedroomLabel(l10n);
     final cardSemanticsLabel = [

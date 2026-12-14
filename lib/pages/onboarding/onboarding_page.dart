@@ -1238,7 +1238,7 @@ class _OnboardingPageState extends State<OnboardingPage>
     final imageUrl = property.imageUrls.isNotEmpty
         ? property.imageUrls.first
         : property.imageUrl;
-    final formattedPrice = CountryService.pricePerMonth(property.price);
+    final formattedPrice = CountryService.pricePerMonthFor(property.country, property.price);
 
     return Container(
       height: 120,
