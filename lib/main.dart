@@ -1,7 +1,8 @@
 import 'dart:async';
 import 'dart:math' show min;
 
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -73,6 +74,13 @@ void main() async {
   // Must be registered before runApp so background/terminated messages
   // are never dropped between app launches.
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  // The bundled Inter font is licensed under the SIL Open Font License, which
+  // requires its text to ship with it; this shows it on the licenses page.
+  LicenseRegistry.addLicense(() async* {
+    final license = await rootBundle.loadString('google_fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(['Inter'], license);
+  });
+
   runApp(const MyApp());
 }
 

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'package:roost_app/controllers/property_detail_controller.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/rent_estimator_service.dart';
+import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/theme/app_theme.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
 import 'package:roost_app/widgets/property_detail/dual_contact_card.dart';
@@ -18,6 +20,8 @@ import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
 import 'package:roost_app/widgets/property_detail/property_bottom_bar.dart';
 import 'package:roost_app/widgets/property_detail/quick_stats_row.dart';
 import 'package:roost_app/widgets/property_detail/trust_verification_card.dart';
+
+import '../../helpers/load_roboto.dart';
 
 /// Phones are routinely set to a large system font. These tests render every
 /// section of the listing detail page, and the listing card that leads to it,
@@ -158,6 +162,28 @@ Future<void> _pumpAt(WidgetTester tester, Widget child, double scale, {bool scro
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  // Measure text with the fonts the app really draws with. Without them the
+  // test font draws every character as a wide square, so rows that fit on a
+  // real phone overflow here. Most text is plain Roboto (Android's default,
+  // read from the Flutter SDK); AppTextStyles uses Inter, which is bundled
+  // (see pubspec.yaml), so nothing is fetched. Both are loaded before the
+  // first frame.
+  setUpAll(() async {
+    await loadRobotoFromSdk();
+    GoogleFonts.config.allowRuntimeFetching = false;
+    for (final weight in const [
+      FontWeight.w400,
+      FontWeight.w500,
+      FontWeight.w600,
+      FontWeight.w700,
+      FontWeight.w800,
+      FontWeight.w900,
+    ]) {
+      GoogleFonts.inter(fontWeight: weight);
+    }
+    await GoogleFonts.pendingFonts();
+  });
+
   // Taps fire haptics; give the platform channel a no-op handler.
   setUp(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
@@ -172,6 +198,26 @@ void main() {
   });
 
   group('test harness', () {
+    // Guards the fonts: with the square test font every character has the
+    // same width, so "iiii" and "MMMM" measure the same and every layout
+    // check below would be judging the wrong widths.
+    testWidgets('measures text with proportional fonts', (tester) async {
+      double widthOf(String text, TextStyle? style) {
+        final painter = TextPainter(
+          text: TextSpan(text: text, style: style),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        return painter.width;
+      }
+
+      await _pumpAt(tester, const SizedBox(), 1.0);
+      final context = tester.element(find.byType(SizedBox));
+      final plain = DefaultTextStyle.of(context).style;
+
+      expect(widthOf('iiiiiiiiii', plain), lessThan(widthOf('MMMMMMMMMM', plain)));
+      expect(widthOf('iiiiiiiiii', AppTextStyles.body), lessThan(widthOf('MMMMMMMMMM', AppTextStyles.body)));
+    });
+
     // Guards the guard: if a scaled layout overflow stopped being reported,
     // every test below would pass for the wrong reason.
     testWidgets('reports an overflow that large text causes', (tester) async {

@@ -75,3 +75,6 @@ flutter:
   generate: true
   assets:
     - assets/icon/
+    # Inter, the app font. google_fonts uses these files instead of
+    # downloading the font at runtime. See google_fonts/OFL.txt.
+    - google_fonts/
