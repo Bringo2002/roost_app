@@ -494,35 +494,42 @@ class _PropertyCardState extends State<PropertyCard> {
                   const SizedBox(height: 10),
 
                   // Price & Rental badge
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        formattedPrice,
-                        style: const TextStyle(
-                          color: AppColors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: AppColors.grey900,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: AppColors.grey800),
-                        ),
-                        child: Text(
-                          property.type.toUpperCase(),
+                  SizedBox(
+                    width: double.infinity,
+                    // Wrap, not Row: at large text sizes the badge drops under the price
+                    // instead of overflowing it.
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          formattedPrice,
                           style: const TextStyle(
                             color: AppColors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
-                      ),
-                    ],
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: AppColors.grey900,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: AppColors.grey800),
+                          ),
+                          child: Text(
+                            property.type.toUpperCase(),
+                            style: const TextStyle(
+                              color: AppColors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
 
                   // Management role badge (only for non-direct-owner listings).
@@ -554,28 +561,42 @@ class _PropertyCardState extends State<PropertyCard> {
                   const SizedBox(height: 10),
 
                   // Bedroom & bathroom details
-                  Row(
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      const Icon(Icons.bed_outlined, color: AppColors.grey500, size: 16),
-                      const SizedBox(width: 4),
-                      Text(
-                        bedroomText,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.bed_outlined, color: AppColors.grey500, size: 16),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              bedroomText,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      const Icon(Icons.bathtub_outlined, color: AppColors.grey500, size: 16),
-                      const SizedBox(width: 4),
-                      Text(
-                        bathText,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.bathtub_outlined, color: AppColors.grey500, size: 16),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              bathText,
+                              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                            ),
+                          ),
+                        ],
                       ),
-                      if (property.houseType.isNotEmpty && property.bedrooms > 0) ...[
-                        const SizedBox(width: 12),
+                      if (property.houseType.isNotEmpty && property.bedrooms > 0)
                         Text(
                           '·  ${property.houseType}',
                           style: const TextStyle(color: AppColors.grey400, fontSize: 12, fontWeight: FontWeight.w500),
                         ),
-                      ],
                     ],
                   ),
 

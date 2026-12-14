@@ -194,42 +194,50 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header Row
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.analytics_outlined, color: AppColors.white, size: 22),
-                const SizedBox(width: 8),
-                Semantics(
-                  container: true,
-                  header: true,
-                  label: l10n.marketPriceTitle,
-                  excludeSemantics: true,
-                  child: Text(
-                    l10n.marketPriceTitle,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+        SizedBox(
+          width: double.infinity,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 8,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.analytics_outlined, color: AppColors.white, size: 22),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Semantics(
+                      container: true,
+                      header: true,
+                      label: l10n.marketPriceTitle,
+                      excludeSemantics: true,
+                      child: Text(
+                        l10n.marketPriceTitle,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.black,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppColors.border),
                 ),
-              ],
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.black,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.border),
+                child: Text(
+                  l10n.marketPriceComps(est.comparableCount),
+                  style: const TextStyle(color: AppColors.grey400, fontSize: 11),
+                ),
               ),
-              child: Text(
-                l10n.marketPriceComps(est.comparableCount),
-                style: const TextStyle(color: AppColors.grey400, fontSize: 11),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
 
         const SizedBox(height: 16),
@@ -437,11 +445,10 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
         ),
         const SizedBox(height: 6),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(l10n.marketPriceGaugeLower, style: const TextStyle(color: AppColors.grey600, fontSize: 10)),
-            Text(l10n.marketPriceGaugeAverage, style: const TextStyle(color: AppColors.grey600, fontSize: 10)),
-            Text(l10n.marketPriceGaugeHigher, style: const TextStyle(color: AppColors.grey600, fontSize: 10)),
+            Expanded(child: Text(l10n.marketPriceGaugeLower, textAlign: TextAlign.start, style: const TextStyle(color: AppColors.grey600, fontSize: 10))),
+            Expanded(child: Text(l10n.marketPriceGaugeAverage, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.grey600, fontSize: 10))),
+            Expanded(child: Text(l10n.marketPriceGaugeHigher, textAlign: TextAlign.end, style: const TextStyle(color: AppColors.grey600, fontSize: 10))),
           ],
         ),
       ],
