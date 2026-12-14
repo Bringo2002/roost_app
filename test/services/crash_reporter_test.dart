@@ -20,6 +20,9 @@ class _AsyncFailingReporter extends CrashReporter {
   @override
   Future<void> setKey(String key, Object value) async =>
       throw StateError('reporter down');
+
+  @override
+  Future<void> setUserId(String? id) async => throw StateError('reporter down');
 }
 
 /// Fails synchronously, before it returns a Future.
@@ -39,6 +42,9 @@ class _SyncFailingReporter extends CrashReporter {
   @override
   Future<void> setKey(String key, Object value) =>
       throw StateError('reporter down');
+
+  @override
+  Future<void> setUserId(String? id) => throw StateError('reporter down');
 }
 
 void main() {
@@ -49,6 +55,7 @@ void main() {
     await CrashReporting.recordError(StateError('boom'), StackTrace.current);
     await CrashReporting.log('note');
     await CrashReporting.setKey('screen', 'detail');
+    await CrashReporting.setUserId('42');
   });
 
   test('forwards errors, logs and keys to the installed reporter', () async {
@@ -65,6 +72,7 @@ void main() {
     );
     await CrashReporting.log('opened detail');
     await CrashReporting.setKey('screen', 'detail');
+    await CrashReporting.setUserId('42');
 
     expect(fake.errors, hasLength(1));
     expect(fake.errors.single.error, same(error));
@@ -73,6 +81,17 @@ void main() {
     expect(fake.errors.single.fatal, isTrue);
     expect(fake.logs, ['opened detail']);
     expect(fake.keys, {'screen': 'detail'});
+    expect(fake.userId, '42');
+  });
+
+  test('a null user id clears the account', () async {
+    final fake = FakeCrashReporter();
+    CrashReporting.instance = fake;
+
+    await CrashReporting.setUserId('42');
+    await CrashReporting.setUserId(null);
+
+    expect(fake.userId, isNull);
   });
 
   test('errors are non-fatal unless the caller says otherwise', () async {
@@ -90,6 +109,7 @@ void main() {
     await CrashReporting.recordError(StateError('boom'), StackTrace.current);
     await CrashReporting.log('note');
     await CrashReporting.setKey('k', 1);
+    await CrashReporting.setUserId('42');
   });
 
   test('a reporter that throws immediately never breaks the caller', () async {
@@ -98,5 +118,6 @@ void main() {
     await CrashReporting.recordError(StateError('boom'), StackTrace.current);
     await CrashReporting.log('note');
     await CrashReporting.setKey('k', 1);
+    await CrashReporting.setUserId('42');
   });
 }
