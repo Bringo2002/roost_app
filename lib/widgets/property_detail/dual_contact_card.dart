@@ -117,15 +117,23 @@ class _ContactRow extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 3),
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 6,
+                runSpacing: 2,
                 children: [
                   Text(roleLabel, style: const TextStyle(color: AppColors.textTertiary, fontSize: 11)),
-                  if (livesOnSite) ...[
-                    const SizedBox(width: 6),
-                    const Icon(Icons.location_on, color: AppColors.grey600, size: 11),
-                    const SizedBox(width: 2),
-                    const Text('Lives on-site', style: TextStyle(color: AppColors.textTertiary, fontSize: 10)),
-                  ],
+                  if (livesOnSite)
+                    const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.location_on, color: AppColors.grey600, size: 11),
+                        SizedBox(width: 2),
+                        Flexible(
+                          child: Text('Lives on-site', style: TextStyle(color: AppColors.textTertiary, fontSize: 10)),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ],

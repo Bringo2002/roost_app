@@ -253,13 +253,15 @@ ${l10n.moveInSummaryFooter}
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        l10n.moveInBreakdownHeading.toUpperCase(),
-                        style: const TextStyle(
-                          color: AppColors.textTertiary,
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.2,
+                      Expanded(
+                        child: Text(
+                          l10n.moveInBreakdownHeading.toUpperCase(),
+                          style: const TextStyle(
+                            color: AppColors.textTertiary,
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                          ),
                         ),
                       ),
                     ],
@@ -449,13 +451,15 @@ class _TotalPanel extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                label.toUpperCase(),
-                style: const TextStyle(
-                  color: AppColors.grey400,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: const TextStyle(
+                    color: AppColors.grey400,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                  ),
                 ),
               ),
             ],
@@ -500,12 +504,14 @@ class _TotalPanel extends StatelessWidget {
               children: [
                 const Icon(Icons.info_outline, color: AppColors.grey500, size: 11),
                 const SizedBox(width: 5),
-                Text(
-                  AppLocalizations.of(context)!.moveInExcludesElectricity,
-                  style: const TextStyle(
-                    color: AppColors.textTertiary,
-                    fontSize: 10,
-                    fontWeight: FontWeight.w500,
+                Flexible(
+                  child: Text(
+                    AppLocalizations.of(context)!.moveInExcludesElectricity,
+                    style: const TextStyle(
+                      color: AppColors.textTertiary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
               ],
