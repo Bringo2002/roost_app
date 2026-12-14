@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/api_service.dart';
+import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/utils/user_message.dart';
 
@@ -34,11 +34,6 @@ class _EndorsementPageState extends State<EndorsementPage> {
   String? _error;
   bool _endorsedSuccess = false;
   bool _canApprove = false;
-
-  final NumberFormat _currencyFormat = NumberFormat.currency(
-    symbol: 'KSh ',
-    decimalDigits: 0,
-  );
 
   @override
   void initState() {
@@ -399,7 +394,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      '${_currencyFormat.format(p.price)}/mo',
+                      CountryService.pricePerMonthFor(p.country, p.price),
                       style: const TextStyle(
                         color: AppColors.landlordAccent,
                         fontSize: 16,
