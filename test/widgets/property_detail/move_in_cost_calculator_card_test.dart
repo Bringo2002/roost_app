@@ -14,6 +14,7 @@ Property _property({
   double serviceCharge = 0,
   String electricityType = 'tokens',
   int depositMonths = 1,
+  String country = 'KE',
 }) {
   return Property(
     id: 1,
@@ -30,6 +31,7 @@ Property _property({
     serviceCharge: serviceCharge,
     electricityType: electricityType,
     depositMonths: depositMonths,
+    country: country,
   );
 }
 
@@ -81,6 +83,36 @@ void main() {
 
       expect(find.bySemanticsLabel('$symbol $total'), findsOneWidget);
       handle.dispose();
+    });
+  });
+
+  group('MoveInCostCalculatorCard currency', () {
+    // The app's active country is Kenya in every test, so a listing from
+    // elsewhere shows whether amounts follow the listing or the viewer.
+    testWidgets("shows amounts in the listing's own currency, not the viewer's", (tester) async {
+      final inKenya = CountryService.priceFor('KE', 1500);
+      final inIndia = CountryService.priceFor('IN', 1500);
+      expect(inIndia, isNot(inKenya), reason: 'the two currencies must differ for this test to mean anything');
+
+      await tester.pumpWidget(
+        _host(MoveInCostCalculatorCard(property: _property(waterFee: 1500, country: 'IN'))),
+      );
+
+      expect(find.text(inIndia), findsOneWidget);
+      expect(find.text(inKenya), findsNothing);
+      expect(find.textContaining(CountryService.config.currencySymbol), findsNothing);
+    });
+
+    testWidgets("the copied summary is in the listing's currency too", (tester) async {
+      await tester.pumpWidget(
+        _host(MoveInCostCalculatorCard(property: _property(waterFee: 1500, country: 'IN'))),
+      );
+
+      await tester.tap(find.byIcon(Icons.copy_rounded));
+      await tester.pump();
+
+      expect(copied, contains(CountryService.priceFor('IN', 60000)));
+      expect(copied, isNot(contains(CountryService.config.currencySymbol)));
     });
   });
 

@@ -3,10 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
+import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/services/rent_estimator_service.dart';
 import 'package:roost_app/widgets/property_detail/market_price_index_card.dart';
 
-Property _property() {
+Property _property({String country = 'KE'}) {
   return Property(
     id: 1,
     title: 'Modern Apartments',
@@ -23,6 +24,7 @@ Property _property() {
     imageUrls: const [],
     bathrooms: 1,
     managerRole: 'LANDLORD',
+    country: country,
   );
 }
 
@@ -50,6 +52,7 @@ Future<void> _pumpCard(
   WidgetTester tester, {
   RentEstimate? estimate,
   Locale locale = const Locale('en'),
+  String country = 'KE',
 }) async {
   await tester.pumpWidget(
     MaterialApp(
@@ -61,7 +64,7 @@ Future<void> _pumpCard(
           child: MarketPriceIndexCard(
             // A fresh State per pump, so a test can render several estimates in a row.
             key: UniqueKey(),
-            property: _property(),
+            property: _property(country: country),
             estimator: (_) async => estimate,
           ),
         ),
@@ -73,6 +76,21 @@ Future<void> _pumpCard(
 }
 
 void main() {
+  group('MarketPriceIndexCard currency', () {
+    // The app's active country is Kenya in every test, so a listing from
+    // elsewhere shows whether amounts follow the listing or the viewer.
+    testWidgets("shows low, median and high in the listing's own currency", (tester) async {
+      expect(CountryService.priceFor('IN', 45000), isNot(CountryService.priceFor('KE', 45000)));
+
+      await _pumpCard(tester, estimate: _estimate(), country: 'IN');
+
+      expect(find.text(CountryService.priceFor('IN', 30000)), findsOneWidget);
+      expect(find.text(CountryService.priceFor('IN', 45000)), findsOneWidget);
+      expect(find.text(CountryService.priceFor('IN', 70000)), findsOneWidget);
+      expect(find.textContaining(CountryService.config.currencySymbol), findsNothing);
+    });
+  });
+
   group('MarketPriceIndexCard headings', () {
     testWidgets('the card title and the value drivers title are headings', (tester) async {
       final handle = tester.ensureSemantics();

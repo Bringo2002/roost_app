@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/l10n/market_rating_labels.dart';
@@ -37,7 +36,6 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
   late final AnimationController _gaugeAnim;
   late final Animation<double> _gaugeCurve;
 
-  static final _fmt = NumberFormat('#,##0', 'en_US');
 
   @override
   void initState() {
@@ -79,7 +77,9 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
     }
   }
 
-  String _fmtPrice(double v) => '${CountryService.config.currencySymbol} ${_fmt.format(v)}';
+  /// In the listing's own currency, not the viewer's: a rent estimate for a
+  /// flat priced in another country's money is meaningless in this one's.
+  String _fmtPrice(double v) => CountryService.priceFor(widget.property.country, v);
 
   @override
   Widget build(BuildContext context) {

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/country_service.dart';
@@ -29,12 +28,8 @@ class MoveInCostCalculatorCard extends StatefulWidget {
 class _MoveInCostCalculatorCardState extends State<MoveInCostCalculatorCard> {
   int _leaseDurationMonths = 1; // 1 = initial move-in, 6, 12
 
-  static final _currencyFormat = NumberFormat('#,##0', 'en_US');
-
-  String _formatCurrency(double amount) {
-    final symbol = CountryService.config.currencySymbol;
-    return '$symbol ${_currencyFormat.format(amount)}';
-  }
+  /// In the listing's own currency, not the viewer's.
+  String _formatCurrency(double amount) => CountryService.priceFor(widget.property.country, amount);
 
   /// Returns formatted currency (scaled by the selected duration) if
   /// amount > 0, otherwise the localized "Not specified".

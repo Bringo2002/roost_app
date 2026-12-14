@@ -87,9 +87,8 @@ class _ListingCompletionSheetState extends State<ListingCompletionSheet>
 
   void _shareListing() {
     HapticFeedback.selectionClick();
-    final symbol = CountryService.config.currencySymbol;
     final priceStr = widget.property.price > 0
-        ? '$symbol ${widget.property.price.toInt()}'
+        ? CountryService.priceFor(widget.property.country, widget.property.price)
         : '';
     final text = 'Check out my property on Roost: "${widget.property.title}" '
         'in ${widget.property.location} $priceStr/mo!\n'
@@ -114,7 +113,6 @@ class _ListingCompletionSheetState extends State<ListingCompletionSheet>
 
   @override
   Widget build(BuildContext context) {
-    final symbol = CountryService.config.currencySymbol;
     final displayImage = widget.property.imageUrls.isNotEmpty
         ? widget.property.imageUrls.first
         : widget.property.imageUrl;
@@ -344,7 +342,7 @@ class _ListingCompletionSheetState extends State<ListingCompletionSheet>
                               Row(
                                 children: [
                                   Text(
-                                    '$symbol ${widget.property.price.toInt()}',
+                                    CountryService.priceFor(widget.property.country, widget.property.price),
                                     style: const TextStyle(
                                       color: AppColors.landlordAccent,
                                       fontSize: 14,
