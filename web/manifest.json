@@ -1,11 +1,11 @@
 {
-    "name": "roost_app",
-    "short_name": "roost_app",
+    "name": "Roost",
+    "short_name": "Roost",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Roost — Find verified rentals near you in Nairobi.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

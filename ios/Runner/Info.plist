@@ -6,6 +6,12 @@
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Roost uses your location to show nearby properties and to help you pin a listing's exact location on the map.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Roost uses your camera to take photos and videos of a property for a listing, to take your profile photo, and to photograph the condition of a home during a move-in inspection.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Roost lets you choose photos and videos from your library for your listings, your profile photo, move-in inspections and chat attachments.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Roost uses your microphone to record voice messages in chat and to capture sound when you record a video of a property.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
