@@ -89,6 +89,114 @@ class MyListingsPage {
   }
 }
 
+/// One row of `GET /api/v2/properties/my-listings` (Roost:
+/// `PropertyListItemDto`), field for field.
+///
+/// Strict like [MyListingsPage]: a missing or mistyped field throws a
+/// [FormatException] naming it, instead of being defaulted. Which fields
+/// may be null follows the backend, not convenience: `title`, `location`
+/// and `type` are nullable columns (a draft can lack them), and
+/// `imageUrl`, `listedAt`, `endorsementToken` and the `ownerVerify*` pair
+/// are optional. Those keys must still be present, so a rename is caught.
+/// `status` is NOT NULL in the database and `managerRole` is filled in by
+/// the DTO, so neither can be null.
+class PropertyListItem {
+  final int id;
+  final String? title;
+  final String? location;
+  final double price;
+  final int bedrooms;
+  final String? type;
+  final bool available;
+  final String? imageUrl;
+  final bool verified;
+  final bool gpsVerified;
+  final String status;
+  final DateTime? listedAt;
+  final bool landlordEndorsed;
+  final String? endorsementToken;
+  final String? ownerVerifyName;
+  final String? ownerVerifyPhone;
+  final String managerRole;
+
+  const PropertyListItem({
+    required this.id,
+    required this.title,
+    required this.location,
+    required this.price,
+    required this.bedrooms,
+    required this.type,
+    required this.available,
+    required this.imageUrl,
+    required this.verified,
+    required this.gpsVerified,
+    required this.status,
+    required this.listedAt,
+    required this.landlordEndorsed,
+    required this.endorsementToken,
+    required this.ownerVerifyName,
+    required this.ownerVerifyPhone,
+    required this.managerRole,
+  });
+
+  bool get isDirectLandlord => managerRole == 'LANDLORD';
+
+  /// A copy with the fields the dashboard changes locally (after an
+  /// optimistic toggle or publish, or a GPS verification).
+  PropertyListItem copyWith({
+    bool? available,
+    String? status,
+    bool? verified,
+    bool? gpsVerified,
+  }) {
+    return PropertyListItem(
+      id: id,
+      title: title,
+      location: location,
+      price: price,
+      bedrooms: bedrooms,
+      type: type,
+      available: available ?? this.available,
+      imageUrl: imageUrl,
+      verified: verified ?? this.verified,
+      gpsVerified: gpsVerified ?? this.gpsVerified,
+      status: status ?? this.status,
+      listedAt: listedAt,
+      landlordEndorsed: landlordEndorsed,
+      endorsementToken: endorsementToken,
+      ownerVerifyName: ownerVerifyName,
+      ownerVerifyPhone: ownerVerifyPhone,
+      managerRole: managerRole,
+    );
+  }
+
+  /// [where] names this row in error messages, e.g. `items[3]`.
+  factory PropertyListItem.fromJson(
+    Map<String, dynamic> json, {
+    String where = 'item',
+  }) {
+    return PropertyListItem(
+      id: _requireInt(json, 'id', where),
+      title: _optionalString(json, 'title', where),
+      location: _optionalString(json, 'location', where),
+      price: _requireDouble(json, 'price', where),
+      bedrooms: _requireInt(json, 'bedrooms', where),
+      type: _optionalString(json, 'type', where),
+      available: _requireBool(json, 'available', where),
+      imageUrl: _optionalString(json, 'imageUrl', where),
+      verified: _requireBool(json, 'verified', where),
+      gpsVerified: _requireBool(json, 'gpsVerified', where),
+      status: _requireString(json, 'status', where),
+      listedAt: _optionalDateTime(json, 'listedAt', where),
+      landlordEndorsed: _requireBool(json, 'landlordEndorsed', where),
+      endorsementToken: _optionalString(json, 'endorsementToken', where),
+      ownerVerifyName: _optionalString(json, 'ownerVerifyName', where),
+      ownerVerifyPhone: _optionalString(json, 'ownerVerifyPhone', where),
+      managerRole: _requireString(json, 'managerRole', where),
+    );
+  }
+}
+
 Never _fail(String where, String key, String expected, Object? actual) {
   final got =
       actual == null ? 'missing or null' : actual.runtimeType.toString();
@@ -120,4 +228,38 @@ Map<String, dynamic> _requireMap(
   final value = json[key];
   if (value is Map<String, dynamic>) return value;
   _fail(where, key, 'an object', value);
+}
+
+double _requireDouble(Map<String, dynamic> json, String key, String where) {
+  final value = json[key];
+  if (value is num) return value.toDouble();
+  _fail(where, key, 'a number', value);
+}
+
+String _requireString(Map<String, dynamic> json, String key, String where) {
+  final value = json[key];
+  if (value is String) return value;
+  _fail(where, key, 'a string', value);
+}
+
+/// A string the backend may send as null. The key itself must be present.
+String? _optionalString(Map<String, dynamic> json, String key, String where) {
+  final value = json[key];
+  if (value is String) return value;
+  if (value == null && json.containsKey(key)) return null;
+  _fail(where, key, 'a string or null', value);
+}
+
+/// An ISO-8601 date-time the backend may send as null. The key itself must
+/// be present.
+DateTime? _optionalDateTime(
+    Map<String, dynamic> json, String key, String where) {
+  final value = json[key];
+  if (value is String) {
+    final parsed = DateTime.tryParse(value);
+    if (parsed != null) return parsed;
+  } else if (value == null && json.containsKey(key)) {
+    return null;
+  }
+  _fail(where, key, 'an ISO-8601 date-time or null', value);
 }
