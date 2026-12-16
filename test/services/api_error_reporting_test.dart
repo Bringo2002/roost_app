@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/crash_reporter.dart';
@@ -153,6 +157,47 @@ void main() {
 
       expect(fake.logs, ['API offline: GET /api/properties/:id']);
       expect(fake.errors, isEmpty);
+    });
+  });
+
+  group('reportCaught', () {
+    Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+    test('a timeout is a breadcrumb, not a report', () async {
+      ApiErrorReporting.reportCaught(
+          'POST', '/api/auth/login', TimeoutException('slow'), StackTrace.current);
+      await settle();
+
+      expect(fake.logs, ['API timeout: POST /api/auth/login']);
+      expect(fake.errors, isEmpty);
+    });
+
+    test('being offline is a breadcrumb, not a report', () async {
+      ApiErrorReporting.reportCaught('POST', '/api/auth/login',
+          const SocketException('offline'), StackTrace.current);
+      await settle();
+
+      expect(fake.logs, ['API offline: POST /api/auth/login']);
+      expect(fake.errors, isEmpty);
+    });
+
+    test('a dropped connection is a breadcrumb, not a report', () async {
+      ApiErrorReporting.reportCaught('POST', '/api/auth/login',
+          http.ClientException('reset'), StackTrace.current);
+      await settle();
+
+      expect(fake.logs, ['API connection error: POST /api/auth/login']);
+      expect(fake.errors, isEmpty);
+    });
+
+    test('anything else is reported by exception type', () async {
+      ApiErrorReporting.reportCaught('POST', '/api/auth/login',
+          const FormatException('secret-4711'), StackTrace.current);
+      await settle();
+
+      expect(fake.errors.single.error.toString(),
+          'ApiFailure: POST /api/auth/login (FormatException)');
+      expect(fake.errors.single.error.toString(), isNot(contains('secret-4711')));
     });
   });
 }

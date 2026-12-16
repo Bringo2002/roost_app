@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:roost_app/config.dart';
+import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/crash_reporter.dart';
 import 'package:roost_app/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,6 +58,13 @@ class AuthService {
         return AuthResult(success: true, isNewUser: true);
       }
 
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/auth/signup',
+        response.statusCode,
+        StackTrace.current,
+      );
+
       // Try to extract error message from response
       String errorMsg = 'Signup failed (${response.statusCode})';
       try {
@@ -70,17 +78,35 @@ class AuthService {
         debugPrint('Signup: could not parse error body: $e');
       }
       return AuthResult(success: false, error: errorMsg);
-    } on SocketException {
+    } on SocketException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/signup',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Cannot reach server. Check your internet connection.',
       );
-    } on http.ClientException {
+    } on http.ClientException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/signup',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Connection error. The server may be down.',
       );
-    } catch (e) {
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/signup',
+        e,
+        stack,
+      );
       if (e.toString().contains('TimeoutException')) {
         return AuthResult(
           success: false,
@@ -107,6 +133,13 @@ class AuthService {
         return AuthResult(success: true);
       }
 
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/auth/login',
+        response.statusCode,
+        StackTrace.current,
+      );
+
       String errorMsg = 'Login failed (${response.statusCode})';
       try {
         final body = jsonDecode(response.body);
@@ -119,17 +152,35 @@ class AuthService {
         debugPrint('Login: could not parse error body: $e');
       }
       return AuthResult(success: false, error: errorMsg);
-    } on SocketException {
+    } on SocketException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/login',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Cannot reach server. Check your internet connection.',
       );
-    } on http.ClientException {
+    } on http.ClientException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/login',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Connection error. The server may be down.',
       );
-    } catch (e) {
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/login',
+        e,
+        stack,
+      );
       if (e.toString().contains('TimeoutException')) {
         return AuthResult(
           success: false,
@@ -256,6 +307,13 @@ class AuthService {
         return AuthResult(success: true, isNewUser: isNewUserFlag(data));
       }
 
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/auth/google',
+        response.statusCode,
+        StackTrace.current,
+      );
+
       String errorMsg = 'Google sign-in failed (${response.statusCode})';
       try {
         final body = jsonDecode(response.body);
@@ -268,17 +326,35 @@ class AuthService {
         debugPrint('Google sign-in: could not parse error body: $e');
       }
       return AuthResult(success: false, error: errorMsg);
-    } on SocketException {
+    } on SocketException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/google',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Cannot reach server. Check your internet connection.',
       );
-    } on http.ClientException {
+    } on http.ClientException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/google',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Connection error. The server may be down.',
       );
-    } catch (e) {
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/google',
+        e,
+        stack,
+      );
       return AuthResult(success: false, error: 'Unexpected error: $e');
     }
   }
@@ -360,6 +436,13 @@ class AuthService {
         return AuthResult(success: true, isNewUser: isNewUserFlag(data));
       }
 
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/auth/apple',
+        response.statusCode,
+        StackTrace.current,
+      );
+
       String errorMsg = 'Apple sign-in failed (${response.statusCode})';
       try {
         final body = jsonDecode(response.body);
@@ -372,17 +455,35 @@ class AuthService {
         debugPrint('Apple sign-in: could not parse error body: $e');
       }
       return AuthResult(success: false, error: errorMsg);
-    } on SocketException {
+    } on SocketException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/apple',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Cannot reach server. Check your internet connection.',
       );
-    } on http.ClientException {
+    } on http.ClientException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/apple',
+        e,
+        stack,
+      );
       return AuthResult(
         success: false,
         error: 'Connection error. The server may be down.',
       );
-    } catch (e) {
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/apple',
+        e,
+        stack,
+      );
       return AuthResult(success: false, error: 'Unexpected error: $e');
     }
   }
@@ -429,6 +530,13 @@ class AuthService {
         return AuthResult(success: true);
       }
 
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/auth/change-password',
+        res.statusCode,
+        StackTrace.current,
+      );
+
       String errorMsg = 'Failed to change password (${res.statusCode})';
       try {
         final body = jsonDecode(res.body);
@@ -437,9 +545,21 @@ class AuthService {
         debugPrint('Change password: could not parse error body: $e');
       }
       return AuthResult(success: false, error: errorMsg);
-    } on SocketException {
+    } on SocketException catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/change-password',
+        e,
+        stack,
+      );
       return AuthResult(success: false, error: 'No internet connection');
-    } catch (e) {
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/change-password',
+        e,
+        stack,
+      );
       return AuthResult(success: false, error: 'An unexpected error occurred');
     }
   }
@@ -564,8 +684,20 @@ class AuthService {
           return true;
         }
       }
-    } catch (e) {
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/auth/refresh',
+        response.statusCode,
+        StackTrace.current,
+      );
+    } catch (e, stack) {
       debugPrint('Token refresh failed: $e');
+      ApiErrorReporting.reportCaught(
+        'POST',
+        '/api/auth/refresh',
+        e,
+        stack,
+      );
     }
     return false;
   }
