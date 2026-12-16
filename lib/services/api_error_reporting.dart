@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:flutter/foundation.dart' show visibleForTesting;
+import 'package:http/http.dart' as http;
 import 'package:roost_app/services/crash_reporter.dart';
 
 /// A failed API call as crash reporting sees it.
@@ -119,6 +123,27 @@ class ApiErrorReporting {
     String what,
   ) {
     CrashReporting.log('API $what: ${label(method, endpoint)}');
+  }
+
+  /// For code that catches errors itself instead of going through
+  /// `ApiService`. Sorts [error] the way `ApiService` does: a timeout, being
+  /// offline or a dropped connection is only a breadcrumb, and anything else
+  /// is an unexpected failure that is reported.
+  static void reportCaught(
+    String method,
+    String endpoint,
+    Object error,
+    StackTrace stack,
+  ) {
+    if (error is TimeoutException) {
+      noteConnectivityProblem(method, endpoint, 'timeout');
+    } else if (error is SocketException) {
+      noteConnectivityProblem(method, endpoint, 'offline');
+    } else if (error is http.ClientException) {
+      noteConnectivityProblem(method, endpoint, 'connection error');
+    } else {
+      reportUnexpected(method, endpoint, error, stack);
+    }
   }
 
   static void _report(
