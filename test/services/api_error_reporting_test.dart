@@ -160,6 +160,33 @@ void main() {
     });
   });
 
+  group('reportExternalStatus', () {
+    test('reports the service status under a fixed endpoint name', () async {
+      ApiErrorReporting.reportExternalStatus(
+          'PUT', '/r2/photo-upload', 'HTTP 403', StackTrace.current);
+      await Future<void>.delayed(Duration.zero);
+
+      final recorded = fake.errors.single;
+      expect(recorded.error.toString(),
+          'ApiFailure: PUT /r2/photo-upload (HTTP 403)');
+      expect(recorded.reason, 'External service failed');
+      expect(recorded.fatal, isFalse);
+    });
+
+    test('a repeat of the same status stays quiet, a new status does not',
+        () async {
+      void report(String status) => ApiErrorReporting.reportExternalStatus(
+          'GET', '/maps/places/nearby-search', status, StackTrace.current);
+
+      report('REQUEST_DENIED');
+      report('REQUEST_DENIED');
+      report('OVER_QUERY_LIMIT');
+      await Future<void>.delayed(Duration.zero);
+
+      expect(fake.errors, hasLength(2));
+    });
+  });
+
   group('reportCaught', () {
     Future<void> settle() => Future<void>.delayed(Duration.zero);
 

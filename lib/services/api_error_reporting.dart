@@ -125,6 +125,27 @@ class ApiErrorReporting {
     CrashReporting.log('API $what: ${label(method, endpoint)}');
   }
 
+  /// Reports a failure of a service other than our backend, such as Google
+  /// Places or file storage. [status] is what the service said, for example
+  /// `REQUEST_DENIED` or `HTTP 403`.
+  ///
+  /// [endpoint] must be a fixed description such as `/r2/photo-upload`, never
+  /// the real URL: those URLs can carry API keys or upload signatures.
+  static void reportExternalStatus(
+    String method,
+    String endpoint,
+    String status,
+    StackTrace stack,
+  ) {
+    final callLabel = label(method, endpoint);
+    _report(
+      '$callLabel|$status',
+      ApiFailure(callLabel, status),
+      stack,
+      'External service failed',
+    );
+  }
+
   /// For code that catches errors itself instead of going through
   /// `ApiService`. Sorts [error] the way `ApiService` does: a timeout, being
   /// offline or a dropped connection is only a breadcrumb, and anything else
