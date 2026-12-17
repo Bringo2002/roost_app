@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:roost_app/config.dart';
+import 'package:roost_app/services/api_error_reporting.dart';
 
 /// Helper service for uploading photos and files directly to Cloudinary or backend.
 class CloudinaryService {
@@ -26,7 +27,16 @@ class CloudinaryService {
         final data = jsonDecode(resBody);
         return data['secure_url'] as String?;
       }
-    } catch (e) {
+      // Not a success: a wrong preset or an outage. The backend fallback below
+      // hides it from the user, so this is the only place it shows up.
+      ApiErrorReporting.reportExternalStatus(
+        'POST',
+        '/cloudinary/upload',
+        'HTTP ${response.statusCode}',
+        StackTrace.current,
+      );
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught('POST', '/cloudinary/upload', e, stack);
       // Cloudinary fallback: if unsigned preset is unavailable, post to backend api
       debugPrint('CloudinaryService: direct Cloudinary upload failed, falling back to backend: $e');
     }
@@ -43,7 +53,14 @@ class CloudinaryService {
         final data = jsonDecode(body);
         return data['url'] as String?;
       }
-    } catch (e) {
+      ApiErrorReporting.reportServerError(
+        'POST',
+        '/api/upload',
+        res.statusCode,
+        StackTrace.current,
+      );
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught('POST', '/api/upload', e, stack);
       debugPrint('CloudinaryService: backend upload fallback also failed: $e');
     }
 

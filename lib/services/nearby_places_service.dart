@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:roost_app/models/property.dart';
+import 'package:roost_app/services/api_error_reporting.dart';
 
 /// Client-side fallback for fetching nearby amenities when the backend's
 /// `nearbyFacilities` field is empty. Uses the Google Maps Places API
@@ -27,6 +28,16 @@ class NearbyPlacesService {
   /// a quota and billing alert. Anything compiled into an app can be
   /// extracted, so a backend proxy is the longer-term fix.
   static const String _apiKey = String.fromEnvironment('PLACES_API_KEY');
+
+  /// Replaces the compile-time key. For tests.
+  @visibleForTesting
+  static String? apiKeyOverride;
+
+  static String get _key => apiKeyOverride ?? _apiKey;
+
+  // How failures are named in crash reports. Never the real URL, which
+  // carries the API key.
+  static const String _reportedEndpoint = '/maps/places/nearby-search';
 
   static const String _baseUrl =
       'https://maps.googleapis.com/maps/api/place/nearbysearch/json';
@@ -70,7 +81,16 @@ class NearbyPlacesService {
     required double latitude,
     required double longitude,
   }) async {
-    if (_apiKey.isEmpty) return const [];
+    if (_key.isEmpty) {
+      // A release build made without the key quietly loses this feature.
+      ApiErrorReporting.reportExternalStatus(
+        'GET',
+        _reportedEndpoint,
+        'NO_API_KEY',
+        StackTrace.current,
+      );
+      return const [];
+    }
 
     final cacheKey = '${latitude.toStringAsFixed(5)},${longitude.toStringAsFixed(5)}';
     if (_cache.containsKey(cacheKey)) return _cache[cacheKey]!;
@@ -85,17 +105,28 @@ class NearbyPlacesService {
           'location': '$latitude,$longitude',
           'radius': '$_radiusMeters',
           'type': placeType,
-          'key': _apiKey,
+          'key': _key,
         });
 
         final response = await client.get(uri).timeout(
           const Duration(seconds: 5),
         );
 
-        if (response.statusCode != 200) continue;
+        if (response.statusCode != 200) {
+          ApiErrorReporting.reportExternalStatus(
+            'GET',
+            _reportedEndpoint,
+            'HTTP ${response.statusCode}',
+            StackTrace.current,
+          );
+          continue;
+        }
 
         final body = jsonDecode(response.body);
-        if (body is! Map || body['status'] != 'OK') continue;
+        if (body is! Map || body['status'] != 'OK') {
+          _reportPlacesStatus(body);
+          continue;
+        }
 
         final places = body['results'];
         if (places is! List || places.isEmpty) continue;
@@ -127,7 +158,8 @@ class NearbyPlacesService {
           latitude: placeLat,
           longitude: placeLng,
         ));
-      } catch (e) {
+      } catch (e, stack) {
+        ApiErrorReporting.reportCaught('GET', _reportedEndpoint, e, stack);
         debugPrint('NearbyPlacesService: failed to fetch $placeType — $e');
         // Best-effort per category: skip this one, try the rest.
       }
@@ -138,6 +170,22 @@ class NearbyPlacesService {
 
     _cache[cacheKey] = results;
     return results;
+  }
+
+  /// Google answers 200 and says what went wrong in `status`. ZERO_RESULTS is
+  /// a normal answer. REQUEST_DENIED or OVER_QUERY_LIMIT mean the key or the
+  /// quota is broken for every user. Only a status that looks like one of
+  /// Google's own codes is passed on.
+  static void _reportPlacesStatus(Object? body) {
+    final status = body is Map ? body['status'] : null;
+    if (status == 'ZERO_RESULTS') return;
+    final isCode = status is String && RegExp(r'^[A-Z_]{1,40}$').hasMatch(status);
+    ApiErrorReporting.reportExternalStatus(
+      'GET',
+      _reportedEndpoint,
+      isCode ? status : 'UNREADABLE',
+      StackTrace.current,
+    );
   }
 
   /// Haversine distance between two lat/lng pairs, in meters.

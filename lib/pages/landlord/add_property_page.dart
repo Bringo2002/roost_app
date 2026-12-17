@@ -21,6 +21,7 @@ import 'package:roost_app/utils/neighbourhood_suggestion.dart';
 import 'package:roost_app/utils/publication_errors.dart';
 import 'package:roost_app/utils/verification_checklist.dart';
 import 'package:roost_app/pages/profile/phone_verification_page.dart';
+import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/cloudinary_service.dart';
 import 'package:roost_app/services/doc_verification_service.dart';
@@ -640,6 +641,12 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
           body: compressed,
         );
         if (response.statusCode != 200) {
+          ApiErrorReporting.reportExternalStatus(
+            'PUT',
+            '/r2/photo-upload',
+            'HTTP ${response.statusCode}',
+            StackTrace.current,
+          );
           throw Exception('R2 rejected upload (HTTP ${response.statusCode})');
         }
 
@@ -804,6 +811,12 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
 
       final streamedResponse = await request.send();
       if (streamedResponse.statusCode != 200) {
+        ApiErrorReporting.reportExternalStatus(
+          'PUT',
+          '/r2/video-upload',
+          'HTTP ${streamedResponse.statusCode}',
+          StackTrace.current,
+        );
         throw Exception(
           'R2 rejected video upload (HTTP ${streamedResponse.statusCode})',
         );
