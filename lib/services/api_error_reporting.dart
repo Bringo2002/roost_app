@@ -130,14 +130,16 @@ class ApiErrorReporting {
   /// `REQUEST_DENIED` or `HTTP 403`.
   ///
   /// [endpoint] must be a fixed description such as `/r2/photo-upload`, never
-  /// the real URL: those URLs can carry API keys or upload signatures.
+  /// the real URL: those URLs can carry API keys or upload signatures. Because
+  /// it is fixed, it is used as written. [label] is for our own routes and
+  /// would turn the `r2` in that name into `:id`.
   static void reportExternalStatus(
     String method,
     String endpoint,
     String status,
     StackTrace stack,
   ) {
-    final callLabel = label(method, endpoint);
+    final callLabel = '${method.toUpperCase()} $endpoint';
     _report(
       '$callLabel|$status',
       ApiFailure(callLabel, status),
