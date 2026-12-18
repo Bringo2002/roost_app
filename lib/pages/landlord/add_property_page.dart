@@ -35,6 +35,7 @@ import 'package:roost_app/widgets/property/property_card.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:intl/intl.dart';
 import 'package:roost_app/services/rent_estimator_service.dart';
+import 'package:roost_app/utils/request_key.dart';
 import 'package:roost_app/widgets/property/listing_completion_sheet.dart';
 
 part 'add_property/photos_section.dart';
@@ -170,6 +171,11 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
   bool _uploadingVideo = false;
   bool _autosaving = false;
   int? _draftId;
+
+  /// Identifies this wizard's create request. Sent with every save that has to
+  /// create the listing, so a first save that timed out after the server made
+  /// the listing is recognised on retry instead of creating a second one.
+  final String _clientRequestId = newRequestKey();
 
   // Document Upload & Verification Checkpoints
   final List<String> _documentUrls = [];

@@ -50,6 +50,47 @@ void main() {
       expect(jsonDecode(requests.single.body), {'title': 'Loft'});
     });
 
+    test('sends the request key when it creates, and only then', () async {
+      final requests = stub(post: http.Response('{"id": 41}', 201));
+
+      await PropertyDraftService.save(null, {'title': 'Loft'},
+          clientRequestId: 'key-1');
+      await PropertyDraftService.save(41, {'title': 'Loft'},
+          clientRequestId: 'key-1');
+
+      expect(calls(requests), ['POST /api/properties', 'PUT /api/properties/41']);
+      expect(jsonDecode(requests[0].body),
+          {'title': 'Loft', 'clientRequestId': 'key-1'});
+      expect(jsonDecode(requests[1].body), {'title': 'Loft'});
+    });
+
+    test('sends the same key again when a create is repeated', () async {
+      final requests = stub(post: http.Response('{"id": 41}', 201));
+
+      await PropertyDraftService.save(null, {'title': 'Loft'},
+          clientRequestId: 'key-1');
+      await PropertyDraftService.save(null, {'title': 'Loft 2'},
+          clientRequestId: 'key-1');
+
+      expect(
+          requests.map((r) => jsonDecode(r.body)['clientRequestId']).toList(),
+          ['key-1', 'key-1']);
+    });
+
+    test('also sends it when a missing draft is created again', () async {
+      final requests = stub(
+        put: http.Response('{"error": "Property not found"}', 404),
+        post: http.Response('{"id": 8}', 201),
+      );
+
+      await PropertyDraftService.save(7, {'title': 'Loft'},
+          clientRequestId: 'key-1');
+
+      expect(calls(requests), ['PUT /api/properties/7', 'POST /api/properties']);
+      expect(jsonDecode(requests[0].body), {'title': 'Loft'});
+      expect(jsonDecode(requests[1].body)['clientRequestId'], 'key-1');
+    });
+
     test('updates an existing draft in place', () async {
       final requests = stub();
 
