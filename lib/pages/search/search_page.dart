@@ -15,6 +15,7 @@ import 'package:roost_app/utils/property_search.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
+import 'package:roost_app/widgets/search/sort_picker.dart';
 import 'package:roost_app/services/favorites_service.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/widgets/common/impression_tracker.dart';
@@ -997,36 +998,21 @@ class _SearchPageState extends State<SearchPage>
                         contentPadding: EdgeInsets.zero,
                       ),
 
-                      // Recommended order: the server's ranking (quality, freshness,
-                      // engagement). Mutually exclusive with newest-first, and
-                      // replaces the nearest-first order while active.
-                      SwitchListTile(
-                        title: const Text('Recommended Order',
-                            style:
-                                TextStyle(color: Colors.white, fontSize: 14)),
-                        value: _sort == SearchSort.recommended,
-                        activeThumbColor: Colors.white,
-                        onChanged: (val) => setSheetState(
-                          () => _sort = val
-                              ? SearchSort.recommended
-                              : SearchSort.nearest,
-                        ),
-                        contentPadding: EdgeInsets.zero,
-                      ),
+                      const SizedBox(height: 20),
 
-                      // Newest first (overrides distance sort while active)
-                      SwitchListTile(
-                        title: const Text('Newest Listings First',
-                            style:
-                                TextStyle(color: Colors.white, fontSize: 14)),
-                        value: _sort == SearchSort.newest,
-                        activeThumbColor: Colors.white,
-                        onChanged: (val) => setSheetState(
-                          () => _sort = val
-                              ? SearchSort.newest
-                              : SearchSort.nearest,
-                        ),
-                        contentPadding: EdgeInsets.zero,
+                      // Sort order. Recommended is the server's ranking (quality,
+                      // freshness, engagement); every order searches the same area.
+                      const Text('Sort by',
+                          style: TextStyle(
+                              color: Colors.grey,
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 10),
+                      SortPicker(
+                        selected: _sort,
+                        hasPosition: _userPosition != null,
+                        onChanged: (value) =>
+                            setSheetState(() => _sort = value),
                       ),
 
                       const SizedBox(height: 24),
