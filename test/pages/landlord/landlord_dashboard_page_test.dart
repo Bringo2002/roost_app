@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:roost_app/pages/landlord/add_property_page.dart';
 import 'package:roost_app/pages/landlord/landlord_dashboard_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -385,13 +386,8 @@ void main() {
     expect(find.text('Listing has active applications'), findsOneWidget);
   });
 
-  testWidgets('a failed prefetch before editing explains it plainly',
+  testWidgets('a failed prefetch explains why and does not open the form',
       (tester) async {
-    // The edit form is a tall page; give it room so a layout overflow
-    // cannot fail this test, which is about the snackbar.
-    tester.view.physicalSize = const Size(1200, 4000);
-    tester.view.devicePixelRatio = 1.0;
-    addTearDown(tester.view.reset);
     ApiService.client = MockClient((request) async {
       if (request.url.path == '/api/v2/properties/my-listings') {
         return _json(_page(
@@ -406,14 +402,43 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.byIcon(Icons.edit_outlined));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pumpAndSettle();
 
     expect(
       find.text("Couldn't load full listing details: Something went wrong."),
       findsOneWidget,
     );
     expect(find.textContaining('subtype'), findsNothing);
+    expect(find.byType(AddPropertyPage), findsNothing);
+    expect(find.text('Edit Me'), findsOneWidget);
+    final deleteButton = tester.widget<IconButton>(find.ancestor(
+      of: find.byIcon(Icons.delete_outline_rounded),
+      matching: find.byType(IconButton),
+    ));
+    expect(deleteButton.onPressed, isNotNull);
+  });
+
+  testWidgets('an API error while loading the listing keeps the form closed',
+      (tester) async {
+    ApiService.client = MockClient((request) async {
+      if (request.url.path == '/api/v2/properties/my-listings') {
+        return _json(_page(
+            items: [_item(id: 1, title: 'Edit Me')], total: 1, available: 1));
+      }
+      return _json({'error': 'Listing not found'}, 404);
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Couldn't load full listing details: Listing not found"),
+      findsOneWidget,
+    );
+    expect(find.byType(AddPropertyPage), findsNothing);
   });
 
   testWidgets(

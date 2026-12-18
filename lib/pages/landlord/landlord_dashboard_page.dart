@@ -182,17 +182,17 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     }
   }
 
-  /// Fetches the full record for [fallback]'s id (GET /api/properties/{id})
+  /// Fetches the full record for [listing]'s id (GET /api/properties/{id})
   /// so the edit wizard has everything to prefill -- `_myListings` items
   /// come from the slim v2 list endpoint (no description, amenities,
   /// deposit terms, etc.), so passing one straight into AddPropertyPage
-  /// would silently blank those fields out on the edit form. Falls back to
-  /// [fallback] itself on failure -- a partially-prefilled form beats no
-  /// form at all.
-  Future<Property> _fetchFullProperty(Property fallback) async {
-    if (fallback.id == null) return fallback;
+  /// would silently blank those fields out on the edit form. Returns null,
+  /// after telling the user why, when the full listing cannot be loaded:
+  /// there is no safe partial form to fall back to.
+  Future<Property?> _fetchFullProperty(Property listing) async {
+    if (listing.id == null) return null;
     try {
-      final json = await ApiService.get('/api/properties/${fallback.id}');
+      final json = await ApiService.get('/api/properties/${listing.id}');
       return Property.fromJson(json as Map<String, dynamic>);
     } catch (e) {
       if (mounted) {
@@ -202,7 +202,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           SnackBar(content: Text(message)),
         );
       }
-      return fallback;
+      return null;
     }
   }
 
@@ -503,7 +503,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
       );
       if (proceedToWizard == true && mounted) {
         final full = await _fetchFullProperty(property);
-        if (!mounted) return;
+        if (full == null || !mounted) return;
         final updated = await Navigator.push<bool>(
           context,
           MaterialPageRoute(
@@ -950,6 +950,11 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                                       // the two are unrelated as far as the analyzer
                                       // (and, in principle, actual disposal timing) go.
                                       if (!context.mounted) return;
+                                      if (full == null) {
+                                        setState(
+                                            () => _busyIds.remove(property.id));
+                                        return;
+                                      }
                                       final updated =
                                           await Navigator.push<bool>(
                                         context,
