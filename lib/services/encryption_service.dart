@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter/foundation.dart' show debugPrint, visibleForTesting;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:roost_app/services/handled_error_reporting.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 
@@ -176,7 +177,8 @@ class EncryptionService {
         await _storage.delete(key: privateKeyStorageKey);
         await _storage.delete(key: publicKeyStorageKey);
         await _writeKeyPair(privateKeyStorageKey, publicKeyStorageKey, privateBytes, publicKey.bytes);
-      } catch (_) {
+      } catch (e, stack) {
+        HandledErrorReporting.report('secure messaging key storage', e, stack);
         throw SecureMessagingSetupException(
           'Could not set up secure messaging on this device. '
           'Try restarting the app; if this keeps happening, reinstalling should clear it.',

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:roost_app/services/handled_error_reporting.dart';
 import 'package:roost_app/models/property_verification.dart';
 import 'package:roost_app/models/user.dart';
 
@@ -550,7 +551,8 @@ class Property {
           .whereType<Map<String, dynamic>>()
           .map(NearbyFacility.fromJson)
           .toList();
-    } catch (_) {
+    } catch (e, stack) {
+      HandledErrorReporting.report('nearby facilities parse', e, stack);
       return [];
     }
   }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+import 'package:roost_app/services/handled_error_reporting.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/property_detail/video_labels.dart';
@@ -55,7 +56,8 @@ class _FullScreenVideoPlayerState extends State<FullScreenVideoPlayer> {
 
       // Listen for play-state changes to keep UI in sync.
       controller.addListener(_onVideoUpdate);
-    } catch (_) {
+    } catch (e, stack) {
+      HandledErrorReporting.report('video player start', e, stack);
       if (mounted) setState(() => _failed = true);
     }
   }
