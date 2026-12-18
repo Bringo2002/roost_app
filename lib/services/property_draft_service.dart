@@ -20,8 +20,12 @@ class PropertyDraftService {
 
   /// Persists [payload] and returns the id of the saved property, or null if
   /// the server did not return one. See [saveDraft] for how it behaves.
-  static Future<int?> save(int? draftId, Map<String, dynamic> payload) async =>
-      (await saveDraft(draftId, payload)).id;
+  static Future<int?> save(
+    int? draftId,
+    Map<String, dynamic> payload, {
+    String? clientRequestId,
+  }) async =>
+      (await saveDraft(draftId, payload, clientRequestId: clientRequestId)).id;
 
   /// Persists [payload] and reports what the server says about the saved
   /// listing: its id, and its verification state.
@@ -31,11 +35,20 @@ class PropertyDraftService {
   /// device), a new one is created instead so the landlord's work is not lost.
   /// Any other failure is rethrown.
   ///
+  /// [clientRequestId] is sent only when the listing is created, never on an
+  /// update. If the create succeeds on the server but its answer is lost (a
+  /// timeout, a dropped connection), the next save has no id yet and creates
+  /// again; with the same key the server recognises it and saves onto the
+  /// listing it already made, instead of making a second one.
+  ///
   /// The verification state matters because a save can clear a verification
   /// (changing the address or moving the pin does), so the caller has to show
   /// what the server now says rather than what it remembers.
   static Future<SavedDraft> saveDraft(
-      int? draftId, Map<String, dynamic> payload) async {
+    int? draftId,
+    Map<String, dynamic> payload, {
+    String? clientRequestId,
+  }) async {
     var currentId = draftId;
     if (currentId != null) {
       Object? updated;
@@ -62,7 +75,12 @@ class PropertyDraftService {
         return SavedDraft(id: currentId, verification: _verificationOf(updated));
       }
     }
-    final result = await ApiService.post('/api/properties', payload);
+    final result = await ApiService.post(
+      '/api/properties',
+      clientRequestId == null
+          ? payload
+          : {...payload, 'clientRequestId': clientRequestId},
+    );
     final newId = result is Map ? result['id'] as int? : null;
     return SavedDraft(
         id: newId ?? currentId, verification: _verificationOf(result));

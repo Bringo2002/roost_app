@@ -115,7 +115,11 @@ extension _Persistence on _AddPropertyPageState {
   }
 
   Future<int?> _persist(Map<String, dynamic> payload) async {
-    final saved = await PropertyDraftService.saveDraft(_draftId, payload);
+    final saved = await PropertyDraftService.saveDraft(
+      _draftId,
+      payload,
+      clientRequestId: _clientRequestId,
+    );
     _draftId = saved.id;
     _adoptVerification(saved.verification);
     return _draftId;
