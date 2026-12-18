@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:roost_app/services/handled_error_reporting.dart';
 import 'package:roost_app/services/api_service.dart';
 
 // ─── Result model ─────────────────────────────────────────────────────────────
@@ -178,7 +179,8 @@ class DocVerificationService {
           '${match.group(1)}-${match.group(2)}-${match.group(3)}T${match.group(4)}:${match.group(5)}:${match.group(6)}');
       if (dt == null) return false;
       return DateTime.now().difference(dt).inHours < 24;
-    } catch (_) {
+    } catch (e, stack) {
+      HandledErrorReporting.report('document photo EXIF check', e, stack);
       return false;
     }
   }

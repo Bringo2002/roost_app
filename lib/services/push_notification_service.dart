@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:roost_app/services/handled_error_reporting.dart';
 import 'package:roost_app/firebase_options.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/pages/search/property_detail_page.dart';
@@ -467,7 +468,8 @@ class PushNotificationService {
         ];
         await _saveToStorage();
       }
-    } catch (_) {
+    } catch (e, stack) {
+      HandledErrorReporting.report('saved notifications read', e, stack);
       _notifications = [];
     }
     _updateUnreadCount();
