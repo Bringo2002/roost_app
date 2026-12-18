@@ -83,8 +83,7 @@ class _SearchPageState extends State<SearchPage>
   bool _verifiedOnly = false;
   bool _docVerifiedOnly = false;
   bool _gpsVerifiedOnly = false;
-  bool _sortNewestFirst = false;
-  bool _sortRecommended = false;
+  SearchSort _sort = SearchSort.nearest;
 
   Position? _userPosition;
   String? _userNeighborhood;
@@ -244,7 +243,7 @@ class _SearchPageState extends State<SearchPage>
     // the newly-correct distance order. If the user has "newest first" or
     // "recommended" on, server order doesn't depend on location, so a
     // client re-pass (for the distance labels) is enough.
-    if (_sortNewestFirst || _sortRecommended) {
+    if (_sort != SearchSort.nearest) {
       _applyClientSideFilters();
     } else {
       await _fetchFiltered(trace: trace);
@@ -327,12 +326,9 @@ class _SearchPageState extends State<SearchPage>
     // first by default, newest first when that toggle is on, or the
     // server's own ranking when "recommended" is on. See searchSortParams.
     final pos = _userPosition;
-    params.addAll(searchSortParams(
-      recommended: _sortRecommended,
-      newestFirst: _sortNewestFirst,
-      lat: pos?.latitude,
-      lng: pos?.longitude,
-    ));
+    params.addAll(
+      searchSortParams(_sort, lat: pos?.latitude, lng: pos?.longitude),
+    );
 
     return params.entries
         .map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}')
@@ -539,9 +535,9 @@ class _SearchPageState extends State<SearchPage>
       userLat: _userPosition?.latitude,
       userLng: _userPosition?.longitude,
       prefHouseType: _houseType,
-      sortNewestFirst: _sortNewestFirst,
+      sortNewestFirst: _sort == SearchSort.newest,
       // Recommended: the server's order IS the display order.
-      keepGivenOrder: _sortRecommended,
+      keepGivenOrder: _sort == SearchSort.recommended,
     );
   }
 
@@ -564,8 +560,7 @@ class _SearchPageState extends State<SearchPage>
       _verifiedOnly = false;
       _docVerifiedOnly = false;
       _gpsVerifiedOnly = false;
-      _sortNewestFirst = false;
-      _sortRecommended = false;
+      _sort = SearchSort.nearest;
     });
     _fetchFiltered();
   }
@@ -592,8 +587,7 @@ class _SearchPageState extends State<SearchPage>
     if (_verifiedOnly) count++;
     if (_docVerifiedOnly) count++;
     if (_gpsVerifiedOnly) count++;
-    if (_sortNewestFirst) count++;
-    if (_sortRecommended) count++;
+    if (_sort != SearchSort.nearest) count++;
     return count;
   }
 
@@ -1015,12 +1009,13 @@ class _SearchPageState extends State<SearchPage>
                         title: const Text('Recommended Order',
                             style:
                                 TextStyle(color: Colors.white, fontSize: 14)),
-                        value: _sortRecommended,
+                        value: _sort == SearchSort.recommended,
                         activeThumbColor: Colors.white,
-                        onChanged: (val) => setSheetState(() {
-                          _sortRecommended = val;
-                          if (val) _sortNewestFirst = false;
-                        }),
+                        onChanged: (val) => setSheetState(
+                          () => _sort = val
+                              ? SearchSort.recommended
+                              : SearchSort.nearest,
+                        ),
                         contentPadding: EdgeInsets.zero,
                       ),
 
@@ -1029,12 +1024,13 @@ class _SearchPageState extends State<SearchPage>
                         title: const Text('Newest Listings First',
                             style:
                                 TextStyle(color: Colors.white, fontSize: 14)),
-                        value: _sortNewestFirst,
+                        value: _sort == SearchSort.newest,
                         activeThumbColor: Colors.white,
-                        onChanged: (val) => setSheetState(() {
-                          _sortNewestFirst = val;
-                          if (val) _sortRecommended = false;
-                        }),
+                        onChanged: (val) => setSheetState(
+                          () => _sort = val
+                              ? SearchSort.newest
+                              : SearchSort.nearest,
+                        ),
                         contentPadding: EdgeInsets.zero,
                       ),
 
@@ -1316,7 +1312,7 @@ class _SearchPageState extends State<SearchPage>
                               final km = _distanceKmTo(property);
                               return ImpressionTracker(
                                 propertyId: property.id,
-                                source: _sortRecommended
+                                source: _sort == SearchSort.recommended
                                     ? ListingEventSource.searchRecommended
                                     : ListingEventSource.search,
                                 child: PropertyCard(
