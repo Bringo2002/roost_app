@@ -90,6 +90,11 @@ class _SearchPageState extends State<SearchPage>
   String? _userNeighborhood;
   Timer? _debounceTimer;
 
+  // The free-text words sent to the server as `q`: the latest request's, and
+  // the ones the results on screen were fetched with.
+  String _requestedText = '';
+  String _serverText = '';
+
   @override
   void initState() {
     super.initState();
@@ -209,7 +214,23 @@ class _SearchPageState extends State<SearchPage>
   void _onSearchChanged() {
     _debounceTimer?.cancel();
     _debounceTimer =
-        Timer(const Duration(milliseconds: 300), _applyClientSideFilters);
+        Timer(const Duration(milliseconds: 300), _searchTextChanged);
+  }
+
+  /// What is left of the search box once price, house type and amenities
+  /// have been parsed out of it. These are the words the server matches.
+  String get _currentServerText =>
+      PropertySearch.parse(_searchCtrl.text.trim()).remainingText;
+
+  /// The words changed: ask the server again, since it ranks the matches and
+  /// can reach listings outside the browsing area. Otherwise only the
+  /// client-side constraints changed, which a local pass covers.
+  void _searchTextChanged() {
+    if (_currentServerText != _requestedText) {
+      _fetchFiltered();
+    } else {
+      _applyClientSideFilters();
+    }
   }
 
   /// Checks for a new location and refreshes the feed only if the user
@@ -279,11 +300,11 @@ class _SearchPageState extends State<SearchPage>
 
   /// Builds the query string for GET /api/properties/filter from the
   /// filter sheet's own state, plus pagination and (when relevant)
-  /// device location. Deliberately does NOT include anything parsed
-  /// from free-text search (PropertySearch.parse) -- the backend has no
-  /// NLP matching, so that stays a client-side pass over whatever this
-  /// returns, exactly as before.
-  String _buildFilterQuery(int page) {
+  /// device location. [text] is the free-text words left after
+  /// PropertySearch.parse took out price, house type and amenities; the
+  /// server matches those as `q`, ranks them, and tolerates close typos.
+  /// The structured parts stay a client-side pass over what this returns.
+  String _buildFilterQuery(int page, String text) {
     final params = <String, String>{};
 
     // '3BR+' isn't a literal value in the houseType column -- it means
@@ -314,6 +335,7 @@ class _SearchPageState extends State<SearchPage>
     if (_security) params['security'] = 'true';
     if (_verifiedOnly) params['verified'] = 'true';
 
+    if (text.isNotEmpty) params['q'] = text;
     params['page'] = '$page';
     params['size'] = '$_pageSize';
 
@@ -370,10 +392,13 @@ class _SearchPageState extends State<SearchPage>
 
     final generation = _fetchGeneration;
     final pageToFetch = loadMore ? _nextPage : 0;
+    // A next page continues the search that produced the page before it.
+    final text = loadMore ? _serverText : _currentServerText;
+    if (!loadMore) _requestedText = text;
 
     try {
       trace?.markApiRequestSent();
-      final query = _buildFilterQuery(pageToFetch);
+      final query = _buildFilterQuery(pageToFetch, text);
       final jsonList = await ApiService.get('/api/properties/filter?$query');
       final props =
           (jsonList as List).map((j) => Property.fromJson(j)).toList();
@@ -388,6 +413,7 @@ class _SearchPageState extends State<SearchPage>
 
       setState(() {
         _allProperties = loadMore ? [..._allProperties, ...props] : props;
+        _serverText = text;
         _hasMore = props.length == _pageSize;
         _nextPage = pageToFetch + 1;
         _loading = false;
@@ -433,7 +459,7 @@ class _SearchPageState extends State<SearchPage>
     final localParseFoundNothing = !localIntent.hasStructuredIntent;
 
     if (query.isEmpty || !localParseFoundNothing) {
-      _applyClientSideFilters();
+      _searchTextChanged();
       return;
     }
 
@@ -446,7 +472,7 @@ class _SearchPageState extends State<SearchPage>
       // falls back to a plain keyword search on the original query,
       // exactly what would have happened before this feature existed.
       setState(() => _aiSearchLoading = false);
-      _applyClientSideFilters();
+      _searchTextChanged();
       return;
     }
 
@@ -485,6 +511,9 @@ class _SearchPageState extends State<SearchPage>
 
   void _applyClientSideFilters({RefreshTrace? trace}) {
     final intent = PropertySearch.parse(_searchCtrl.text.trim());
+    // Results fetched with these same words were already matched (and ranked)
+    // by the server; only a fetch still in flight leaves them to the local check.
+    final serverMatchedText = _serverText == intent.remainingText;
 
     setState(() {
       _results = _allProperties.where((p) {
@@ -493,7 +522,11 @@ class _SearchPageState extends State<SearchPage>
         // 20k", "unfurnished", "pool") -- additional constraints on top
         // of whatever the filter sheet already narrowed server-side, not
         // a replacement for it. See PropertySearch for the rules.
-        final matchesSearch = PropertySearch.matches(p, intent);
+        final matchesSearch = PropertySearch.matches(
+          p,
+          intent,
+          serverMatchedText: serverMatchedText,
+        );
 
         final matchesBalcony = !_balcony || p.balcony;
         final matchesPetFriendly = !_petFriendly || p.petFriendly;
@@ -532,8 +565,9 @@ class _SearchPageState extends State<SearchPage>
       userLat: _userPosition?.latitude,
       userLng: _userPosition?.longitude,
       prefHouseType: _houseType,
-      // Any explicit order: the server's order IS the display order.
-      keepGivenOrder: _sort != SearchSort.nearest,
+      // Any explicit order, or a text query (ranked by relevance, then
+      // distance): the server's order IS the display order.
+      keepGivenOrder: _sort != SearchSort.nearest || _serverText.isNotEmpty,
     );
   }
 
@@ -1137,7 +1171,7 @@ class _SearchPageState extends State<SearchPage>
                               onSubmitted: (_) => _onSearchSubmitted(),
                               onClear: () {
                                 _debounceTimer?.cancel();
-                                _applyClientSideFilters();
+                                _searchTextChanged();
                               },
                               trailing: _buildFilterButton(),
                             ),

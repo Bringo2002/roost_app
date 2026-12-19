@@ -299,7 +299,12 @@ class PropertySearch {
   }
 
   /// Whether [p] satisfies every part of [intent].
-  static bool matches(Property p, SearchIntent intent) {
+  ///
+  /// [serverMatchedText] is true when the listings were fetched with the
+  /// intent's words as the server's `q`: the server has already matched (and
+  /// ranked) those words, so the local word check is skipped. Price, house
+  /// type, furnishing and amenities are always checked here.
+  static bool matches(Property p, SearchIntent intent, {bool serverMatchedText = false}) {
     final ht = intent.houseType;
     if (ht != null) {
       final ok = p.houseType.toUpperCase() == ht || (ht == '3BR+' && p.bedrooms >= 3);
@@ -326,6 +331,7 @@ class PropertySearch {
       return false;
     }
 
+    if (serverMatchedText) return true;
     for (final token in intent.tokens) {
       if (!_tokenMatches(token, haystack, wordSet)) return false;
     }
