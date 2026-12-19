@@ -143,6 +143,13 @@ void main() {
       return all.where((p) => PropertySearch.matches(p, intent)).map((p) => p.id!).toList();
     }
 
+    test('serverMatchedText skips the word check but keeps the constraints', () {
+      final intent = PropertySearch.parse('zzzzzz under 20k');
+      expect(PropertySearch.matches(kilimani, intent), isFalse);
+      expect(PropertySearch.matches(kilimani, intent, serverMatchedText: true), isTrue);
+      expect(PropertySearch.matches(westlands, intent, serverMatchedText: true), isFalse);
+    });
+
     test('empty query matches everything', () {
       expect(search(''), [1, 2, 3, 4]);
     });
