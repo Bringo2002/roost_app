@@ -54,3 +54,7 @@ devtools_options.yaml
 # Applied-patch files should never be committed
 *.diff
 *.patch
+
+# Leftovers from tools and one-off commands. `git add -A` once committed these.
+*.backup
+analyze.txt
