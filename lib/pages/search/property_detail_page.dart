@@ -148,52 +148,55 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
     }
   }
 
-  /// Populates nearby amenities for the listing. Tries the backend first
-  /// (which fills facilities server-side after GPS verification), then
-  /// falls back to the Google Places API client-side so renters always
-  /// see supermarkets, pharmacies, schools, and other neighbourhood
-  /// amenities that make a listing attractive.
+  /// Populates nearby amenities for the listing in two steps, showing the
+  /// first before starting the second.
   ///
-  /// Only runs when the listing arrived without facilities, so listings
-  /// that already have them cost no extra request. Best-effort: any
-  /// failure just leaves the section hidden, exactly as before.
+  /// 1. The backend's list, when the listing arrived without one (the
+  ///    server fills it a few seconds after GPS verification).
+  /// 2. Google Places, for every category that list does not have. The
+  ///    server covers only mall, hospital, supermarket, pharmacy and school,
+  ///    so this is what adds bank, restaurant, police, bus station and
+  ///    petrol station, and everything for a listing the server never
+  ///    looked up. The server's entries are kept as they are.
+  ///
+  /// Best-effort: any failure just leaves out what could not be found.
   Future<void> _refreshNearbyFacilities() async {
     final id = widget.property.id;
-    if (id == null || widget.property.nearbyFacilities.isNotEmpty) return;
+    if (id == null) return;
 
-    // 1. Try the backend first — it may have computed facilities after
-    //    GPS verification (mall, hospital, road).
-    try {
-      final response = await ApiService.get('/api/properties/$id');
-      if (response is Map) {
-        final fresh = Property.fromJson(Map<String, dynamic>.from(response));
-        if (mounted && fresh.nearbyFacilities.isNotEmpty) {
-          setState(() {
-            _refreshed = widget.property.copyWith(
-              nearbyFacilities: fresh.nearbyFacilities,
-            );
-          });
-          return; // Backend had data — done.
+    var known = widget.property.nearbyFacilities;
+
+    if (known.isEmpty) {
+      try {
+        final response = await ApiService.get('/api/properties/$id');
+        if (response is Map) {
+          final fresh = Property.fromJson(Map<String, dynamic>.from(response));
+          if (fresh.nearbyFacilities.isNotEmpty) {
+            known = fresh.nearbyFacilities;
+            if (!mounted) return;
+            setState(() {
+              _refreshed = widget.property.copyWith(nearbyFacilities: known);
+            });
+          }
         }
+      } catch (e) {
+        debugPrint('Backend nearby facilities fetch failed for $id: $e');
       }
-    } catch (e) {
-      debugPrint('Backend nearby facilities fetch failed for $id: $e');
     }
 
-    // 2. Client-side fallback: use Google Places API to find nearby
-    //    amenities from the property's coordinates.
     final lat = _property.latitude;
     final lng = _property.longitude;
     if (lat == null || lng == null || lat == 0 || lng == 0) return;
 
     try {
-      final places = await NearbyPlacesService.fetch(
+      final completed = await NearbyPlacesService.fillMissing(
         latitude: lat,
         longitude: lng,
+        known: known,
       );
-      if (!mounted || places.isEmpty) return;
+      if (!mounted || completed.length == known.length) return;
       setState(() {
-        _refreshed = widget.property.copyWith(nearbyFacilities: places);
+        _refreshed = widget.property.copyWith(nearbyFacilities: completed);
       });
     } catch (e) {
       debugPrint('Places API nearby facilities fetch failed for $id: $e');
