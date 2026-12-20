@@ -9,12 +9,14 @@ import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 
 /// Thrown when a message can't be encrypted because the recipient hasn't
-/// uploaded a public key yet (i.e. hasn't opened the app since end-to-end
-/// encryption shipped).
+/// uploaded a public key yet (i.e. hasn't opened an updated version of the
+/// app since end-to-end encryption shipped). The default message is worded
+/// for the sender and points them to calling instead.
 class RecipientKeyUnavailableException implements Exception {
   final String message;
   RecipientKeyUnavailableException([
-    this.message = "This user hasn't enabled secure messaging yet.",
+    this.message =
+        "This owner hasn't updated Roost yet, so messaging isn't available. You can call them instead.",
   ]);
 
   @override

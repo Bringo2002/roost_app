@@ -20,7 +20,7 @@ void main() {
   test('keeps the secure-messaging messages', () {
     expect(
       chatSendErrorMessage(RecipientKeyUnavailableException()),
-      "This user hasn't enabled secure messaging yet.",
+      "This owner hasn't updated Roost yet, so messaging isn't available. You can call them instead.",
     );
     expect(
       chatSendErrorMessage(SecureMessagingSetupException()),
