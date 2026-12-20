@@ -27,12 +27,14 @@ void main() {
     fake = FakeCrashReporter();
     CrashReporting.instance = fake;
     AuthService.saveTokenOverride = (_) async {};
+    AuthService.refreshTokenOverride = () async => false;
   });
 
   tearDown(() {
     CrashReporting.instance = const NoopCrashReporter();
     AuthService.saveTokenOverride = null;
     AuthService.getTokenOverride = null;
+    AuthService.refreshTokenOverride = null;
   });
 
   group('crashUserIdFromToken', () {

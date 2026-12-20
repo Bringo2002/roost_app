@@ -757,17 +757,47 @@ class AuthService {
     }
   }
 
+  /// A token lasts 30 days, and the server only renews one that is still
+  /// valid (`/refresh` needs a signed-in caller). Renewing once a token is more
+  /// than a day old keeps anyone who opens the app at least once a month
+  /// signed in, instead of sending them to the login screen on day 30.
+  static const Duration _renewWhenLessThan = Duration(days: 29);
+
+  static bool _renewing = false;
+
+  /// Whether [token] is due for renewal. A token that cannot be read is not.
+  @visibleForTesting
+  static bool shouldRenew(String token, {DateTime? now}) {
+    try {
+      final expires = JwtDecoder.getExpirationDate(token);
+      return expires.difference(now ?? DateTime.now()) < _renewWhenLessThan;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Renews a token that is still valid, without making anyone wait. If it
+  /// fails, nothing changes: the current token stays valid until it expires.
+  static void _renewInBackground(String token) {
+    if (_renewing || !shouldRenew(token)) return;
+    _renewing = true;
+    refreshToken().catchError((_) => false).whenComplete(() => _renewing = false);
+  }
+
   static Future<bool> isLoggedIn() async {
     final token = await getToken();
     if (token == null || token.isEmpty) return false;
     try {
       if (JwtDecoder.isExpired(token)) {
+        // The server renews only a token that is still valid, so an expired
+        // one normally cannot be renewed and the session ends here.
         final refreshed = await refreshToken();
         if (refreshed) return true;
         await logout();
         return false;
       }
       _identifyForCrashReports(token);
+      _renewInBackground(token);
       return true;
     } catch (_) {
       await logout();
