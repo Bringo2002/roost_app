@@ -233,7 +233,9 @@ class PropertySearch {
 
     // Punctuation -> spaces ("2-bedroom", "pet-friendly", "3+").
     t = t.replaceAll(RegExp(r'[-–_/+]'), ' ');
-    t = t.replaceAll(RegExp(r'[^a-z0-9.\s]'), ' ');
+    // Letters and digits of any script stay, so "São Paulo" keeps both words
+    // the way the server's own tokenizer does.
+    t = t.replaceAll(RegExp(r'[^\p{L}\p{N}.\s]', unicode: true), ' ');
     t = t.replaceAll(RegExp(r'(?<!\d)\.|\.(?!\d)'), ' ');
 
     String? houseType;

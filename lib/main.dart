@@ -28,6 +28,7 @@ import 'package:roost_app/services/location_service.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/utils/property_sorter.dart';
 import 'package:roost_app/utils/property_search.dart';
+import 'package:roost_app/utils/search_request.dart';
 import 'package:roost_app/theme/app_theme.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
@@ -503,6 +504,11 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
   /// data — the same concurrency guard as SearchPage.
   int _fetchGeneration = 0;
 
+  /// The normalized search text of the latest fresh request, and of the one
+  /// the feed on screen was fetched with. A next page repeats the second.
+  String _requestedSearch = '';
+  String _serverSearch = '';
+
   /// True while a location-change or app-resume refresh is loading in
   /// the background with previous results still visible.
   bool _isRefreshing = false;
@@ -600,7 +606,20 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
   void _onSearchChanged() {
     _debounceTimer?.cancel();
     _debounceTimer =
-        Timer(const Duration(milliseconds: 300), _filterProperties);
+        Timer(const Duration(milliseconds: 300), _searchTextChanged);
+  }
+
+  String get _currentSearch => normalizeSearchText(searchController.text);
+
+  /// New search text goes to the server, which matches and ranks it and can
+  /// reach listings outside the loaded pages. The same text as the last
+  /// request starts nothing new.
+  void _searchTextChanged() {
+    if (_currentSearch != _requestedSearch) {
+      _fetchProperties();
+    } else {
+      _filterProperties();
+    }
   }
 
   void _onFocusChanged() {
@@ -671,13 +690,21 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
     return LocationService.distanceKm(pos.latitude, pos.longitude, lat, lng);
   }
 
-  /// Query string for GET /api/properties (paginated form) -- same
-  /// page/size/lat/lng params SearchPage sends to /api/properties/filter,
-  /// but against the plain feed endpoint so availability/coordinate
-  /// requirements from /filter don't apply here. See the field comment
-  /// above for why that distinction matters for this feed specifically.
-  String _buildQuery(int page) {
-    final params = <String, String>{'page': '$page', 'size': '$_pageSize'};
+  /// The feed endpoint: the plain feed with no search text, so availability
+  /// and coordinate requirements from /filter don't apply to browsing (see the
+  /// field comment above); /filter once there is text to match.
+  String _feedEndpoint(String search) =>
+      search.isEmpty ? '/api/properties' : '/api/properties/filter';
+
+  /// Query string for the paginated feed: page, size and the device position
+  /// (which bounds the area; a typed place can still reach outside it), plus
+  /// the typed parameters and `q` of a search (see searchFilterParams).
+  String _buildQuery(int page, String search) {
+    final params = <String, String>{
+      if (search.isNotEmpty) ...searchFilterParams(search),
+      'page': '$page',
+      'size': '$_pageSize',
+    };
     final pos = _userPosition;
     if (pos != null) {
       params['lat'] = '${pos.latitude}';
@@ -697,6 +724,8 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
       _fetchGeneration++;
       // Keep old results visible during background refresh.
       setState(() {
+        // A next page still in flight belongs to the feed being replaced.
+        _loadingMore = false;
         if (properties.isNotEmpty) {
           _isRefreshing = true;
         }
@@ -705,21 +734,32 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
 
     final generation = _fetchGeneration;
     final pageToFetch = loadMore ? _nextPage : 0;
+    // A next page continues the search that produced the page before it.
+    final search = loadMore ? _serverSearch : _currentSearch;
+    if (!loadMore) _requestedSearch = search;
 
     try {
       trace?.markApiRequestSent();
-      final query = _buildQuery(pageToFetch);
-      final jsonList = await ApiService.get('/api/properties?$query');
+      final query = _buildQuery(pageToFetch, search);
+      final jsonList =
+          await ApiService.get('${_feedEndpoint(search)}?$query');
       if (!mounted) return;
 
-      // Stale-response guard.
-      if (!loadMore && generation != _fetchGeneration) return;
+      // Stale-response guard. A next page counts too: it continues a feed
+      // that a fresh fetch has since replaced.
+      if (generation != _fetchGeneration) return;
 
       final props =
           (jsonList as List).map((json) => Property.fromJson(json)).toList();
       trace?.markApiResponseReceived(itemCount: props.length);
       setState(() {
-        properties = loadMore ? [...properties, ...props] : props;
+        // Listings can be added between two page requests, which shifts what
+        // the next page starts with; keep each listing once.
+        final onScreen = {for (final p in properties) p.id};
+        properties = loadMore
+            ? [...properties, ...props.where((p) => !onScreen.contains(p.id))]
+            : props;
+        _serverSearch = search;
         _hasMore = props.length == _pageSize;
         _nextPage = pageToFetch + 1;
         _error = null;
@@ -730,7 +770,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
       _filterProperties(trace: trace);
     } catch (e) {
       if (!mounted) return;
-      if (!loadMore && generation != _fetchGeneration) return;
+      if (generation != _fetchGeneration) return;
       setState(() {
         loading = false;
         _loadingMore = false;
@@ -765,10 +805,16 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
 
   void _filterProperties({RefreshTrace? trace}) {
     final intent = PropertySearch.parse(searchController.text);
+    // A feed fetched with these same words was already matched and ranked by
+    // the server; only a fetch still in flight leaves them to the local check.
+    final serverMatched = _serverSearch == _currentSearch;
+    final serverRanked =
+        PropertySearch.parse(_serverSearch).remainingText.isNotEmpty;
 
     setState(() {
       final matching = properties.where((p) {
-        final matchesQuery = PropertySearch.matches(p, intent);
+        final matchesQuery = PropertySearch.matches(p, intent,
+            serverMatchedText: serverMatched);
         final matchesType = selectedType == 'all' ||
             p.type.toLowerCase() == selectedType.toLowerCase();
         return matchesQuery && matchesType;
@@ -782,6 +828,8 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
         prefBudgetMin: _prefBudgetMin,
         prefBudgetMax: _prefBudgetMax,
         prefTimeframe: _prefTimeframe,
+        // A text query comes back ranked by relevance, then distance.
+        keepGivenOrder: serverRanked,
       );
     });
 

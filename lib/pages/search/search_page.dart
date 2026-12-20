@@ -12,6 +12,7 @@ import 'package:roost_app/utils/feed_diagnostics.dart';
 import 'package:roost_app/utils/property_sorter.dart';
 import 'package:roost_app/utils/search_sort_params.dart';
 import 'package:roost_app/utils/property_search.dart';
+import 'package:roost_app/utils/search_request.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
@@ -90,10 +91,10 @@ class _SearchPageState extends State<SearchPage>
   String? _userNeighborhood;
   Timer? _debounceTimer;
 
-  // The free-text words sent to the server as `q`: the latest request's, and
-  // the ones the results on screen were fetched with.
-  String _requestedText = '';
-  String _serverText = '';
+  // The normalized search text of the latest fresh request, and of the one the
+  // results on screen were fetched with. A next page repeats the second.
+  String _requestedSearch = '';
+  String _serverSearch = '';
 
   @override
   void initState() {
@@ -217,16 +218,19 @@ class _SearchPageState extends State<SearchPage>
         Timer(const Duration(milliseconds: 300), _searchTextChanged);
   }
 
-  /// What is left of the search box once price, house type and amenities
-  /// have been parsed out of it. These are the words the server matches.
-  String get _currentServerText =>
-      PropertySearch.parse(_searchCtrl.text.trim()).remainingText;
+  String get _currentSearch => normalizeSearchText(_searchCtrl.text);
 
-  /// The words changed: ask the server again, since it ranks the matches and
-  /// can reach listings outside the browsing area. Otherwise only the
-  /// client-side constraints changed, which a local pass covers.
+  /// True when the results on screen carry the server's text ranking, so the
+  /// client must not re-sort them.
+  bool get _serverRanked =>
+      PropertySearch.parse(_serverSearch).remainingText.isNotEmpty;
+
+  /// The search text changed: ask the server again, since it ranks the matches
+  /// and can reach listings outside the browsing area. The same text as the
+  /// last request starts nothing new; only client-side constraints are
+  /// re-applied.
   void _searchTextChanged() {
-    if (_currentServerText != _requestedText) {
+    if (_currentSearch != _requestedSearch) {
       _fetchFiltered();
     } else {
       _applyClientSideFilters();
@@ -300,42 +304,29 @@ class _SearchPageState extends State<SearchPage>
 
   /// Builds the query string for GET /api/properties/filter from the
   /// filter sheet's own state, plus pagination and (when relevant)
-  /// device location. [text] is the free-text words left after
-  /// PropertySearch.parse took out price, house type and amenities; the
-  /// server matches those as `q`, ranks them, and tolerates close typos.
-  /// The structured parts stay a client-side pass over what this returns.
-  String _buildFilterQuery(int page, String text) {
+  /// device location. [search] is the normalized search-box text: its price,
+  /// house type and furnishing move into the typed parameters and the place
+  /// words go as `q` (see searchFilterParams). The server matches, ranks and
+  /// tolerates close typos; this client adds no second fuzzy pass.
+  String _buildFilterQuery(int page, String search) {
     final params = <String, String>{};
 
-    // '3BR+' isn't a literal value in the houseType column -- it means
-    // "3 or more bedrooms", which is exactly what the bedrooms param's
-    // >= semantics already express, so it's folded into the bedrooms
-    // floor instead of sent as `type` (which does an exact string match
-    // and would incorrectly exclude a stored, say, "4BR").
-    if (_houseType == '3BR+') {
-      final floor = _bedrooms > 3 ? _bedrooms : 3;
-      params['bedrooms'] = '$floor';
-    } else {
-      if (_houseType != 'All') params['type'] = _houseType;
-      if (_bedrooms > 0) params['bedrooms'] = '$_bedrooms';
-    }
-
     final config = CountryService.config;
-    if (_priceRange.start > config.priceMin) {
-      params['minPrice'] = '${_priceRange.start}';
-    }
-    if (_priceRange.end < config.priceMax) {
-      params['maxPrice'] = '${_priceRange.end}';
-    }
+    params.addAll(searchFilterParams(
+      search,
+      houseType: _houseType,
+      bedrooms: _bedrooms,
+      minPrice: _priceRange.start > config.priceMin ? _priceRange.start : null,
+      maxPrice: _priceRange.end < config.priceMax ? _priceRange.end : null,
+      furnished: _furnished,
+    ));
 
-    if (_furnished) params['furnished'] = 'true';
     if (_parking) params['parking'] = 'true';
     if (_wifi) params['wifi'] = 'true';
     if (_water) params['water'] = 'true';
     if (_security) params['security'] = 'true';
     if (_verifiedOnly) params['verified'] = 'true';
 
-    if (text.isNotEmpty) params['q'] = text;
     params['page'] = '$page';
     params['size'] = '$_pageSize';
 
@@ -384,6 +375,8 @@ class _SearchPageState extends State<SearchPage>
       // load (no results to show yet).
       setState(() {
         _loadError = false;
+        // A next page still in flight belongs to the search being replaced.
+        _loadingMore = false;
         if (_allProperties.isNotEmpty) {
           _isRefreshing = true;
         }
@@ -393,12 +386,12 @@ class _SearchPageState extends State<SearchPage>
     final generation = _fetchGeneration;
     final pageToFetch = loadMore ? _nextPage : 0;
     // A next page continues the search that produced the page before it.
-    final text = loadMore ? _serverText : _currentServerText;
-    if (!loadMore) _requestedText = text;
+    final search = loadMore ? _serverSearch : _currentSearch;
+    if (!loadMore) _requestedSearch = search;
 
     try {
       trace?.markApiRequestSent();
-      final query = _buildFilterQuery(pageToFetch, text);
+      final query = _buildFilterQuery(pageToFetch, search);
       final jsonList = await ApiService.get('/api/properties/filter?$query');
       final props =
           (jsonList as List).map((j) => Property.fromJson(j)).toList();
@@ -408,12 +401,21 @@ class _SearchPageState extends State<SearchPage>
 
       // Stale-response guard: if a newer fetch was started while this
       // one was in flight, discard these results — they belong to an
-      // older location/filter state.
-      if (!loadMore && generation != _fetchGeneration) return;
+      // older query, location or filter state. A next page counts too: it
+      // continues a search that a fresh fetch has since replaced.
+      if (generation != _fetchGeneration) return;
 
+      // Listings can be added between two page requests, which shifts what
+      // the next page starts with; keep each listing once.
+      final onScreen = {for (final p in _allProperties) p.id};
       setState(() {
-        _allProperties = loadMore ? [..._allProperties, ...props] : props;
-        _serverText = text;
+        _allProperties = loadMore
+            ? [
+                ..._allProperties,
+                ...props.where((p) => !onScreen.contains(p.id)),
+              ]
+            : props;
+        _serverSearch = search;
         _hasMore = props.length == _pageSize;
         _nextPage = pageToFetch + 1;
         _loading = false;
@@ -424,7 +426,7 @@ class _SearchPageState extends State<SearchPage>
     } catch (_) {
       if (!mounted) return;
       // Don't overwrite state if a newer generation is already active.
-      if (!loadMore && generation != _fetchGeneration) return;
+      if (generation != _fetchGeneration) return;
       setState(() {
         _loading = false;
         _loadingMore = false;
@@ -513,7 +515,7 @@ class _SearchPageState extends State<SearchPage>
     final intent = PropertySearch.parse(_searchCtrl.text.trim());
     // Results fetched with these same words were already matched (and ranked)
     // by the server; only a fetch still in flight leaves them to the local check.
-    final serverMatchedText = _serverText == intent.remainingText;
+    final serverMatchedText = _serverSearch == _currentSearch;
 
     setState(() {
       _results = _allProperties.where((p) {
@@ -567,7 +569,7 @@ class _SearchPageState extends State<SearchPage>
       prefHouseType: _houseType,
       // Any explicit order, or a text query (ranked by relevance, then
       // distance): the server's order IS the display order.
-      keepGivenOrder: _sort != SearchSort.nearest || _serverText.isNotEmpty,
+      keepGivenOrder: _sort != SearchSort.nearest || _serverRanked,
     );
   }
 
