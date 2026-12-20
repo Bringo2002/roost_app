@@ -531,6 +531,38 @@ void main() {
     );
   });
 
+  testWidgets('a verify-gps response missing a flag changes nothing',
+      (tester) async {
+    LocationService.getCurrentPositionOverride = () async => _fakePosition();
+    ApiService.client = MockClient((request) async {
+      if (request.method == 'GET') {
+        return _json(_page(
+            items: [_item(id: 1, status: 'PUBLISHED')],
+            total: 1,
+            available: 1));
+      }
+      // No `verified` flag: a contract break, not something to default.
+      if (request.method == 'POST') return _json({'gpsVerified': true});
+      fail('unexpected request: ${request.method} ${request.url}');
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+
+    const pillText = 'Stand at property & tap to verify GPS location';
+    await tester.ensureVisible(find.text(pillText));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(pillText));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Couldn't verify this location. Please try again."),
+      findsOneWidget,
+    );
+    expect(find.text(pillText), findsOneWidget);
+    expect(find.text('0/1 Listings Fully Verified'), findsOneWidget);
+  });
+
   testWidgets('endorsing from the share fallback reloads the listings',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 4000);

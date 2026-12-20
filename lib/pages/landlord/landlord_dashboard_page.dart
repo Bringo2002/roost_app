@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/gps_verification.dart';
 import 'package:roost_app/models/my_listings_page.dart';
 import 'package:roost_app/models/publication_violation.dart';
 import 'package:roost_app/services/country_service.dart';
@@ -420,14 +421,20 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           LocationService.verificationPayload(position));
       if (!mounted) return;
       if (index != -1) {
-        // Adopt the server's response instead of guessing which fields
-        // changed: verify-gps also recomputes the overall `verified`
-        // flag (phone + GPS + photos), which a local gpsVerified-only
+        // Adopt the two flags from the server's response instead of
+        // flipping gpsVerified locally: verify-gps also recomputes the
+        // overall `verified` flag (phone + GPS + photos), which a local
         // flip would leave stale -- both on the card's badge and in
         // _verifiedCount below, which (unlike the filter-chip counts)
         // has no per-mutation bucket logic of its own to catch this.
-        final updated = Property.fromJson(res as Map<String, dynamic>);
-        final wasVerified = _myListings[index].verified;
+        // Nothing else on the row changes with a GPS check.
+        final result = GpsVerification.fromJson(res as Map<String, dynamic>);
+        final current = _myListings[index];
+        final wasVerified = current.verified;
+        final updated = current.copyWith(
+          verified: result.verified,
+          gpsVerified: result.gpsVerified,
+        );
         setState(() {
           _myListings[index] = updated;
           if (updated.verified && !wasVerified) _verifiedCount++;
