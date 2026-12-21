@@ -545,13 +545,33 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
           MaterialPageRoute(
             builder: (_) => EndorsementPage(
               initialToken: token,
-              property: property,
               onEndorsed: _loadListings,
             ),
           ),
         );
       }
     }
+  }
+
+  /// Opens the endorsement page for an already endorsed listing. The page
+  /// needs the full listing, which the slim list item cannot supply, so it
+  /// is loaded first; [_fetchFullProperty] reports a failure.
+  Future<void> _viewEndorsementBadge(Property property) async {
+    if (_isBusy(property) || property.id == null) return;
+    setState(() => _busyIds.add(property.id!));
+    final full = await _fetchFullProperty(property);
+    if (!mounted) return;
+    setState(() => _busyIds.remove(property.id));
+    if (full == null) return;
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EndorsementPage(
+          initialToken: full.endorsementToken,
+          property: full,
+        ),
+      ),
+    );
   }
 
   Widget _buildStatsHeader() {
@@ -983,18 +1003,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                                     onVerifyGps: () => _verifyGps(property),
                                     onShareEndorsement: () =>
                                         _shareLandlordEndorsement(property),
-                                    onViewEndorsementBadge: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => EndorsementPage(
-                                            initialToken:
-                                                property.endorsementToken,
-                                            property: property,
-                                          ),
-                                        ),
-                                      );
-                                    },
+                                    onViewEndorsementBadge: () =>
+                                        _viewEndorsementBadge(property),
                                   ),
                                 );
                               },

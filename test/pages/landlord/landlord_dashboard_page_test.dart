@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:roost_app/pages/landlord/add_property_page.dart';
+import 'package:roost_app/pages/landlord/endorsement_page.dart';
 import 'package:roost_app/pages/landlord/landlord_dashboard_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -579,10 +580,11 @@ void main() {
         listingFetches++;
         return _json(_page(items: [caretakerListing], total: 1, available: 1));
       }
+      // GET loads the listing by its code; POST endorses it.
       return _json({
         ..._fullProperty(id: 1),
         'managerRole': 'CARETAKER',
-        'landlordEndorsed': true,
+        'landlordEndorsed': request.method == 'POST',
       });
     });
     final nameField = find.widgetWithText(TextField, 'Your full name');
@@ -599,5 +601,67 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(listingFetches, 2);
+  });
+
+  testWidgets('View Badge loads the full listing and opens the page',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    var fullFetches = 0;
+    final endorsedListing = {
+      ..._item(id: 1),
+      'managerRole': 'CARETAKER',
+      'landlordEndorsed': true,
+    };
+    ApiService.client = MockClient((request) async {
+      if (request.url.path == '/api/v2/properties/my-listings') {
+        return _json(_page(items: [endorsedListing], total: 1, available: 1));
+      }
+      if (request.url.path == '/api/properties/1') {
+        fullFetches++;
+        return _json({
+          ..._fullProperty(id: 1),
+          'managerRole': 'CARETAKER',
+          'landlordEndorsed': true,
+        });
+      }
+      return _json({'error': 'unexpected request'}, 404);
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View Badge'));
+    await tester.pumpAndSettle();
+
+    expect(fullFetches, 1);
+    expect(find.byType(EndorsementPage), findsOneWidget);
+    expect(find.text('Listing Fully Endorsed!'), findsOneWidget);
+  });
+
+  testWidgets('View Badge explains a failed load and does not open the page',
+      (tester) async {
+    final endorsedListing = {
+      ..._item(id: 1),
+      'managerRole': 'CARETAKER',
+      'landlordEndorsed': true,
+    };
+    ApiService.client = MockClient((request) async {
+      if (request.url.path == '/api/v2/properties/my-listings') {
+        return _json(_page(items: [endorsedListing], total: 1, available: 1));
+      }
+      return _json({'error': 'Listing not found'}, 404);
+    });
+
+    await tester.pumpWidget(wrap(const LandlordDashboardPage()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('View Badge'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text("Couldn't load full listing details: Listing not found"),
+      findsOneWidget,
+    );
+    expect(find.byType(EndorsementPage), findsNothing);
   });
 }
