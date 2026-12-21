@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:video_player/video_player.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 import 'package:roost_app/widgets/property_detail/full_screen_video_player.dart';
 import 'package:roost_app/widgets/property_detail/hero_media_gallery.dart';
+import 'package:roost_app/widgets/property/property_image.dart';
 
 import '../../helpers/fake_video_controller.dart';
 import '../../helpers/offline_images.dart';
@@ -84,6 +86,24 @@ void main() {
       SystemChannels.platform,
       null,
     );
+  });
+
+  group('HeroMediaGallery photo decoding', () {
+    testWidgets('the full-size photo is decoded at the screen width, not at its original size', (tester) async {
+      await _pumpGallery(tester, _property(imageUrls: [_photoA, _photoB]));
+
+      final photos = tester
+          .widgetList<CachedNetworkImage>(find.byWidgetPredicate((w) => w is CachedNetworkImage && w.imageUrl == _photoA))
+          .toList();
+
+      expect(photos, isNotEmpty);
+      final expected = propertyPhotoMemCacheWidth(tester.element(find.byType(HeroMediaGallery)));
+      for (final photo in photos) {
+        expect(photo.memCacheWidth, expected);
+        // Width only: a height as well would stretch photos of another ratio.
+        expect(photo.memCacheHeight, isNull);
+      }
+    });
   });
 
   group('HeroMediaGallery slides', () {
