@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -781,7 +782,15 @@ class AuthService {
   static void _renewInBackground(String token) {
     if (_renewing || !shouldRenew(token)) return;
     _renewing = true;
-    refreshToken().catchError((_) => false).whenComplete(() => _renewing = false);
+    unawaited(() async {
+      try {
+        await refreshToken();
+      } catch (_) {
+        // A failed renewal changes nothing: the current token stays valid.
+      } finally {
+        _renewing = false;
+      }
+    }());
   }
 
   static Future<bool> isLoggedIn() async {
