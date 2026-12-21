@@ -8,24 +8,6 @@
 part of '../add_property_page.dart';
 
 extension _ReviewSection on _AddPropertyPageState {
-  String _buildManagementReviewValue() {
-    if (_managerRole == 'LANDLORD') return 'Direct Owner';
-    final role = _managerRole == 'CARETAKER' ? 'Caretaker' : 'Agent';
-    final name = _caretakerNameCtrl.text.trim();
-    final parts = <String>['$role: $name'];
-    if (_managerRole == 'CARETAKER' && _caretakerLivesOnSite) {
-      parts.add('Lives on-site');
-    }
-    final ownerName = _ownerNameCtrl.text.trim();
-    if (ownerName.isNotEmpty) {
-      parts.add('Owner: $ownerName (pending endorsement)');
-    }
-    if (_noViewingFeePledge) {
-      parts.add('Free viewings pledged');
-    }
-    return parts.join(' | ');
-  }
-
   Property _buildPreviewProperty() {
     final rawPhone = _phoneCtrl.text.trim();
     final dialCode = CountryService.config.dialCode;
@@ -114,10 +96,33 @@ extension _ReviewSection on _AddPropertyPageState {
   // ─────────────────────────────────────────────────────────────────────
 
   Widget _buildReviewStep() {
+    final price = double.tryParse(_priceCtrl.text.trim()) ?? 0;
     final selectedStandard = kAmenityOptions
         .where((a) => _amenityState[a.key] == true)
         .map((a) => a.label);
-    final selected = [...selectedStandard, ..._customAmenities];
+
+    final review = ListingReview(
+      photoCount: _imageUrls.length,
+      minPhotos: _minPhotos,
+      title: _titleCtrl.text,
+      houseTypeLabel: _houseTypeLabels[_houseType] ?? _houseType,
+      price: price,
+      priceLabel: CountryService.pricePerMonth(price),
+      bedrooms: _bedrooms,
+      bathrooms: _bathrooms,
+      location: _locationCtrl.text,
+      locationConfirmed: _locationConfirmed,
+      gpsVerified: _gpsVerified,
+      amenities: [...selectedStandard, ..._customAmenities],
+      phone: _phoneCtrl.text,
+      managementSummary: ListingReview.managementSummary(
+        managerRole: _managerRole,
+        caretakerName: _caretakerNameCtrl.text,
+        caretakerLivesOnSite: _caretakerLivesOnSite,
+        ownerName: _ownerNameCtrl.text,
+        noViewingFeePledge: _noViewingFeePledge,
+      ),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,79 +133,14 @@ extension _ReviewSection on _AddPropertyPageState {
           subtitle: 'Everything looks right? Hit publish!',
         ),
         const SizedBox(height: 16),
-
-        // Live preview card
-        IgnorePointer(
-          child: PropertyCard(
+        ReviewStep(
+          review: review,
+          preview: PropertyCard(
             property: _buildPreviewProperty(),
             margin: EdgeInsets.zero,
           ),
+          onEdit: _jumpToStep,
         ),
-
-        const SizedBox(height: 24),
-
-        _ReviewRow(
-          icon: Icons.photo_library_outlined,
-          title: 'Photos',
-          value:
-              '${_imageUrls.length} photo${_imageUrls.length == 1 ? '' : 's'} added',
-          isOk: _imageUrls.length >= _minPhotos,
-          onEdit: () => _jumpToStep(0),
-        ),
-        _ReviewRow(
-          icon: Icons.home_outlined,
-          title: 'Basics',
-          value:
-              '${_houseTypeLabels[_houseType] ?? _houseType} · ${CountryService.pricePerMonth(double.tryParse(_priceCtrl.text.trim()) ?? 0)}\n$_bedrooms bed · $_bathrooms bath',
-          isOk: _titleCtrl.text.trim().isNotEmpty &&
-              (double.tryParse(_priceCtrl.text.trim()) ?? 0) > 0,
-          onEdit: () => _jumpToStep(1),
-        ),
-        _ReviewRow(
-          icon: Icons.location_on_outlined,
-          title: 'Location',
-          value: _locationCtrl.text.trim().isEmpty
-              ? '(not set)'
-              : _locationCtrl.text.trim(),
-          badge: _gpsVerified ? 'GPS verified' : null,
-          badgeColor: _gpsVerified ? AppColors.landlordAccent : null,
-          isOk: _locationConfirmed && _locationCtrl.text.trim().isNotEmpty,
-          onEdit: () => _jumpToStep(2),
-        ),
-        _ReviewRow(
-          icon: Icons.check_circle_outline,
-          title: 'Amenities',
-          value: selected.isEmpty ? 'None selected' : selected.join(' · '),
-          isOk: true,
-          onEdit: () => _jumpToStep(3),
-        ),
-        _ReviewRow(
-          icon: Icons.phone_outlined,
-          title: 'Contact',
-          value: _phoneCtrl.text.trim().isEmpty
-              ? '(no phone)'
-              : _phoneCtrl.text.trim(),
-          isOk: _phoneCtrl.text.trim().isNotEmpty,
-          onEdit: () => _jumpToStep(4),
-        ),
-        _ReviewRow(
-          icon: Icons.badge_outlined,
-          title: 'Management',
-          value: _buildManagementReviewValue(),
-          isOk: true,
-          onEdit: () => _jumpToStep(4),
-        ),
-
-        const SizedBox(height: 16),
-        Center(
-          child: Text(
-            'By publishing you agree to our listing guidelines and confirm\nthis property is available for rent.',
-            textAlign: TextAlign.center,
-            style:
-                TextStyle(color: Colors.grey[700], fontSize: 11, height: 1.5),
-          ),
-        ),
-        const SizedBox(height: 8),
       ],
     );
   }
