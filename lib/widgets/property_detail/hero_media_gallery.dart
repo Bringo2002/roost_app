@@ -285,6 +285,11 @@ class _PhotoThumbnail extends StatelessWidget {
     return CachedNetworkImage(
       imageUrl: url,
       fit: BoxFit.cover,
+      // The slide is only as wide as the screen, so decode no more than that
+      // rather than the original's full resolution, which can be many times
+      // larger. Width only, so the photo keeps its own aspect ratio. The
+      // full-screen viewer, which zooms, still loads the original.
+      memCacheWidth: propertyPhotoMemCacheWidth(context),
       // Short fades: the defaults (500ms in, 1000ms out) leave the photo area
       // looking empty for a second after the Hero lands.
       fadeInDuration: const Duration(milliseconds: 200),
