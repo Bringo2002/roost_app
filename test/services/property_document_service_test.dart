@@ -51,6 +51,29 @@ void main() {
     });
   });
 
+  group('titleFor', () {
+    test('a reference shows the type the lister picked', () {
+      expect(
+          PropertyDocumentService.titleFor('private-doc:41',
+              label: 'Title Deed / Ownership'),
+          'Title Deed / Ownership');
+    });
+
+    test('a reference with no label shows a plain fallback, never the id', () {
+      expect(PropertyDocumentService.titleFor('private-doc:41'),
+          'Uploaded document');
+    });
+
+    test('an older web address or file name shows its last segment', () {
+      expect(
+          PropertyDocumentService.titleFor(
+              'https://res.cloudinary.com/x/Title_Deed_scan.jpg'),
+          'Title Deed scan.jpg');
+      expect(PropertyDocumentService.titleFor('Utility_Bill_may.pdf'),
+          'Utility Bill may.pdf');
+    });
+  });
+
   group('upload', () {
     test('sends the file and the backend type to the property documents endpoint',
         () async {

@@ -42,6 +42,19 @@ class PropertyDocumentService {
   /// Whether [entry] is a reference to a private document.
   static bool isRef(String entry) => idOf(entry) != null;
 
+  /// The name to show for a document in a listing's document list.
+  ///
+  /// A reference carries no name, so [label] (the type the lister picked when
+  /// attaching it) is used, or a plain fallback when the draft was restored and
+  /// the label is gone. Other entries are older web addresses or file names; they
+  /// show their last path segment.
+  static String titleFor(String entry, {String? label}) {
+    if (isRef(entry)) {
+      return label ?? 'Uploaded document';
+    }
+    return entry.split('/').last.replaceAll('_', ' ');
+  }
+
   /// Uploads [bytes] as the document type named by [docTypeLabel] (one of
   /// [typeLabels]) and returns the reference to store in the listing.
   ///

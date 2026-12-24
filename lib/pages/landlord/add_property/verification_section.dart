@@ -195,11 +195,7 @@ extension _VerificationSection on _AddPropertyPageState {
   }
 
   Widget _buildDocumentUploadSection() {
-    const docTypes = [
-      'Title Deed / Ownership',
-      'Utility Bill (Water/Power)',
-      'National ID / Passport',
-    ];
+    const docTypes = PropertyDocumentService.typeLabels;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -307,7 +303,8 @@ extension _VerificationSection on _AddPropertyPageState {
             children: _documentUrls.asMap().entries.map((entry) {
               final idx = entry.key;
               final url = entry.value;
-              final docTitle = url.split('/').last.replaceAll('_', ' ');
+              final docTitle = PropertyDocumentService.titleFor(url,
+                  label: _documentLabels[url]);
               final result = idx < _docResults.length ? _docResults[idx] : null;
 
               // Colour-coded result display
@@ -475,19 +472,21 @@ extension _VerificationSection on _AddPropertyPageState {
         return;
       }
 
-      // ── Phase 2: Upload to Cloudinary ────────────────────────────────────
-      final uploadedUrl = await CloudinaryService.uploadImage(
-        bytes,
-        fileName: '${_selectedDocType.replaceAll(' ', '_')}_${file.name}',
+      // ── Phase 2: Upload to private storage ───────────────────────────────
+      // The server keeps the file where only an admin can read it and returns a
+      // reference. A failed upload throws, so a document the server never
+      // received is never added to the listing.
+      final docRef = await PropertyDocumentService.upload(
+        bytes: bytes,
+        fileName: file.name,
+        docTypeLabel: _selectedDocType,
       );
 
       if (!mounted) return;
 
-      // Fallback: if Cloudinary not configured use local filename so flow continues
-      final docUrl = uploadedUrl ?? '${_selectedDocType.replaceAll(' ', '_')}_${file.name}';
-
       setState(() {
-        _documentUrls.add(docUrl);
+        _documentUrls.add(docRef);
+        _documentLabels[docRef] = _selectedDocType;
         _docResults.add(tier1); // show tier1 result while Tier 2 runs
         _uploadingDocument = false;
         _analyzingDocument = true;
@@ -527,7 +526,7 @@ extension _VerificationSection on _AddPropertyPageState {
   void _removeVerificationDocument(int index) {
     if (index >= 0 && index < _documentUrls.length) {
       setState(() {
-        _documentUrls.removeAt(index);
+        _documentLabels.remove(_documentUrls.removeAt(index));
         if (index < _docResults.length) _docResults.removeAt(index);
       });
     }
