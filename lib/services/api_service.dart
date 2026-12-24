@@ -144,6 +144,41 @@ class ApiService {
     return result as Uint8List;
   }
 
+  /// POSTs one file as multipart form data, with the signed-in token, and
+  /// returns the decoded JSON reply. Failures throw the same [ApiException]s as
+  /// the JSON calls.
+  ///
+  /// [fileField] names the part that carries [bytes]; [fields] are sent as
+  /// ordinary form fields next to it. The timeout is longer than for JSON
+  /// because a document can be several MB.
+  static Future<dynamic> postMultipart(
+    String endpoint, {
+    required String fileField,
+    required Uint8List bytes,
+    required String fileName,
+    Map<String, String> fields = const {},
+  }) async {
+    return _safeRequest(
+      () async {
+        final headers = await _getHeaders();
+        // The multipart body sets its own Content-Type, with the boundary.
+        headers.remove('Content-Type');
+        // A multipart body can be sent only once, so every attempt, including
+        // the retry after a token refresh, builds its own request.
+        final request = http.MultipartRequest(
+            'POST', Uri.parse('${AppConfig.baseUrl}$endpoint'))
+          ..headers.addAll(headers)
+          ..fields.addAll(fields)
+          ..files.add(
+              http.MultipartFile.fromBytes(fileField, bytes, filename: fileName));
+        return http.Response.fromStream(await client.send(request));
+      },
+      method: 'POST',
+      endpoint: endpoint,
+      timeout: const Duration(seconds: 45),
+    );
+  }
+
   static Future<dynamic> post(String endpoint,
       [Map<String, dynamic>? body]) async {
     return _safeRequest(() async {
