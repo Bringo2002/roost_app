@@ -24,9 +24,9 @@ import 'package:roost_app/utils/verification_checklist.dart';
 import 'package:roost_app/pages/profile/phone_verification_page.dart';
 import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/api_service.dart';
-import 'package:roost_app/services/cloudinary_service.dart';
 import 'package:roost_app/services/doc_verification_service.dart';
 import 'package:roost_app/services/location_service.dart';
+import 'package:roost_app/services/property_document_service.dart';
 import 'package:roost_app/services/property_draft_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/landlord/amenities_step.dart';
@@ -181,6 +181,11 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
 
   // Document Upload & Verification Checkpoints
   final List<String> _documentUrls = [];
+
+  /// The type the lister picked for each document reference in this session.
+  /// A reference carries no name, so this is what the list shows; a restored
+  /// draft has none and shows a plain fallback.
+  final Map<String, String> _documentLabels = {};
   final List<DocVerificationResult> _docResults = [];
   String _selectedDocType = 'Title Deed / Ownership';
   bool _uploadingDocument = false;
