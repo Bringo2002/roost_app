@@ -148,4 +148,63 @@ void main() {
       );
     });
   });
+
+  group('reviewing a stored document', () {
+    test('fileForReview asks the admin file endpoint for that document', () async {
+      late http.Request seen;
+      ApiService.client = MockClient((request) async {
+        seen = request;
+        return http.Response.bytes(bytes, 200);
+      });
+
+      final file = await PropertyDocumentService.fileForReview('private-doc:7');
+
+      expect(file, bytes);
+      expect(seen.method, 'GET');
+      expect(seen.url.toString(),
+          '${AppConfig.baseUrl}/api/admin/verification/documents/7/file');
+      expect(seen.headers['Authorization'], 'Bearer test-token');
+    });
+
+    test('fileForReview refuses an entry that is not a reference, without asking', () {
+      var called = false;
+      ApiService.client = MockClient((_) async {
+        called = true;
+        return http.Response('', 200);
+      });
+
+      expect(() => PropertyDocumentService.fileForReview('https://res.cloudinary.com/x/a.jpg'),
+          throwsArgumentError);
+      expect(called, isFalse);
+    });
+
+    test('a refusal from the server surfaces as an ApiException', () {
+      ApiService.client = MockClient(
+          (_) async => http.Response('{"error":"Document not found."}', 404));
+
+      expect(
+        PropertyDocumentService.fileForReview('private-doc:7'),
+        throwsA(isA<ApiException>().having((e) => e.statusCode, 'statusCode', 404)),
+      );
+    });
+  });
+
+  group('kindOf', () {
+    StoredDocumentKind kind(List<int> start) =>
+        PropertyDocumentService.kindOf(Uint8List.fromList(start));
+
+    test('recognises a JPEG, a PNG and a PDF by their first bytes', () {
+      expect(kind([0xFF, 0xD8, 0xFF, 0xE0, 0x00]), StoredDocumentKind.image);
+      expect(kind([0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00]), StoredDocumentKind.image);
+      expect(kind('%PDF-1.7'.codeUnits), StoredDocumentKind.pdf);
+    });
+
+    test('anything else, including a file too short to tell, is other', () {
+      expect(kind([]), StoredDocumentKind.other);
+      expect(kind([0xFF, 0xD8]), StoredDocumentKind.other);
+      expect(kind([0x89, 0x50, 0x4E, 0x47]), StoredDocumentKind.other);
+      expect(kind('GIF89a'.codeUnits), StoredDocumentKind.other);
+      expect(kind('<html>'.codeUnits), StoredDocumentKind.other);
+    });
+  });
 }

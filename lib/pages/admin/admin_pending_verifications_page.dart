@@ -5,8 +5,10 @@ import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/l10n/proof_tag_labels.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/models/property_verification.dart';
+import 'package:roost_app/pages/admin/private_document_preview.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/country_service.dart';
+import 'package:roost_app/services/property_document_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/utils/proof_tags.dart';
 import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
@@ -1055,11 +1057,27 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
               childAspectRatio: 1.2,
             ),
             itemCount: docs.length,
-            itemBuilder: (_, idx) => _DocumentPreview(
-              url: docs[idx],
-              docNumber: idx + 1,
-              allUrls: docs,
-            ),
+            itemBuilder: (_, idx) {
+              final entry = docs[idx];
+              // A private document has no address to open, so it fetches its
+              // own file. Everything else is an older web address, which the
+              // gallery below can load; a private reference would not.
+              if (PropertyDocumentService.isRef(entry)) {
+                return PrivateDocumentPreview(
+                  reference: entry,
+                  docNumber: idx + 1,
+                );
+              }
+              final addresses = docs
+                  .where((doc) => !PropertyDocumentService.isRef(doc))
+                  .toList();
+              return _DocumentPreview(
+                url: entry,
+                docNumber: idx + 1,
+                allUrls: addresses,
+                galleryIndex: addresses.indexOf(entry),
+              );
+            },
           ),
       ],
     );
@@ -1394,11 +1412,19 @@ class _DocumentPreview extends StatelessWidget {
     required this.url,
     required this.docNumber,
     required this.allUrls,
+    required this.galleryIndex,
   });
 
   final String url;
+
+  /// Position in the listing's document list, counting from 1, for the label.
   final int docNumber;
+
+  /// The web addresses among the listing's documents, which the gallery pages through.
   final List<String> allUrls;
+
+  /// Where [url] sits in [allUrls].
+  final int galleryIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -1452,7 +1478,7 @@ class _DocumentPreview extends StatelessWidget {
   }
 
   void _openGallery(BuildContext context) {
-    FullScreenImageGallery.open(context, allUrls, initialIndex: docNumber - 1);
+    FullScreenImageGallery.open(context, allUrls, initialIndex: galleryIndex);
   }
 }
 

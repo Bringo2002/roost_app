@@ -1,6 +1,10 @@
 import 'dart:typed_data';
 
 import 'package:roost_app/services/api_service.dart';
+import 'package:roost_app/services/identity_review_service.dart';
+
+/// What a stored document's bytes are, judged from the file itself.
+enum StoredDocumentKind { image, pdf, other }
 
 /// Documents that back a listing (a title deed, a utility bill, a letter of
 /// authority). They are kept in private storage: the server never gives them a
@@ -53,6 +57,38 @@ class PropertyDocumentService {
       return label ?? 'Uploaded document';
     }
     return entry.split('/').last.replaceAll('_', ' ');
+  }
+
+  /// The stored file behind a listing's document reference, for an admin
+  /// reviewing the listing. The server records that it was viewed.
+  ///
+  /// Throws [ArgumentError] if [ref] is not a document reference, and
+  /// [ApiException] when the server refuses or cannot find the file.
+  static Future<Uint8List> fileForReview(String ref) {
+    final id = idOf(ref);
+    if (id == null) {
+      throw ArgumentError.value(ref, 'ref', 'is not a private document reference');
+    }
+    // The admin endpoint serves any stored document, not only identity ones.
+    return IdentityReviewService.file(id);
+  }
+
+  /// Whether [bytes] are a JPEG or PNG image, a PDF, or something else.
+  ///
+  /// The file endpoint returns the bytes alone, so the kind is read from the
+  /// file's first bytes, the same signatures the server checks on upload.
+  static StoredDocumentKind kindOf(Uint8List bytes) {
+    bool startsWith(List<int> signature) =>
+        bytes.length >= signature.length &&
+        [for (var i = 0; i < signature.length; i++) bytes[i] == signature[i]]
+            .every((matches) => matches);
+
+    if (startsWith(const [0xFF, 0xD8, 0xFF]) ||
+        startsWith(const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+      return StoredDocumentKind.image;
+    }
+    if (startsWith(const [0x25, 0x50, 0x44, 0x46])) return StoredDocumentKind.pdf;
+    return StoredDocumentKind.other;
   }
 
   /// Uploads [bytes] as the document type named by [docTypeLabel] (one of

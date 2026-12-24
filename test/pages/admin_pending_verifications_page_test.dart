@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/pages/admin/admin_pending_verifications_page.dart';
+import 'package:roost_app/pages/admin/private_document_preview.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
@@ -56,6 +57,7 @@ void main() {
     bool gpsVerified = true,
     String landlordPhone = '+254700000001',
     List<String> imageUrls = const [],
+    List<String> documentUrls = const [],
   }) =>
       {
         'id': 5,
@@ -71,7 +73,7 @@ void main() {
         'gpsVerified': gpsVerified,
         'verification': verification,
         'imageUrls': imageUrls,
-        'documentUrls': <String>[],
+        'documentUrls': documentUrls,
         'listedAt':
             DateTime.now().subtract(const Duration(hours: 3)).toIso8601String(),
       };
@@ -361,6 +363,64 @@ void main() {
 
       expect(find.byType(FullScreenImageGallery), findsNothing);
       expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+    });
+  });
+
+  group('listing documents', () {
+    // A 1x1 transparent PNG.
+    final png = base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==');
+
+    late List<String> fileRequests;
+
+    void stubQueueWithFiles(Map<String, dynamic> property) {
+      fileRequests = [];
+      ApiService.client = MockClient((request) async {
+        if (request.url.path.endsWith('/api/admin/pending-verifications')) {
+          return http.Response(jsonEncode([property]), 200,
+              headers: {'content-type': 'application/json'});
+        }
+        if (request.url.path == '/api/admin/verification/documents/7/file') {
+          fileRequests.add(request.url.path);
+          return http.Response.bytes(png, 200);
+        }
+        return http.Response('', 404);
+      });
+    }
+
+    testWidgets('a private document is fetched from the admin endpoint, not loaded as an address',
+        (tester) async {
+      stubQueueWithFiles(
+          pendingJson(verification: verification(), documentUrls: ['private-doc:7']));
+
+      await openSheet(tester);
+
+      expect(find.byType(PrivateDocumentPreview), findsOneWidget);
+      expect(fileRequests, ['/api/admin/verification/documents/7/file']);
+      expect(inSheet(find.byType(CachedNetworkImage)), findsNothing);
+    });
+
+    testWidgets('older web addresses still open the gallery, which pages only through them',
+        (tester) async {
+      stubQueueWithFiles(pendingJson(verification: verification(), documentUrls: [
+        'https://example.test/a.jpg',
+        'private-doc:7',
+        'https://example.test/b.jpg',
+      ]));
+      await openSheet(tester);
+      final second = inSheet(find.byType(CachedNetworkImage)).last;
+      await tester.ensureVisible(second);
+      await tester.pumpAndSettle();
+
+      await tester.tap(second);
+      await tester.pumpAndSettle();
+
+      // The private document is not in the gallery, so b.jpg is 2 of 2.
+      expect(
+        find.descendant(
+            of: find.byType(FullScreenImageGallery), matching: find.text('2 / 2')),
+        findsOneWidget,
+      );
     });
   });
 }
