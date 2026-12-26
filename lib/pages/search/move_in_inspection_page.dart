@@ -228,8 +228,8 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
     setState(() => _uploading = true);
     try {
       final bytes = await file.readAsBytes();
-      final url = await CloudinaryService.uploadImage(bytes, fileName: 'inspection_${DateTime.now().millisecondsSinceEpoch}.jpg');
-      if (url != null && mounted) {
+      final url = await CloudinaryService.uploadImageOrThrow(bytes, fileName: 'inspection_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      if (mounted) {
         setState(() {
           _currentRoom.items[itemIndex].photoUrls.add(url);
         });
@@ -252,11 +252,11 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
 
     setState(() => _uploading = true);
     try {
-      final url = await CloudinaryService.uploadImage(
+      final url = await CloudinaryService.uploadImageOrThrow(
         bytes,
         fileName: '${isTenant ? 'tenant' : 'landlord'}_signature_${DateTime.now().millisecondsSinceEpoch}.png',
       );
-      if (url != null && mounted) {
+      if (mounted) {
         setState(() {
           if (isTenant) {
             _inspection.tenantSignature = url;

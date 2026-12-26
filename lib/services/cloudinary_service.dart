@@ -4,6 +4,16 @@ import 'package:http/http.dart' as http;
 import 'package:roost_app/config.dart';
 import 'package:roost_app/services/api_error_reporting.dart';
 
+/// Thrown by [CloudinaryService.uploadImageOrThrow] when neither Cloudinary nor
+/// the backend stored the file.
+class ImageUploadException implements Exception {
+  /// Creates the exception.
+  const ImageUploadException();
+
+  @override
+  String toString() => 'ImageUploadException: the image could not be uploaded';
+}
+
 /// Helper service for uploading photos and files directly to Cloudinary or backend.
 class CloudinaryService {
   CloudinaryService._();
@@ -65,5 +75,17 @@ class CloudinaryService {
     }
 
     return null;
+  }
+
+  /// Like [uploadImage], but a failed upload throws [ImageUploadException]
+  /// instead of returning null, for screens that must tell the user a file did
+  /// not upload.
+  static Future<String> uploadImageOrThrow(Uint8List bytes,
+      {String fileName = 'upload.jpg'}) async {
+    final url = await uploadImage(bytes, fileName: fileName);
+    if (url == null) {
+      throw const ImageUploadException();
+    }
+    return url;
   }
 }
