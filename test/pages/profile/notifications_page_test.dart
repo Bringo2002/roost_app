@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/pages/profile/notifications_page.dart';
 import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/push_notification_service.dart';
@@ -42,5 +43,28 @@ void main() {
 
     await PushNotificationService.reloadForUser();
     expect(PushNotificationService.getNotifications().map((n) => n.id), ['b']);
+  });
+
+  testWidgets('an availability prompt offers both answers', (tester) async {
+    await PushNotificationService.clearAll();
+    await PushNotificationService.addNotification(
+      title: 'Quick check-in',
+      body: 'Is it still available?',
+      type: 'availability_check',
+      payload: {'type': 'availability_check', 'propertyId': '7'},
+    );
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: NotificationsPage(),
+      ),
+    );
+
+    await tester.tap(find.text('Quick check-in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Still available'), findsOneWidget);
+    expect(find.text('Mark as rented'), findsOneWidget);
   });
 }

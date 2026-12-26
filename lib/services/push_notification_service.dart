@@ -13,7 +13,9 @@ import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/chat_navigation.dart';
 import 'package:roost_app/services/navigator_key.dart';
 import 'package:roost_app/theme/app_colors.dart';
+import 'package:roost_app/utils/availability_prompt.dart';
 import 'package:roost_app/utils/chat_notification.dart';
+import 'package:roost_app/widgets/availability_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Handles FCM messages that arrive while the app is backgrounded or
@@ -144,7 +146,10 @@ class PushNotificationService {
         type: message.data['type'] ?? 'system',
         payload: message.data,
         context: (context != null && context.mounted) ? context : null,
-        onTap: () => _navigateForPayload(message.data),
+        onTap: () => _navigateForPayload(
+          message.data,
+          body: message.notification?.body,
+        ),
       );
     });
 
@@ -204,17 +209,30 @@ class PushNotificationService {
       type: message.data['type'] ?? 'system',
       payload: message.data,
     );
-    _navigateForPayload(message.data);
+    _navigateForPayload(message.data, body: message.notification?.body);
   }
 
   /// Central routing logic: decides which screen to open based on the
   /// notification's data payload. Called from both tap-to-open and
   /// foreground banner "VIEW" actions.
-  static void _navigateForPayload(Map<String, dynamic> data) {
+  static void _navigateForPayload(
+    Map<String, dynamic> data, {
+    String? body,
+  }) {
     // Chat messages → open conversation
     final partnerId = ChatNotification.partnerIdFrom(data);
     if (partnerId != null) {
       ChatNavigation.openChatWith(partnerId);
+      return;
+    }
+
+    // Availability prompts → answer them in place
+    final promptId = AvailabilityPrompt.propertyIdFrom(data);
+    if (promptId != null) {
+      final context = navigatorKey.currentState?.overlay?.context;
+      if (context != null) {
+        showAvailabilitySheet(context, propertyId: promptId, details: body);
+      }
       return;
     }
 
@@ -226,7 +244,7 @@ class PushNotificationService {
       'photo_approved', 'photo_rejected', 'documents_approved',
       'listing_under_review', 'listing_kept_hidden', 'listing_restored',
       'listing_needs_changes', 'listing_marked_rented',
-      'availability_check', 'availability_confirmed', 'availability_expired',
+      'availability_confirmed',
       'application_received',
     };
 
