@@ -356,6 +356,16 @@ class PushNotificationService {
     }
   }
 
+  /// Deletes one notification from the active user's history.
+  ///
+  /// The entry leaves the in-memory list before the first `await`, so a
+  /// caller can rebuild from [getNotifications] straight away.
+  static Future<void> remove(String id) async {
+    _notifications.removeWhere((n) => n.id == id);
+    _updateUnreadCount();
+    await _saveToStorage();
+  }
+
   /// Clears notification history for active user
   static Future<void> clearAll() async {
     _notifications.clear();

@@ -223,10 +223,8 @@ class _NotificationsPageState extends State<NotificationsPage> {
                           ),
                           child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 24),
                         ),
-                        onDismissed: (_) async {
-                          final list = PushNotificationService.getNotifications();
-                          final target = list.firstWhere((n) => n.id == item.id, orElse: () => item);
-                          await PushNotificationService.markAsRead(target.id);
+                        onDismissed: (_) {
+                          PushNotificationService.remove(item.id);
                           _loadNotifications();
                         },
                         child: _buildNotificationTile(item),
