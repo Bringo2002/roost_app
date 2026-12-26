@@ -230,5 +230,10 @@
   "applyIncomeInvalid": "Weka kiasi cha 0 au zaidi",
   "applySubmit": "Tuma ombi",
   "applySubmitting": "Inatuma ombi",
-  "applySuccess": "Ombi limetumwa. Mwenyeji atalipitia."
+  "applySuccess": "Ombi limetumwa. Mwenyeji atalipitia.",
+  "availabilityQuestion": "Je, tangazo hili bado linapatikana?",
+  "availabilityStillAvailable": "Bado linapatikana",
+  "availabilityMarkRented": "Weka kama limepangishwa",
+  "availabilityConfirmed": "Imethibitishwa. Tangazo lako linaonekana kuwa linapatikana.",
+  "availabilityRented": "Limewekwa kama limepangishwa. Halionekani kwenye utafutaji."
 }

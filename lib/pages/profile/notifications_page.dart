@@ -6,6 +6,8 @@ import 'package:roost_app/utils/chat_notification.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/pages/search/property_detail_page.dart';
 import 'package:roost_app/theme/app_colors.dart';
+import 'package:roost_app/utils/availability_prompt.dart';
+import 'package:roost_app/widgets/availability_sheet.dart';
 
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -73,6 +75,15 @@ class _NotificationsPageState extends State<NotificationsPage> {
 
     // Handle deep payload navigation if available
     final payload = item.payload;
+    final promptId = AvailabilityPrompt.propertyIdFrom(payload);
+    if (promptId != null) {
+      await showAvailabilitySheet(
+        context,
+        propertyId: promptId,
+        details: item.body,
+      );
+      return;
+    }
     final partnerId = ChatNotification.partnerIdFrom(payload);
     if (partnerId != null) {
       await ChatNavigation.openChatWith(partnerId);

@@ -1116,5 +1116,25 @@
   "applySuccess": "Application sent. The host will review it.",
   "@applySuccess": {
     "description": "Message shown on the property detail page after the tenant submits an application."
+  },
+  "availabilityQuestion": "Is this listing still available?",
+  "@availabilityQuestion": {
+    "description": "Availability sheet opened from a landlord notification."
+  },
+  "availabilityStillAvailable": "Still available",
+  "@availabilityStillAvailable": {
+    "description": "Availability sheet opened from a landlord notification."
+  },
+  "availabilityMarkRented": "Mark as rented",
+  "@availabilityMarkRented": {
+    "description": "Availability sheet opened from a landlord notification."
+  },
+  "availabilityConfirmed": "Confirmed. Your listing is showing as available.",
+  "@availabilityConfirmed": {
+    "description": "Availability sheet opened from a landlord notification."
+  },
+  "availabilityRented": "Marked as rented. Your listing is hidden from search.",
+  "@availabilityRented": {
+    "description": "Availability sheet opened from a landlord notification."
   }
 }
