@@ -125,32 +125,7 @@ class PushNotificationService {
   static Future<void> initialize() async {
     await reloadForUser();
 
-    try {
-      if (await isEnabled()) {
-        await FirebaseMessaging.instance.requestPermission(
-          alert: true,
-          badge: true,
-          sound: true,
-        );
-
-        _fcmToken = await FirebaseMessaging.instance.getToken();
-        await registerTokenWithBackend(_fcmToken);
-
-        // Token can rotate (reinstall, expiry) -- keep the backend in sync.
-        // initialize() runs every time the home page is built (e.g. after
-        // switching accounts), so drop the previous listener first rather
-        // than stacking a new one on top of it.
-        await _tokenRefreshSub?.cancel();
-        _tokenRefreshSub = FirebaseMessaging.instance.onTokenRefresh.listen((
-          newToken,
-        ) {
-          _fcmToken = newToken;
-          registerTokenWithBackend(newToken);
-        });
-      }
-    } catch (e) {
-      debugPrint('PushNotificationService: initialize() setup failed: $e');
-    }
+    if (await isEnabled()) await _registerDevice();
 
     // Foreground messages: unlike background/terminated, the OS does NOT
     // auto-display these, so route them through the existing in-app
@@ -184,6 +159,34 @@ class PushNotificationService {
     final initialMessage = await FirebaseMessaging.instance.getInitialMessage();
     if (initialMessage != null) {
       await _handleNotificationOpened(initialMessage);
+    }
+  }
+
+  /// Asks for permission, registers this device's token and follows its
+  /// rotations. Failures are logged, never thrown.
+  static Future<void> _registerDevice() async {
+    try {
+      await FirebaseMessaging.instance.requestPermission(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      _fcmToken = await FirebaseMessaging.instance.getToken();
+      await registerTokenWithBackend(_fcmToken);
+
+      // Token can rotate (reinstall, expiry) -- keep the backend in sync.
+      // This runs every time the home page is built (e.g. after switching
+      // accounts), so drop the previous listener rather than stacking one.
+      await _tokenRefreshSub?.cancel();
+      _tokenRefreshSub = FirebaseMessaging.instance.onTokenRefresh.listen((
+        newToken,
+      ) {
+        _fcmToken = newToken;
+        registerTokenWithBackend(newToken);
+      });
+    } catch (e) {
+      debugPrint('PushNotificationService: device registration failed: $e');
     }
   }
 
@@ -268,9 +271,14 @@ class PushNotificationService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, enabled);
     if (enabled) {
-      _fcmToken ??= await FirebaseMessaging.instance.getToken();
-      await registerTokenWithBackend(_fcmToken);
+      await _registerDevice();
+      return;
     }
+    // Android shows background pushes itself, so the server has to stop
+    // sending them. A local flag alone cannot.
+    await _tokenRefreshSub?.cancel();
+    _tokenRefreshSub = null;
+    await unregisterTokenFromBackend();
   }
 
   /// Sends device FCM token to `/api/users/me/fcm-token`
