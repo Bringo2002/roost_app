@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/my_listings_page.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/widgets/property/property_image.dart';
 
 class LandlordPropertyCard extends StatelessWidget {
-  final Property property;
+  final PropertyListItem property;
   final bool isBusy;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -35,18 +35,10 @@ class LandlordPropertyCard extends StatelessWidget {
 
   static final DateFormat _listedDateFormat = DateFormat('dd MMM yyyy');
 
-  /// Renders `listedAt` for display. `listedAt` is a raw `String?` off the
-  /// wire (see [Property.fromJson]); a value that doesn't parse is treated
-  /// as unknown ("Listed recently"), the same tolerance `PropertySorter`
-  /// applies with `DateTime.tryParse`. Treating a malformed date as a hard
-  /// contract failure instead would mean parsing it once into a typed
-  /// `DateTime?` in the model -- a larger change across every `listedAt`
-  /// consumer, deliberately not done here.
-  static String? _formatListedDate(String? listedAt) {
-    if (listedAt == null) return null;
-    final parsed = DateTime.tryParse(listedAt);
-    return parsed == null ? null : _listedDateFormat.format(parsed);
-  }
+  /// Renders `listedAt` for display; a listing with no date shows
+  /// "Listed recently".
+  static String? _formatListedDate(DateTime? listedAt) =>
+      listedAt == null ? null : _listedDateFormat.format(listedAt);
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +96,7 @@ class LandlordPropertyCard extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Text(
-                                property.title,
+                                property.title ?? 'Untitled listing',
                                 style: AppTextStyles.title.copyWith(
                                   color: Colors.white,
                                   fontSize: 16,
@@ -129,7 +121,7 @@ class LandlordPropertyCard extends StatelessWidget {
                             const SizedBox(width: 2),
                             Expanded(
                               child: Text(
-                                property.location,
+                                property.location ?? 'No location yet',
                                 style: AppTextStyles.caption.copyWith(
                                   color: AppColors.textSecondary,
                                   fontSize: 12,
@@ -145,7 +137,9 @@ class LandlordPropertyCard extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              CountryService.priceFor(property.country, property.price),
+                              // The list DTO carries no country, so the price
+                              // uses the active country's currency.
+                              CountryService.priceFor(null, property.price),
                               style: AppTextStyles.priceCompact.copyWith(
                                 color: AppColors.accent,
                                 fontSize: 16,

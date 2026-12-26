@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/my_listings_page.dart';
 import 'package:roost_app/pages/landlord/landlord_dashboard_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -13,17 +13,24 @@ http.Response _json(Object body, [int statusCode = 200]) =>
     http.Response(jsonEncode(body), statusCode,
         headers: {'content-type': 'application/json'});
 
-Property _property() => Property(
+PropertyListItem _property() => const PropertyListItem(
       id: 1,
       title: 'Cozy Bedsitter',
-      description: 'desc',
       location: 'Nairobi',
       price: 25000,
       bedrooms: 1,
       type: 'RENTAL',
-      landlordPhone: '+254700000000',
       available: true,
+      imageUrl: null,
+      verified: false,
+      gpsVerified: false,
       status: 'PUBLISHED',
+      listedAt: null,
+      landlordEndorsed: false,
+      endorsementToken: null,
+      ownerVerifyName: null,
+      ownerVerifyPhone: null,
+      managerRole: 'LANDLORD',
     );
 
 Map<String, dynamic> _application() => {

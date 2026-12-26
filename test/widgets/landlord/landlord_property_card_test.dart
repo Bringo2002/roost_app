@@ -1,34 +1,38 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/my_listings_page.dart';
 import 'package:roost_app/widgets/landlord/landlord_property_card.dart';
 
-/// Minimal, valid [Property] for card rendering, with only the fields
-/// each test cares about overridden.
-Property _property({
+/// Minimal, valid [PropertyListItem] for card rendering, with only the
+/// fields each test cares about overridden.
+PropertyListItem _property({
   int id = 1,
+  String? title = 'Cozy Bedsitter',
   String status = 'PUBLISHED',
   bool available = true,
   bool gpsVerified = false,
   String managerRole = 'LANDLORD',
   bool landlordEndorsed = false,
-  String? listedAt,
+  DateTime? listedAt,
 }) {
-  return Property(
+  return PropertyListItem(
     id: id,
-    title: 'Cozy Bedsitter',
-    description: 'A nice place',
+    title: title,
     location: 'Kilimani, Nairobi',
     price: 25000,
     bedrooms: 1,
     type: 'RENTAL',
-    landlordPhone: '+254700000000',
     available: available,
-    status: status,
+    imageUrl: null,
+    verified: false,
     gpsVerified: gpsVerified,
-    managerRole: managerRole,
-    landlordEndorsed: landlordEndorsed,
+    status: status,
     listedAt: listedAt,
+    landlordEndorsed: landlordEndorsed,
+    endorsementToken: null,
+    ownerVerifyName: null,
+    ownerVerifyPhone: null,
+    managerRole: managerRole,
   );
 }
 
@@ -37,7 +41,7 @@ Widget _wrap(Widget child) => MaterialApp(home: Scaffold(body: child));
 /// All callbacks default to no-ops; each test overrides only the ones
 /// it's asserting on, keeping the boilerplate below out of every test.
 Widget _card({
-  required Property property,
+  required PropertyListItem property,
   bool isBusy = false,
   VoidCallback? onEdit,
   VoidCallback? onDelete,
@@ -222,21 +226,18 @@ void main() {
       expect(find.text('Listed recently'), findsOneWidget);
     });
 
-    testWidgets(
-        'malformed listedAt does not throw and falls back to "Listed recently"',
-        (tester) async {
-      await tester
-          .pumpWidget(_card(property: _property(listedAt: 'not-a-real-date')));
-
-      expect(tester.takeException(), isNull);
-      expect(find.text('Listed recently'), findsOneWidget);
-    });
-
     testWidgets('valid listedAt renders a formatted date', (tester) async {
       await tester.pumpWidget(
-          _card(property: _property(listedAt: '2026-03-14T00:00:00Z')));
+          _card(property: _property(listedAt: DateTime.utc(2026, 3, 14))));
 
       expect(find.text('Listed 14 Mar 2026'), findsOneWidget);
+    });
+
+    testWidgets('a draft without a title shows "Untitled listing"',
+        (tester) async {
+      await tester.pumpWidget(_card(property: _property(title: null)));
+
+      expect(find.text('Untitled listing'), findsOneWidget);
     });
   });
 }

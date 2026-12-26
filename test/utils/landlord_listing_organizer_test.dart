@@ -1,23 +1,30 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/my_listings_page.dart';
 import 'package:roost_app/utils/landlord_listing_organizer.dart';
 
-Property _property({
+PropertyListItem _property({
   int id = 1,
   String status = 'PUBLISHED',
   bool available = true,
 }) {
-  return Property(
+  return PropertyListItem(
     id: id,
     title: 'Listing $id',
-    description: 'desc',
     location: 'Nairobi',
     price: 10000,
     bedrooms: 1,
     type: 'RENTAL',
-    landlordPhone: '+254700000000',
     available: available,
+    imageUrl: null,
+    verified: false,
+    gpsVerified: false,
     status: status,
+    listedAt: null,
+    landlordEndorsed: false,
+    endorsementToken: null,
+    ownerVerifyName: null,
+    ownerVerifyPhone: null,
+    managerRole: 'LANDLORD',
   );
 }
 

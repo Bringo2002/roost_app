@@ -42,7 +42,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
   /// my-listings filters and sorts server-side now, so this is already in
   /// display order and never needs client-side filtering. Switching filters
   /// clears this and starts over at page 0 (see [_selectFilter]).
-  List<Property> _myListings = [];
+  List<PropertyListItem> _myListings = [];
   bool _loading = true;
   bool _loadingMore = false;
   int _nextPage = 0;
@@ -74,8 +74,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
   /// silently unresponsive while the request is out.
   final Set<int> _busyIds = {};
 
-  bool _isBusy(Property property) =>
-      property.id != null && _busyIds.contains(property.id);
+  bool _isBusy(PropertyListItem property) => _busyIds.contains(property.id);
 
   final ScrollController _scrollController = ScrollController();
 
@@ -190,8 +189,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
   /// would silently blank those fields out on the edit form. Returns null,
   /// after telling the user why, when the full listing cannot be loaded:
   /// there is no safe partial form to fall back to.
-  Future<Property?> _fetchFullProperty(Property listing) async {
-    if (listing.id == null) return null;
+  Future<Property?> _fetchFullProperty(PropertyListItem listing) async {
     try {
       final json = await ApiService.get('/api/properties/${listing.id}');
       return Property.fromJson(json as Map<String, dynamic>);
@@ -215,7 +213,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
   /// happens server-side now, so a row that stops matching the currently
   /// selected chip has to leave the visible list, not just update in
   /// place.
-  void _applyBucketMutation(int index, Property previous, Property updated) {
+  void _applyBucketMutation(
+      int index, PropertyListItem previous, PropertyListItem updated) {
     for (final bucket in [
       LandlordListingOrganizer.filterPublished,
       LandlordListingOrganizer.filterDraft,
@@ -241,8 +240,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     }
   }
 
-  Future<void> _toggleAvailability(Property property) async {
-    if (property.id == null || _isBusy(property)) return;
+  Future<void> _toggleAvailability(PropertyListItem property) async {
+    if (_isBusy(property)) return;
 
     if (property.available) {
       final confirm = await showDialog<bool>(
@@ -285,7 +284,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     // trip (and a full-list reload) just to see their own tap reflected.
     // Revert in place if the server rejects it.
     setState(() {
-      _busyIds.add(property.id!);
+      _busyIds.add(property.id);
       _applyBucketMutation(index, previous, updated);
     });
     try {
@@ -319,8 +318,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     }
   }
 
-  Future<void> _deleteListing(Property property) async {
-    if (property.id == null || _isBusy(property)) return;
+  Future<void> _deleteListing(PropertyListItem property) async {
+    if (_isBusy(property)) return;
 
     final confirm = await showDialog<bool>(
       context: context,
@@ -360,7 +359,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     // fails, rather than blocking on a reload just to show the same list
     // minus one row.
     setState(() {
-      _busyIds.add(property.id!);
+      _busyIds.add(property.id);
       _myListings.removeAt(index);
       _totalCount = (_totalCount - 1).clamp(0, _totalCount);
       if (LandlordListingOrganizer.matches(
@@ -398,8 +397,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     }
   }
 
-  Future<void> _verifyGps(Property property) async {
-    if (property.id == null || _isBusy(property)) return;
+  Future<void> _verifyGps(PropertyListItem property) async {
+    if (_isBusy(property)) return;
 
     final position = await LocationService.getVerificationPosition();
     if (position == null) {
@@ -414,7 +413,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
 
     final index = _myListings.indexWhere((p) => p.id == property.id);
 
-    setState(() => _busyIds.add(property.id!));
+    setState(() => _busyIds.add(property.id));
     try {
       final res = await ApiService.post(
           '/api/properties/${property.id}/verify-gps',
@@ -462,12 +461,12 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     }
   }
 
-  Future<void> _publishDraft(Property property) async {
-    if (property.id == null || _isBusy(property)) return;
+  Future<void> _publishDraft(PropertyListItem property) async {
+    if (_isBusy(property)) return;
 
     final index = _myListings.indexWhere((p) => p.id == property.id);
 
-    setState(() => _busyIds.add(property.id!));
+    setState(() => _busyIds.add(property.id));
     try {
       await ApiService.patch('/api/properties/${property.id}/publish', {});
       if (!mounted) return;
@@ -523,11 +522,11 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     }
   }
 
-  void _shareLandlordEndorsement(Property property) async {
+  void _shareLandlordEndorsement(PropertyListItem property) async {
     final token = property.endorsementToken ?? '';
     final ownerPhone = (property.ownerVerifyPhone ?? '').replaceAll(' ', '');
     final ownerName = property.ownerVerifyName ?? 'Landlord';
-    final title = property.title;
+    final title = property.title ?? 'a property';
 
     final msg = Uri.encodeComponent(
       'Hi $ownerName, I listed $title on Roost. Please open the link below to confirm me as your caretaker & grant the Landlord Endorsement trust badge:\n\nhttps://roost.app/endorse?token=$token',
@@ -556,9 +555,9 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
   /// Opens the endorsement page for an already endorsed listing. The page
   /// needs the full listing, which the slim list item cannot supply, so it
   /// is loaded first; [_fetchFullProperty] reports a failure.
-  Future<void> _viewEndorsementBadge(Property property) async {
-    if (_isBusy(property) || property.id == null) return;
-    setState(() => _busyIds.add(property.id!));
+  Future<void> _viewEndorsementBadge(PropertyListItem property) async {
+    if (_isBusy(property)) return;
+    setState(() => _busyIds.add(property.id));
     final full = await _fetchFullProperty(property);
     if (!mounted) return;
     setState(() => _busyIds.remove(property.id));
@@ -962,12 +961,8 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
                                     property: property,
                                     isBusy: _isBusy(property),
                                     onEdit: () async {
-                                      if (_isBusy(property) ||
-                                          property.id == null) {
-                                        return;
-                                      }
-                                      setState(
-                                          () => _busyIds.add(property.id!));
+                                      if (_isBusy(property)) return;
+                                      setState(() => _busyIds.add(property.id));
                                       final full =
                                           await _fetchFullProperty(property);
                                       // `context` here is the SliverChildBuilderDelegate
@@ -1043,7 +1038,7 @@ class _LandlordDashboardPageState extends State<LandlordDashboardPage> {
     );
   }
 
-  void _viewApplications(Property property) {
+  void _viewApplications(PropertyListItem property) {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surface,
@@ -1088,7 +1083,7 @@ class _LandlordCardSkeleton extends StatelessWidget {
 }
 
 class ApplicationsBottomSheet extends StatefulWidget {
-  final Property property;
+  final PropertyListItem property;
   final ScrollController scrollController;
 
   const ApplicationsBottomSheet({
@@ -1189,7 +1184,7 @@ class _ApplicationsBottomSheetState extends State<ApplicationsBottomSheet> {
                           .copyWith(color: Colors.white, fontSize: 17),
                     ),
                     Text(
-                      widget.property.title,
+                      widget.property.title ?? 'Untitled listing',
                       style: AppTextStyles.caption.copyWith(
                           color: AppColors.textSecondary, fontSize: 12),
                       maxLines: 1,
