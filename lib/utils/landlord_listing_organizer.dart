@@ -1,4 +1,4 @@
-import 'package:roost_app/models/property.dart';
+import 'package:roost_app/models/my_listings_page.dart';
 
 /// Pure filter/sort rules for the landlord "My Listings" dashboard.
 ///
@@ -23,7 +23,8 @@ class LandlordListingOrganizer {
 
   /// Draft listings first, everything else after -- stable within each
   /// group. Sorts [properties] in place and returns it for convenience.
-  static List<Property> sortDraftsFirst(List<Property> properties) {
+  static List<PropertyListItem> sortDraftsFirst(
+      List<PropertyListItem> properties) {
     properties.sort(
       (a, b) => a.status == b.status ? 0 : (a.status == filterDraft ? -1 : 1),
     );
@@ -36,7 +37,7 @@ class LandlordListingOrganizer {
   /// #countOwnerListings on the backend exactly -- these three predicates
   /// must stay identical to those, or a chip's badge count (server-side
   /// now) stops matching what tapping that chip shows.
-  static bool matches(Property property, String filter) {
+  static bool matches(PropertyListItem property, String filter) {
     switch (filter) {
       case filterPublished:
         return property.status == filterPublished && property.available;
@@ -53,7 +54,8 @@ class LandlordListingOrganizer {
   /// Applies one of the dashboard's stat-card / filter-chip selections to
   /// a whole list. Unrecognized filter values (including [filterAll])
   /// return the list unchanged.
-  static List<Property> applyFilter(List<Property> properties, String filter) {
+  static List<PropertyListItem> applyFilter(
+      List<PropertyListItem> properties, String filter) {
     if (filter != filterAll &&
         filter != filterPublished &&
         filter != filterDraft &&

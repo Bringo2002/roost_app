@@ -1,5 +1,3 @@
-import 'package:roost_app/models/property.dart';
-
 /// Whole-portfolio listing counts from `GET /api/v2/properties/my-listings`
 /// (Roost: `MyListingsPageResponse.Counts`).
 ///
@@ -49,12 +47,10 @@ class ListingCounts {
 /// ```
 ///
 /// Strict like [ListingCounts]: any missing or mistyped envelope field
-/// throws a [FormatException]. Each item is still parsed by
-/// [Property.fromJson], which tolerates the slim list-item shape by
-/// defaulting the fields that shape omits -- a dedicated list-item model
-/// is a separate change.
+/// throws a [FormatException]. Each item is parsed by the equally strict
+/// [PropertyListItem].
 class MyListingsPage {
-  final List<Property> items;
+  final List<PropertyListItem> items;
   final int page;
   final int size;
   final bool hasNext;
@@ -70,14 +66,14 @@ class MyListingsPage {
 
   factory MyListingsPage.fromJson(Map<String, dynamic> json) {
     final rawItems = _requireList(json, 'items', 'response');
-    final items = <Property>[];
+    final items = <PropertyListItem>[];
     for (var i = 0; i < rawItems.length; i++) {
       final raw = rawItems[i];
       if (raw is! Map<String, dynamic>) {
         throw FormatException(
             "my-listings response: 'items[$i]' must be an object, got ${raw.runtimeType}");
       }
-      items.add(Property.fromJson(raw));
+      items.add(PropertyListItem.fromJson(raw, where: 'items[$i]'));
     }
     return MyListingsPage(
       items: items,

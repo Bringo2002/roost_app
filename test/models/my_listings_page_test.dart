@@ -115,6 +115,14 @@ void main() {
       expect(() => MyListingsPage.fromJson(json),
           _formatErrorMentioning("'items[1]'"));
     });
+
+    test('throws, naming the row and field, when an item is malformed', () {
+      final bad = _slimItem(id: 2)..remove('price');
+      final json = _envelope()..['items'] = [_slimItem(id: 1), bad];
+
+      expect(() => MyListingsPage.fromJson(json),
+          _formatErrorMentioning("'items[1].price'"));
+    });
   });
 
   group('ListingCounts.fromJson', () {
