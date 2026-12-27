@@ -146,6 +146,13 @@ extension _Persistence on _AddPropertyPageState {
       await _persist(_buildPayload(status: _progressStatus));
     } catch (e) {
       debugPrint('AddPropertyPage: autosave failed: $e');
+      // Silence reads as saved, and leaving the wizard would lose the work.
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+            content: Text(
+                'Could not save your progress. Tap Save Draft to try again.')),
+      );
     } finally {
       if (mounted) setState(() => _autosaving = false);
     }
