@@ -36,4 +36,17 @@ void main() {
 
     expect(unregisterCalls, 1);
   });
+
+  test('calls made together share one sign-out', () async {
+    await Future.wait([AuthService.logout(), AuthService.logout()]);
+
+    expect(unregisterCalls, 1);
+  });
+
+  test('a later sign-out still runs', () async {
+    await AuthService.logout();
+    await AuthService.logout();
+
+    expect(unregisterCalls, 2);
+  });
 }
