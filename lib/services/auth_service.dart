@@ -733,7 +733,14 @@ class AuthService {
     return null;
   }
 
-  static Future<void> logout() async {
+  /// Signs the account out on this device. Calls made while one is already
+  /// running share it, as when several requests are refused at once.
+  static Future<void> logout() =>
+      _logoutInFlight ??= _logout().whenComplete(() => _logoutInFlight = null);
+
+  static Future<void>? _logoutInFlight;
+
+  static Future<void> _logout() async {
     // First, so crash reports stop naming this account even if storage fails.
     CrashReporting.setUserId(null);
     // Needs the token, so it has to come before the delete below.
