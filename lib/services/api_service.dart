@@ -214,12 +214,29 @@ class ApiService {
     }, method: 'PATCH', endpoint: endpoint);
   }
 
-  static Future<dynamic> delete(String endpoint) async {
-    return _safeRequest(() async {
-      final headers = await _getHeaders();
-      return client.delete(Uri.parse('${AppConfig.baseUrl}$endpoint'),
-          headers: headers);
-    }, method: 'DELETE', endpoint: endpoint);
+  /// DELETEs [endpoint]. Pass [signOutOnRefusal] as false for a request that
+  /// is part of signing out: a 401 is then only thrown to the caller.
+  static Future<dynamic> delete(
+    String endpoint, {
+    bool signOutOnRefusal = true,
+  }) async {
+    return _safeRequest(
+      () async {
+        final headers = await _getHeaders();
+        return client.delete(
+          Uri.parse('${AppConfig.baseUrl}$endpoint'),
+          headers: headers,
+        );
+      },
+      method: 'DELETE',
+      endpoint: endpoint,
+      handle: (response) {
+        if (response.statusCode == 401 && !signOutOnRefusal) {
+          throw ApiException('Session expired.', statusCode: 401);
+        }
+        return _handleResponse(response);
+      },
+    );
   }
 
   // ── Presigned upload helpers ─────────────────────────────────────────
