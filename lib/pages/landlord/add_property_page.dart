@@ -22,6 +22,7 @@ import 'package:roost_app/utils/neighbourhood_suggestion.dart';
 import 'package:roost_app/utils/publication_errors.dart';
 import 'package:roost_app/utils/verification_checklist.dart';
 import 'package:roost_app/pages/profile/phone_verification_page.dart';
+import 'package:roost_app/pages/search/property_detail_page.dart';
 import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/doc_verification_service.dart';
@@ -463,12 +464,24 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
       cleaning: _amenityState['cleaning'] ?? false,
     );
 
-    await ListingCompletionSheet.show(
+    final choice = await ListingCompletionSheet.show(
       context,
       property: prop,
       isEditing: _isEditing,
     );
-    if (mounted) Navigator.pop(context, true);
+    if (!mounted) return;
+    if (choice == ListingCompletionChoice.preview) {
+      // Replacing the wizard, rather than pushing over it and then popping,
+      // leaves the preview on screen. The result still tells whoever opened
+      // the wizard that the listing was saved.
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => PropertyDetailPage(property: prop)),
+        result: true,
+      );
+    } else {
+      Navigator.pop(context, true);
+    }
   }
 
   void _nextStep() {
