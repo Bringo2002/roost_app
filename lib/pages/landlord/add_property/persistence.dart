@@ -164,6 +164,16 @@ extension _Persistence on _AddPropertyPageState {
       if (me['phoneVerified'] == true) return true;
     } catch (e) {
       debugPrint('AddPropertyPage: failed to check phone verification status: $e');
+      // A failed check says nothing about the number, so don't send someone
+      // who may already be verified off to verify it again.
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+              content: Text(
+                  'Could not publish. Check your connection and try again.')),
+        );
+      }
+      return false;
     }
     if (!mounted) return false;
     final verified = await Navigator.push<bool>(
