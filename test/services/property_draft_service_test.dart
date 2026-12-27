@@ -246,4 +246,34 @@ void main() {
           reason: 'must not fall back to creating a duplicate listing');
     });
   });
+
+  group('PropertyDraftService.saveDraft listing', () {
+    test('returns the listing the server stored', () async {
+      stub(post: http.Response('{"id": 41, "title": "Loft"}', 201));
+
+      final saved = await PropertyDraftService.saveDraft(null, {});
+
+      expect(saved.listing?.id, 41);
+      expect(saved.listing?.title, 'Loft');
+    });
+
+    test('returns no listing when the response holds none', () async {
+      stub(put: http.Response('{}', 200));
+
+      final saved = await PropertyDraftService.saveDraft(7, {});
+
+      expect(saved.listing, isNull);
+    });
+
+    test('still reports the save when the listing cannot be read', () async {
+      stub(
+          put: http.Response(
+              '{"id": 7, "title": "Loft", "documentCount": "two"}', 200));
+
+      final saved = await PropertyDraftService.saveDraft(7, {});
+
+      expect(saved.id, 7);
+      expect(saved.listing, isNull);
+    });
+  });
 }

@@ -175,6 +175,9 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
   bool _autosaving = false;
   int? _draftId;
 
+  /// The listing as the backend returned it from the latest save.
+  Property? _savedListing;
+
   /// Identifies this wizard's create request. Sent with every save that has to
   /// create the listing, so a first save that timed out after the server made
   /// the listing is recognised on retry instead of creating a second one.
@@ -376,10 +379,10 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     if (!mounted) return;
     setState(() => _isLoading = true);
     try {
-      final savedId = await _persist(_buildPayload(status: 'PUBLISHED'));
+      await _persist(_buildPayload(status: 'PUBLISHED'));
       if (!mounted) return;
       setState(() => _isLoading = false);
-      await _showSuccessDialog(savedId: savedId);
+      await _showSuccessDialog();
     } catch (e) {
       if (mounted) {
         if (e is ApiException && e.violations.isNotEmpty) {
@@ -415,58 +418,15 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     );
   }
 
-  Future<void> _showSuccessDialog({int? savedId}) async {
-    final payload = _buildPayload(status: 'PUBLISHED');
-    final prop = Property(
-      id: savedId ?? _draftId,
-      title: _titleCtrl.text.trim(),
-      buildingName: _buildingNameCtrl.text.trim().isEmpty ? null : _buildingNameCtrl.text.trim(),
-      description: _descriptionCtrl.text.trim(),
-      location: _locationCtrl.text.trim(),
-      price: double.tryParse(_priceCtrl.text.trim()) ?? 0.0,
-      bedrooms: _bedrooms,
-      bathrooms: _bathrooms,
-      houseType: _houseType,
-      type: 'RENTAL',
-      available: _isEditing && widget.editingProperty != null
-          ? widget.editingProperty!.available
-          : true,
-      verified: _isEditing && widget.editingProperty != null
-          ? widget.editingProperty!.verified
-          : false,
-      landlordPhone: payload['landlordPhone']?.toString() ?? '',
-      imageUrl: _imageUrls.isNotEmpty ? _imageUrls.first : null,
-      imageUrls: List<String>.from(_imageUrls),
-      videoUrl: _videoUrl,
-      latitude: _latitude,
-      longitude: _longitude,
-      furnished: _amenityState['furnished'] ?? false,
-      parking: _amenityState['parking'] ?? false,
-      wifi: _amenityState['wifi'] ?? false,
-      water: _amenityState['water'] ?? true,
-      security: _amenityState['security'] ?? true,
-      balcony: _amenityState['balcony'] ?? false,
-      petFriendly: _amenityState['petFriendly'] ?? false,
-      ac: _amenityState['ac'] ?? false,
-      heating: _amenityState['heating'] ?? false,
-      laundry: _amenityState['laundry'] ?? false,
-      dstv: _amenityState['dstv'] ?? false,
-      fence: _amenityState['fence'] ?? false,
-      intercom: _amenityState['intercom'] ?? false,
-      elevator: _amenityState['elevator'] ?? false,
-      caretaker: _amenityState['caretaker'] ?? false,
-      rooftop: _amenityState['rooftop'] ?? false,
-      garden: _amenityState['garden'] ?? false,
-      storage: _amenityState['storage'] ?? false,
-      pool: _amenityState['pool'] ?? false,
-      gym: _amenityState['gym'] ?? false,
-      playArea: _amenityState['playArea'] ?? false,
-      cleaning: _amenityState['cleaning'] ?? false,
-    );
+  Future<void> _showSuccessDialog() async {
+    // What the server stored, so the preview matches the live listing. The
+    // form's own copy stands in only if the save returned none.
+    final listing =
+        _savedListing ?? _buildPreviewProperty().copyWith(id: _draftId);
 
     final choice = await ListingCompletionSheet.show(
       context,
-      property: prop,
+      property: listing,
       isEditing: _isEditing,
     );
     if (!mounted) return;
@@ -476,7 +436,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
       // the wizard that the listing was saved.
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => PropertyDetailPage(property: prop)),
+        MaterialPageRoute(builder: (_) => PropertyDetailPage(property: listing)),
         result: true,
       );
     } else {
