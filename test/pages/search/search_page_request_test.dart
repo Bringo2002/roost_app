@@ -208,4 +208,85 @@ void main() {
     expect(find.text('Kilimani Heights'), findsOneWidget);
     expect(find.text('Westlands Towers'), findsNothing);
   });
+
+  /// Like [client], and also answers parse-intent with [intent].
+  MockClient aiClient(
+    List<Map<String, dynamic>> listings,
+    Map<String, dynamic> intent,
+    List<Uri> aiRequests,
+  ) {
+    final properties = client((_) async => listings);
+    return MockClient((request) async {
+      if (request.url.path.endsWith('/api/search/parse-intent')) {
+        aiRequests.add(request.url);
+        return http.Response(jsonEncode(intent), 200);
+      }
+      return http.Response.fromStream(
+          await properties.send(http.Request(request.method, request.url)));
+    });
+  }
+
+  Future<void> submit(WidgetTester tester, String text) async {
+    await tester.enterText(box, text);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await run(tester);
+  }
+
+  testWidgets('submitting a place that has listings does not ask the AI', (tester) async {
+    final aiRequests = <Uri>[];
+    ApiService.client =
+        aiClient([listing(1, 'Sunrise Court')], {'available': true}, aiRequests);
+    await tester.pumpWidget(host());
+    await run(tester);
+
+    await submit(tester, 'Kilimani');
+
+    expect(aiRequests, isEmpty);
+    expect(tester.widget<TextField>(box).controller!.text, 'Kilimani');
+    await tester.pump(const Duration(seconds: 11));
+  });
+
+  testWidgets('submitting text with no matches asks the AI once', (tester) async {
+    final aiRequests = <Uri>[];
+    ApiService.client = aiClient(
+        [], {'available': true, 'locationHint': 'kilimani'}, aiRequests);
+    await tester.pumpWidget(host());
+    await run(tester);
+
+    await submit(tester, 'nyumba kilimani');
+
+    expect(aiRequests, hasLength(1));
+    expect(tester.widget<TextField>(box).controller!.text, 'kilimani');
+  });
+
+  testWidgets('an AI answer with nothing in it keeps the typed text', (tester) async {
+    final aiRequests = <Uri>[];
+    ApiService.client = aiClient([], {'available': true}, aiRequests);
+    await tester.pumpWidget(host());
+    await run(tester);
+
+    await submit(tester, 'Nowhereville');
+
+    expect(aiRequests, hasLength(1));
+    expect(tester.widget<TextField>(box).controller!.text, 'Nowhereville');
+  });
+
+  testWidgets('an empty list shows a spinner, not the empty state, while searching', (tester) async {
+    final pending = Completer<List<Map<String, dynamic>>>();
+    ApiService.client = client((url) async =>
+        url.queryParameters['q'] == 'kilimani' ? await pending.future : <Map<String, dynamic>>[]);
+    await tester.pumpWidget(host());
+    await run(tester);
+    expect(find.text('No properties found'), findsOneWidget);
+
+    await tester.enterText(box, 'Kilimani');
+    await run(tester);
+
+    expect(find.text('No properties found'), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    pending.complete([]);
+    await run(tester);
+    expect(find.text('No properties found'), findsOneWidget);
+  });
 }

@@ -30,6 +30,20 @@ class AiSearchIntent {
   final String? locationHint;
   final String remainingKeywords;
 
+  /// Whether the parser extracted a filter or any words to search for.
+  bool get hasAnything =>
+      minPrice != null ||
+      maxPrice != null ||
+      houseType != null ||
+      furnished ||
+      parking ||
+      wifi ||
+      water ||
+      security ||
+      verifiedOnly ||
+      (locationHint?.isNotEmpty ?? false) ||
+      remainingKeywords.isNotEmpty;
+
   factory AiSearchIntent.fromJson(Map<String, dynamic> json) {
     return AiSearchIntent(
       minPrice: (json['minPrice'] as num?)?.toDouble(),
@@ -49,7 +63,8 @@ class AiSearchIntent {
 
 /// Client for the AI-assisted search fallback (`POST
 /// /api/search/parse-intent`). Meant to be called only when the local
-/// regex parser extracts nothing useful, and only on explicit search
+/// regex parser extracts nothing useful and the keyword search found no
+/// listings, and only on explicit search
 /// submission -- never on every keystroke, since each call costs a
 /// real Gemini request. Server-side rate-limited per IP regardless.
 class SearchIntentApiService {

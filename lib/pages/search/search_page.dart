@@ -65,6 +65,12 @@ class _SearchPageState extends State<SearchPage>
   /// data. See Phase Five concurrency requirements.
   int _fetchGeneration = 0;
 
+  /// The latest fresh (non-pagination) fetch, so a submit can wait for it.
+  Future<void>? _freshFetch;
+
+  /// Incremented on every submit; an older submit stops when it changes.
+  int _submitGeneration = 0;
+
   /// True while a location-change or manual refresh is loading in the
   /// background with previous results still visible. Drives the subtle
   /// inline refresh indicator instead of a full-screen loading state.
@@ -361,8 +367,13 @@ class _SearchPageState extends State<SearchPage>
   /// earlier request) from overwriting results triggered by a newer
   /// location or filter change — the concurrency guard described in
   /// Phase Five of the requirements.
-  Future<void> _fetchFiltered(
-      {bool loadMore = false, RefreshTrace? trace}) async {
+  Future<void> _fetchFiltered({bool loadMore = false, RefreshTrace? trace}) {
+    final fetch = _fetchPage(loadMore: loadMore, trace: trace);
+    if (!loadMore) _freshFetch = fetch;
+    return fetch;
+  }
+
+  Future<void> _fetchPage({required bool loadMore, RefreshTrace? trace}) async {
     if (loadMore) {
       if (!_hasMore || _loadingMore) return;
       setState(() => _loadingMore = true);
@@ -377,9 +388,7 @@ class _SearchPageState extends State<SearchPage>
         _loadError = false;
         // A next page still in flight belongs to the search being replaced.
         _loadingMore = false;
-        if (_allProperties.isNotEmpty) {
-          _isRefreshing = true;
-        }
+        _isRefreshing = true;
       });
     }
 
@@ -445,36 +454,43 @@ class _SearchPageState extends State<SearchPage>
   /// price, furnished/parking/wifi/water/security, verified -- was already
   /// applied server-side by _fetchFiltered before this runs.
   /// Called when the user explicitly submits a search (not on every
-  /// keystroke -- see the debounced _onSearchChanged for that). If the
-  /// local regex parser found nothing structured in the query, this
-  /// falls back to the server-side Gemini parser, which can handle
-  /// price ranges beyond "under N", amenities beyond "furnished", and
-  /// Swahili/Sheng-mixed phrasing the regex was never going to cover.
-  /// A query the regex already handled (e.g. "Studio under 20k") never
-  /// reaches the AI call at all -- this is purely a fallback for
-  /// queries that would otherwise just fall through to a plain
-  /// substring match.
+  /// keystroke -- see the debounced _onSearchChanged for that). The keyword
+  /// search always runs first. The server-side Gemini parser is asked only
+  /// when the local parser found nothing structured AND the keyword search
+  /// returned no listings, so a place name that matches is never sent to it
+  /// or rewritten.
   Future<void> _onSearchSubmitted() async {
     _debounceTimer?.cancel();
+    final submit = ++_submitGeneration;
     final query = _searchCtrl.text.trim();
-    final localIntent = PropertySearch.parse(query);
-    final localParseFoundNothing = !localIntent.hasStructuredIntent;
+    setState(() => _aiSearchLoading = false);
+    _searchTextChanged();
+    if (query.isEmpty || PropertySearch.parse(query).hasStructuredIntent) return;
 
-    if (query.isEmpty || !localParseFoundNothing) {
-      _searchTextChanged();
+    await _freshFetch;
+    bool superseded() =>
+        !mounted ||
+        submit != _submitGeneration ||
+        _searchCtrl.text.trim() != query;
+    // A failed or replaced request leaves _serverSearch on older text.
+    if (superseded() ||
+        _serverSearch != _currentSearch ||
+        _allProperties.isNotEmpty) {
       return;
     }
 
     setState(() => _aiSearchLoading = true);
     final aiIntent = await SearchIntentApiService.parseIntent(query);
-    if (!mounted) return;
+    if (superseded()) {
+      if (mounted && submit == _submitGeneration) {
+        setState(() => _aiSearchLoading = false);
+      }
+      return;
+    }
 
-    if (aiIntent == null) {
-      // Rate-limited, API unavailable, or nothing extractable --
-      // falls back to a plain keyword search on the original query,
-      // exactly what would have happened before this feature existed.
+    if (aiIntent == null || !aiIntent.hasAnything) {
+      // Rate-limited, unavailable, or nothing extracted: keep the typed text.
       setState(() => _aiSearchLoading = false);
-      _searchTextChanged();
       return;
     }
 
@@ -1272,6 +1288,17 @@ class _SearchPageState extends State<SearchPage>
                           ),
                         ],
                       )
+                    : _results.isEmpty && (_isRefreshing || _loadingMore)
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: const [
+                              SizedBox(height: 120),
+                              Center(
+                                child: CircularProgressIndicator(
+                                    color: AppColors.white),
+                              ),
+                            ],
+                          )
                     : _results.isEmpty
                         ? ListView(
                             physics: const AlwaysScrollableScrollPhysics(),

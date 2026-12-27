@@ -728,9 +728,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
       setState(() {
         // A next page still in flight belongs to the feed being replaced.
         _loadingMore = false;
-        if (properties.isNotEmpty) {
-          _isRefreshing = true;
-        }
+        _isRefreshing = true;
       });
     }
 
@@ -987,7 +985,12 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
         Expanded(
           child: Stack(
             children: [
-              filtered.isEmpty
+              filtered.isEmpty && (_isRefreshing || _loadingMore)
+                  ? const Center(
+                      child:
+                          CircularProgressIndicator(color: AppColors.white),
+                    )
+              : filtered.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
