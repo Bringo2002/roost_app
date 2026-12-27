@@ -24,6 +24,12 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void initState() {
     super.initState();
     _loadNotifications();
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    await PushNotificationService.sync();
+    if (mounted) _loadNotifications();
   }
 
   void _loadNotifications() {
@@ -216,31 +222,35 @@ class _NotificationsPageState extends State<NotificationsPage> {
           Expanded(
             child: displayList.isEmpty
                 ? _buildEmptyState()
-                : ListView.builder(
-                    padding: const EdgeInsets.only(top: 4, bottom: 30),
-                    itemCount: displayList.length,
-                    itemBuilder: (context, index) {
-                      final item = displayList[index];
-                      return Dismissible(
-                        key: Key('notif-${item.id}'),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 24),
-                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: AppColors.error.withValues(alpha: 0.8),
-                            borderRadius: BorderRadius.circular(14),
+                : RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: ListView.builder(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.only(top: 4, bottom: 30),
+                      itemCount: displayList.length,
+                      itemBuilder: (context, index) {
+                        final item = displayList[index];
+                        return Dismissible(
+                          key: Key('notif-${item.id}'),
+                          direction: DismissDirection.endToStart,
+                          background: Container(
+                            alignment: Alignment.centerRight,
+                            padding: const EdgeInsets.only(right: 24),
+                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.error.withValues(alpha: 0.8),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 24),
                           ),
-                          child: const Icon(Icons.delete_outline_rounded, color: Colors.white, size: 24),
-                        ),
-                        onDismissed: (_) {
-                          PushNotificationService.remove(item.id);
-                          _loadNotifications();
-                        },
-                        child: _buildNotificationTile(item),
-                      );
-                    },
+                          onDismissed: (_) {
+                            PushNotificationService.remove(item.id);
+                            _loadNotifications();
+                          },
+                          child: _buildNotificationTile(item),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

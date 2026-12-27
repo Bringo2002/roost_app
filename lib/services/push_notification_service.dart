@@ -165,6 +165,7 @@ class PushNotificationService {
   /// permission, and registers the real device token with the backend.
   static Future<void> initialize() async {
     await reloadForUser();
+    unawaited(sync());
 
     if (await isEnabled()) await _registerDevice();
 
@@ -179,16 +180,19 @@ class PushNotificationService {
       if (partnerId != null && ChatNotification.isOpenWith(partnerId)) return;
 
       final context = navigatorKey.currentContext;
-      addNotification(
-        title: message.notification?.title ?? 'Roost',
-        body: message.notification?.body ?? '',
-        type: message.data['type'] ?? 'system',
-        payload: message.data,
-        context: (context != null && context.mounted) ? context : null,
-        onTap: () => _navigateForPayload(
-          message.data,
-          body: message.notification?.body,
-        ),
+      // Sync afterwards, so the local entry is replaced by the server's.
+      unawaited(
+        addNotification(
+          title: message.notification?.title ?? 'Roost',
+          body: message.notification?.body ?? '',
+          type: message.data['type'] ?? 'system',
+          payload: message.data,
+          context: (context != null && context.mounted) ? context : null,
+          onTap: () => _navigateForPayload(
+            message.data,
+            body: message.notification?.body,
+          ),
+        ).then((_) => sync()),
       );
     });
 
@@ -248,6 +252,7 @@ class PushNotificationService {
       type: message.data['type'] ?? 'system',
       payload: message.data,
     );
+    unawaited(sync());
     _navigateForPayload(message.data, body: message.notification?.body);
   }
 
