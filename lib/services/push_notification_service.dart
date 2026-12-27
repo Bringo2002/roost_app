@@ -12,6 +12,7 @@ import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/chat_navigation.dart';
 import 'package:roost_app/services/navigator_key.dart';
+import 'package:roost_app/services/notification_inbox_api.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/utils/availability_prompt.dart';
 import 'package:roost_app/utils/chat_notification.dart';
@@ -89,6 +90,44 @@ class PushNotificationService {
 
   /// In-memory notification list for active user
   static List<NotificationItem> _notifications = [];
+
+  /// Bumped by every local change, so a slower [sync] cannot undo it.
+  static int _revision = 0;
+
+  /// Replaces the cached list with the server's. Keeps the cache when signed
+  /// out, offline, or talking to a backend without the list.
+  static Future<void> sync() async {
+    try {
+      if (await AuthService.getToken() == null) return;
+      final key = await _getHistoryKey();
+      final revision = _revision;
+      final items = await NotificationInboxApi.fetch();
+      // The account or the list changed while the request was in flight.
+      if (revision != _revision || key != await _getHistoryKey()) return;
+      _notifications = [
+        ...items,
+        // The welcome entry exists only on this device.
+        ..._notifications.where((n) => n.id.startsWith('welcome_')),
+      ];
+      await _saveToStorage();
+      _updateUnreadCount();
+    } catch (e) {
+      debugPrint('PushNotificationService: failed to sync notifications: $e');
+    }
+  }
+
+  static bool _onServer(String id) =>
+      id.startsWith(NotificationInboxApi.idPrefix);
+
+  /// Sends a change to the server without holding up the screen. If it
+  /// fails, the next [sync] shows the server's state again.
+  static void _send(Future<void> Function() change) {
+    unawaited(
+      change().catchError((Object e) {
+        debugPrint('PushNotificationService: failed to update the server: $e');
+      }),
+    );
+  }
 
   static Future<String> _getHistoryKey() async {
     try {
@@ -348,6 +387,7 @@ class PushNotificationService {
       payload: payload,
     );
 
+    _revision++;
     _notifications.insert(0, item);
     await _saveToStorage();
     _updateUnreadCount();
@@ -361,7 +401,9 @@ class PushNotificationService {
   static Future<void> markAsRead(String id) async {
     final index = _notifications.indexWhere((n) => n.id == id);
     if (index != -1 && !_notifications[index].isRead) {
+      _revision++;
       _notifications[index].isRead = true;
+      if (_onServer(id)) _send(() => NotificationInboxApi.markRead(id));
       await _saveToStorage();
       _updateUnreadCount();
     }
@@ -377,6 +419,10 @@ class PushNotificationService {
       }
     }
     if (changed) {
+      _revision++;
+      if (_notifications.any((n) => _onServer(n.id))) {
+        _send(NotificationInboxApi.markAllRead);
+      }
       await _saveToStorage();
       _updateUnreadCount();
     }
@@ -387,13 +433,19 @@ class PushNotificationService {
   /// The entry leaves the in-memory list before the first `await`, so a
   /// caller can rebuild from [getNotifications] straight away.
   static Future<void> remove(String id) async {
+    _revision++;
     _notifications.removeWhere((n) => n.id == id);
+    if (_onServer(id)) _send(() => NotificationInboxApi.delete(id));
     _updateUnreadCount();
     await _saveToStorage();
   }
 
   /// Clears notification history for active user
   static Future<void> clearAll() async {
+    _revision++;
+    if (_notifications.any((n) => _onServer(n.id))) {
+      _send(NotificationInboxApi.deleteAll);
+    }
     _notifications.clear();
     await _saveToStorage();
     _updateUnreadCount();
