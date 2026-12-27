@@ -214,6 +214,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       _unreadTimer?.cancel();
     } else if (state == AppLifecycleState.resumed) {
       _startUnreadPolling();
+      // Picks up whatever arrived while the app was in the background.
+      unawaited(PushNotificationService.sync());
     }
   }
 
