@@ -121,6 +121,7 @@ extension _Persistence on _AddPropertyPageState {
       clientRequestId: _clientRequestId,
     );
     _draftId = saved.id;
+    _savedListing = saved.listing;
     _adoptVerification(saved.verification);
     return _draftId;
   }

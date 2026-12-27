@@ -1,4 +1,6 @@
+import 'package:roost_app/models/property.dart';
 import 'package:roost_app/models/property_verification.dart';
+import 'package:roost_app/services/api_error_reporting.dart';
 import 'package:roost_app/services/api_service.dart';
 
 /// Saves a property listing: creates it on the first save and updates it on
@@ -72,7 +74,10 @@ class PropertyDraftService {
       // an error, not be mistaken for a failed update and POSTed again as a
       // duplicate listing.
       if (wasUpdated) {
-        return SavedDraft(id: currentId, verification: _verificationOf(updated));
+        return SavedDraft(
+            id: currentId,
+            verification: _verificationOf(updated),
+            listing: _listingOf(updated));
       }
     }
     final result = await ApiService.post(
@@ -83,7 +88,9 @@ class PropertyDraftService {
     );
     final newId = result is Map ? result['id'] as int? : null;
     return SavedDraft(
-        id: newId ?? currentId, verification: _verificationOf(result));
+        id: newId ?? currentId,
+        verification: _verificationOf(result),
+        listing: _listingOf(result));
   }
 
   /// The `verification` object of an owner response, or null when the
@@ -93,12 +100,26 @@ class PropertyDraftService {
     return PropertyVerification.fromJson(
         Map<String, dynamic>.from(response['verification'] as Map));
   }
+
+  /// The listing in an owner response, or null when the response holds none.
+  ///
+  /// An unreadable listing is reported rather than thrown: the save has
+  /// already succeeded, and failing here would tell the landlord it had not.
+  static Property? _listingOf(Object? response) {
+    if (response is! Map || response['title'] is! String) return null;
+    try {
+      return Property.fromJson(Map<String, dynamic>.from(response));
+    } catch (e, stack) {
+      ApiErrorReporting.reportCaught('SAVE', '/api/properties', e, stack);
+      return null;
+    }
+  }
 }
 
 /// What [PropertyDraftService.saveDraft] reports about a saved listing.
 class SavedDraft {
   /// Creates a result.
-  const SavedDraft({required this.id, this.verification});
+  const SavedDraft({required this.id, this.verification, this.listing});
 
   /// The saved property's id, or null if the server did not return one.
   final int? id;
@@ -106,4 +127,8 @@ class SavedDraft {
   /// The backend's verification state for the listing right after the save,
   /// or null when the response did not carry one.
   final PropertyVerification? verification;
+
+  /// The listing as the backend stored it, or null when the response did not
+  /// carry a readable one.
+  final Property? listing;
 }

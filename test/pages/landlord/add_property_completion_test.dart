@@ -40,6 +40,7 @@ Property _completeListing() => Property(
       type: 'RENTAL',
       landlordPhone: '+254700000000',
       available: true,
+      waterFee: 500,
       latitude: -1.2921,
       longitude: 36.8219,
       imageUrls: const [
@@ -52,17 +53,19 @@ Property _completeListing() => Property(
 void main() {
   late _RouteStack stack;
   bool? wizardResult;
+  late String saveResponse;
 
   setUp(() {
     useOfflineImages();
     stack = _RouteStack();
     wizardResult = null;
+    saveResponse = '{"id":1}';
     AuthService.getTokenOverride = () async => 'fake-token';
     ApiService.client = MockClient((request) async {
       if (request.url.path.endsWith('/api/users/me')) {
         return http.Response('{"phoneVerified":true}', 200);
       }
-      return http.Response('{"id":1}', 200);
+      return http.Response(saveResponse, 200);
     });
   });
 
@@ -121,6 +124,38 @@ void main() {
       isA<PropertyDetailPage>(),
     );
     expect(wizardResult, isTrue);
+  });
+
+  /// Saves, opens the preview and returns the listing handed to it.
+  Future<Property> previewedListing(WidgetTester tester) async {
+    await saveAndFind(tester, 'Preview Live Listing');
+    await tester.tap(find.text('Preview Live Listing'));
+    await tester.idle();
+    final top = stack.routes.last as MaterialPageRoute<dynamic>;
+    final page = top.builder(tester.element(find.byType(Navigator)));
+    return (page as PropertyDetailPage).property;
+  }
+
+  testWidgets('the preview shows the listing as the server stored it',
+      (tester) async {
+    saveResponse =
+        '{"id":1,"title":"As stored","deposit":"2 months","waterFee":700}';
+
+    final listing = await previewedListing(tester);
+
+    expect(listing.title, 'As stored');
+    expect(listing.deposit, '2 months');
+    expect(listing.waterFee, 700);
+  });
+
+  testWidgets(
+      'the preview keeps the form details when the save returns no listing',
+      (tester) async {
+    final listing = await previewedListing(tester);
+
+    expect(listing.id, 1);
+    expect(listing.title, 'Listing');
+    expect(listing.waterFee, 500);
   });
 
   testWidgets('returning to the properties list closes the wizard',
