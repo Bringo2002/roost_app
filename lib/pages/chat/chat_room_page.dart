@@ -13,6 +13,7 @@ import 'package:roost_app/services/chat_service.dart';
 import 'package:roost_app/services/user_safety_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/encryption_service.dart';
+import 'package:roost_app/services/push_notification_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/theme/app_theme.dart';
@@ -85,6 +86,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   void initState() {
     super.initState();
     ChatNotification.activePartnerId = widget.partner.id;
+    unawaited(PushNotificationService.markChatRead(widget.partner.id));
     _scrollController.addListener(_onScroll);
     _initChat();
   }
@@ -107,6 +109,8 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     if (ChatNotification.isOpenWith(widget.partner.id)) {
       ChatNotification.activePartnerId = null;
     }
+    // Again on the way out, for messages that arrived while it was open.
+    unawaited(PushNotificationService.markChatRead(widget.partner.id));
     _messageController.dispose();
     _scrollController.removeListener(_onScroll);
     _scrollController.dispose();

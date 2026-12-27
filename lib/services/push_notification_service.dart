@@ -177,7 +177,10 @@ class PushNotificationService {
       final partnerId = ChatNotification.partnerIdFrom(message.data);
       // The conversation is already on screen and refreshing itself, so a
       // banner for it would only be noise.
-      if (partnerId != null && ChatNotification.isOpenWith(partnerId)) return;
+      if (partnerId != null && ChatNotification.isOpenWith(partnerId)) {
+        unawaited(markChatRead(partnerId));
+        return;
+      }
 
       final context = navigatorKey.currentContext;
       // Sync afterwards, so the local entry is replaced by the server's.
@@ -416,6 +419,24 @@ class PushNotificationService {
       if (_onServer(id)) _send(() => NotificationInboxApi.markRead(id));
       await _saveToStorage();
       _updateUnreadCount();
+    }
+  }
+
+  /// Marks the entries for the conversation with [partnerId] as read, once
+  /// the user has seen it. Syncs first: the entry may not be here yet.
+  static Future<void> markChatRead(int partnerId) async {
+    await sync();
+    final seen = _notifications
+        .where(
+          (n) =>
+              !n.isRead &&
+              n.payload != null &&
+              ChatNotification.partnerIdFrom(n.payload!) == partnerId,
+        )
+        .map((n) => n.id)
+        .toList();
+    for (final id in seen) {
+      await markAsRead(id);
     }
   }
 

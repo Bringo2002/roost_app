@@ -61,4 +61,15 @@ void main() {
     expect(requests.last, startsWith('DELETE '));
     expect(requests.last, endsWith('/api/notifications/5'));
   });
+
+  test('seeing a conversation marks its entry read', () async {
+    await PushNotificationService.markChatRead(9);
+    await pumpEventQueue();
+
+    final entry = PushNotificationService.getNotifications().firstWhere(
+      (n) => n.id == 'server_5',
+    );
+    expect(entry.isRead, isTrue);
+    expect(requests.last, endsWith('/api/notifications/5/read'));
+  });
 }
