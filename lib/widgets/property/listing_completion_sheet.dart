@@ -4,9 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:roost_app/models/property.dart';
-import 'package:roost_app/pages/search/property_detail_page.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/theme/app_colors.dart';
+
+/// What the host chose to do when closing [ListingCompletionSheet].
+enum ListingCompletionChoice { preview, done }
 
 /// FAANG-inspired host completion modal sheet with custom confetti celebration,
 /// property snapshot card, and quick host actions (Preview, Share, Done).
@@ -20,12 +22,15 @@ class ListingCompletionSheet extends StatefulWidget {
   final Property property;
   final bool isEditing;
 
-  static Future<void> show(
+  /// Shows the sheet and reports how it was closed, or null if it was
+  /// dismissed with the system back button. The sheet never navigates anywhere
+  /// itself: the caller owns the page underneath and decides what replaces it.
+  static Future<ListingCompletionChoice?> show(
     BuildContext context, {
     required Property property,
     required bool isEditing,
   }) {
-    return showDialog<void>(
+    return showDialog<ListingCompletionChoice>(
       context: context,
       barrierDismissible: false,
       builder: (_) => ListingCompletionSheet(
@@ -98,17 +103,12 @@ class _ListingCompletionSheetState extends State<ListingCompletionSheet>
 
   void _previewListing() {
     HapticFeedback.mediumImpact();
-    Navigator.of(context).pop();
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => PropertyDetailPage(property: widget.property),
-      ),
-    );
+    Navigator.of(context).pop(ListingCompletionChoice.preview);
   }
 
   void _finish() {
     HapticFeedback.selectionClick();
-    Navigator.of(context).pop();
+    Navigator.of(context).pop(ListingCompletionChoice.done);
   }
 
   @override
@@ -341,22 +341,37 @@ class _ListingCompletionSheetState extends State<ListingCompletionSheet>
                               const SizedBox(height: 6),
                               Row(
                                 children: [
-                                  Text(
-                                    CountryService.priceFor(widget.property.country, widget.property.price),
-                                    style: const TextStyle(
-                                      color: AppColors.landlordAccent,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
+                                  // A long price on a narrow phone shrinks
+                                  // rather than overflowing or being cut off.
+                                  Expanded(
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      alignment: Alignment.centerLeft,
+                                      child: Text.rich(
+                                        TextSpan(
+                                          text: CountryService.priceFor(
+                                              widget.property.country,
+                                              widget.property.price),
+                                          style: const TextStyle(
+                                            color: AppColors.landlordAccent,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w800,
+                                          ),
+                                          children: [
+                                            TextSpan(
+                                              text: ' / mo',
+                                              style: TextStyle(
+                                                color: Colors.grey[500],
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.normal,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ),
                                   ),
-                                  Text(
-                                    ' / mo',
-                                    style: TextStyle(
-                                      color: Colors.grey[500],
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                  const Spacer(),
+                                  const SizedBox(width: 6),
                                   if (widget.property.bedrooms > 0)
                                     Container(
                                       padding: const EdgeInsets.symmetric(
