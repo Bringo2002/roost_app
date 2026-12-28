@@ -3,6 +3,32 @@ import 'package:roost_app/models/property.dart';
 import 'package:roost_app/utils/property_sorter.dart';
 
 void main() {
+  test('an unavailable listing sorts after an available one that is farther', () {
+    Property at(int id, double lat, bool available) => Property.fromJson({
+          'id': id,
+          'title': 'Listing $id',
+          'description': '',
+          'location': 'Nairobi',
+          'price': 20000.0,
+          'bedrooms': 1,
+          'type': 'RENTAL',
+          'houseType': '1BR',
+          'landlordPhone': '+254700000000',
+          'available': available,
+          'latitude': lat,
+          'longitude': 36.8172,
+        });
+
+    final sorted = PropertySorter.sort(
+      [at(1, -1.2864, false), at(2, -1.3500, true)],
+      userLat: -1.2864,
+      userLng: 36.8172,
+    );
+
+    expect(sorted.map((p) => p.id), [2, 1]);
+  });
+
+
   group('PropertySorter Distance & Relevance Tests', () {
     // Reference user position: Nairobi CBD (-1.286389, 36.817223)
     const userLat = -1.286389;
