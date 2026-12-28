@@ -114,6 +114,15 @@ extension _Persistence on _AddPropertyPageState {
     return List.generate(32, (_) => rng.nextInt(16).toRadixString(16)).join();
   }
 
+  /// [payload] reduced to what the lister typed or chose. The status is set by
+  /// the action taken and the endorsement token is random on every build, so
+  /// neither says whether the form changed.
+  String _formSnapshot(Map<String, dynamic> payload) => jsonEncode(
+        Map<String, dynamic>.of(payload)
+          ..remove('status')
+          ..remove('endorsementToken'),
+      );
+
   Future<int?> _persist(Map<String, dynamic> payload) async {
     final saved = await PropertyDraftService.saveDraft(
       _draftId,
@@ -122,6 +131,8 @@ extension _Persistence on _AddPropertyPageState {
     );
     _draftId = saved.id;
     _savedListing = saved.listing;
+    // What was sent, not what the form holds now: it may have changed since.
+    _savedForm = _formSnapshot(payload);
     _adoptVerification(saved.verification);
     return _draftId;
   }
@@ -138,6 +149,9 @@ extension _Persistence on _AddPropertyPageState {
   }
 
   void _autosaveDraft() async {
+    // Saving a listing that is not a draft changes what renters see, so that
+    // waits for the lister to ask.
+    if (!_savesAsDraft) return;
     if (_titleCtrl.text.trim().isEmpty && _imageUrls.isEmpty && !_isEditing) {
       return;
     }
@@ -152,7 +166,7 @@ extension _Persistence on _AddPropertyPageState {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
             content: Text(
-                'Could not save your progress. Tap $_saveLabel to try again.')),
+                'Could not save your progress. Tap Save Draft to try again.')),
       );
     } finally {
       if (mounted) setState(() => _autosaving = false);
