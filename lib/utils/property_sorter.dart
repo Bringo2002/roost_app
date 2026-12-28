@@ -69,6 +69,10 @@ class PropertySorter {
     if (keepGivenOrder) return list;
 
     list.sort((a, b) {
+      // Unavailable listings always come after available ones, the same
+      // way the server pages them.
+      if (a.available != b.available) return a.available ? -1 : 1;
+
       // 1. Explicit Newest-First mode
       if (sortNewestFirst) {
         final dateA = DateTime.tryParse(a.listedAt ?? '');
