@@ -481,22 +481,41 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     if (_step == _locationStep) _suggestAreaOnEntry();
   }
 
+  /// Whether saving progress leaves the listing unpublished. When it does not,
+  /// the wording must not call the edits a draft: they are saved onto a
+  /// listing that may already be public.
+  bool get _savesAsDraft => _progressStatus == 'DRAFT';
+
+  String get _saveLabel => _savesAsDraft ? 'Save Draft' : 'Save';
+
+  String get _savedMessage {
+    switch (_progressStatus) {
+      case 'DRAFT':
+        return 'Draft saved. Resume it anytime from your listings.';
+      case 'PUBLISHED':
+        return 'Changes saved to your published listing.';
+      default:
+        return 'Changes saved.';
+    }
+  }
+
   Future<void> _saveDraft() async {
     setState(() => _isLoading = true);
     try {
       await _persist(_buildPayload(status: _progressStatus));
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content:
-                Text('Draft saved. Resume it anytime from your listings.')),
+        SnackBar(content: Text(_savedMessage)),
       );
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not save draft: $e')),
+        SnackBar(
+          content: Text(
+              'Could not save ${_savesAsDraft ? 'draft' : 'changes'}: $e'),
+        ),
       );
     }
   }
@@ -518,7 +537,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
         actions: [
           TextButton(
             onPressed: _busy ? null : _saveDraft,
-            child: Text('Save Draft',
+            child: Text(_saveLabel,
                 style: TextStyle(
                     color: _busy ? Colors.white24 : Colors.white60,
                     fontSize: 14)),
