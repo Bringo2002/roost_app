@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -37,7 +38,7 @@ Property _completeListing() => Property(
       ],
     );
 
-Future<void> _submit(WidgetTester tester) async {
+Future<void> _openReviewStep(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -49,6 +50,10 @@ Future<void> _submit(WidgetTester tester) async {
       ),
     ),
   );
+}
+
+Future<void> _submit(WidgetTester tester) async {
+  await _openReviewStep(tester);
   await tester.tap(find.text('Save Changes'));
   await tester.pumpAndSettle();
 }
@@ -90,5 +95,45 @@ void main() {
 
     expect(find.byType(PhoneVerificationPage), findsOneWidget);
     expect(find.text(_connectionError), findsNothing);
+  });
+
+  testWidgets('a second tap during the phone check does not publish again',
+      (tester) async {
+    final phoneCheck = Completer<http.Response>();
+    final requests = <String>[];
+    ApiService.client = MockClient((request) {
+      requests.add('${request.method} ${request.url.path}');
+      return phoneCheck.future;
+    });
+    await _openReviewStep(tester);
+    final button = tester.getCenter(find.text('Save Changes'));
+
+    await tester.tapAt(button);
+    await tester.pump();
+    await tester.tapAt(button);
+    await tester.pump();
+
+    expect(requests, ['GET /api/users/me']);
+    phoneCheck.complete(http.Response('{"phoneVerified":false}', 200));
+    await tester.pumpAndSettle();
+    expect(find.byType(PhoneVerificationPage), findsOneWidget);
+  });
+
+  testWidgets('the button works again after a failed phone check',
+      (tester) async {
+    var checks = 0;
+    ApiService.client = MockClient((request) async {
+      checks++;
+      throw const SocketException('offline');
+    });
+    await _submit(tester);
+    // Let the message time out so it cannot cover the button.
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Save Changes'));
+    await tester.pumpAndSettle();
+
+    expect(checks, 2);
   });
 }
