@@ -35,6 +35,7 @@ void main() {
             type: 'RENTAL',
             landlordPhone: '+254700000000',
             available: true,
+            status: 'DRAFT',
           ),
           // The amenities step has nothing to validate before moving on.
           initialStep: 3,
@@ -45,7 +46,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Could not save your progress. Tap Save to try again.'),
+      find.text('Could not save your progress. Tap Save Draft to try again.'),
       findsOneWidget,
     );
   });

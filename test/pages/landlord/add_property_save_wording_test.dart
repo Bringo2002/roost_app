@@ -91,18 +91,4 @@ void main() {
 
     expect(find.text('Could not save changes: nope'), findsOneWidget);
   });
-
-  testWidgets('a failed autosave of a draft points to Save Draft',
-      (tester) async {
-    _respond('{"message":"nope"}', 400);
-    await _openListing(tester, 'DRAFT');
-
-    await tester.tap(find.text('Continue'));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.text('Could not save your progress. Tap Save Draft to try again.'),
-      findsOneWidget,
-    );
-  });
 }

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -178,6 +179,9 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
   /// The listing as the backend returned it from the latest save.
   Property? _savedListing;
 
+  /// The form as last loaded or saved, to tell whether leaving would lose work.
+  String? _savedForm;
+
   /// Identifies this wizard's create request. Sent with every save that has to
   /// create the listing, so a first save that timed out after the server made
   /// the listing is recognised on retry instead of creating a second one.
@@ -296,6 +300,8 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     _caretakerPhoneCtrl.text = p.caretakerPhone ?? '';
     _ownerNameCtrl.text = p.ownerVerifyName ?? '';
     _ownerPhoneCtrl.text = p.ownerVerifyPhone ?? '';
+
+    _savedForm = _formSnapshot(_buildPayload(status: _progressStatus));
   }
 
   @override
@@ -521,10 +527,49 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
     }
   }
 
+  // ── Leaving ────────────────────────────────────────────────────────────
+
+  /// Closes the wizard on back, asking first if edits would be lost. Only for
+  /// listings that do not autosave; drafts close straight away.
+  Future<void> _onBack(bool didPop, Object? result) async {
+    if (didPop) return;
+    final unsaved =
+        _formSnapshot(_buildPayload(status: _progressStatus)) != _savedForm;
+    if (unsaved) {
+      final discard = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Discard changes?'),
+          content: const Text('Your edits have not been saved.'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Keep editing'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Discard'),
+            ),
+          ],
+        ),
+      );
+      if (discard != true) return;
+    }
+    if (mounted) Navigator.pop(context);
+  }
+
   // ── Build ──────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    return PopScope<Object?>(
+      canPop: _savesAsDraft,
+      onPopInvokedWithResult: _onBack,
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
