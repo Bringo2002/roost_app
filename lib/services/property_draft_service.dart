@@ -9,7 +9,7 @@ import 'package:roost_app/services/api_service.dart';
 /// Lives outside AddPropertyPage so the create-or-update decision can be
 /// tested without building the whole page.
 class PropertyDraftService {
-  /// The `status` to send when saving progress (autosave, "Save Draft",
+  /// The `status` to send when saving progress (autosave, the Save button,
   /// location capture) rather than publishing.
   ///
   /// A new listing is saved as a `DRAFT`. A listing that is being edited keeps

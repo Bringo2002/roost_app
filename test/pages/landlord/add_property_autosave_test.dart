@@ -45,7 +45,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Could not save your progress. Tap Save Draft to try again.'),
+      find.text('Could not save your progress. Tap Save to try again.'),
       findsOneWidget,
     );
   });

@@ -150,9 +150,9 @@ extension _Persistence on _AddPropertyPageState {
       // Silence reads as saved, and leaving the wizard would lose the work.
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
             content: Text(
-                'Could not save your progress. Tap Save Draft to try again.')),
+                'Could not save your progress. Tap $_saveLabel to try again.')),
       );
     } finally {
       if (mounted) setState(() => _autosaving = false);
