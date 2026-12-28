@@ -375,10 +375,11 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
         return;
       }
     }
-    if (!await _ensurePhoneVerified()) return;
-    if (!mounted) return;
+    // Busy before the phone check, not after it: the check can take seconds on
+    // a poor connection, and each further tap would publish again.
     setState(() => _isLoading = true);
     try {
+      if (!await _ensurePhoneVerified() || !mounted) return;
       await _persist(_buildPayload(status: 'PUBLISHED'));
       if (!mounted) return;
       setState(() => _isLoading = false);
