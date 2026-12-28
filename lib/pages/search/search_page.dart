@@ -16,6 +16,7 @@ import 'package:roost_app/utils/search_request.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
+import 'package:roost_app/widgets/search/quick_filter_pill.dart';
 import 'package:roost_app/widgets/search/sort_picker.dart';
 import 'package:roost_app/services/favorites_service.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
@@ -641,14 +642,15 @@ class _SearchPageState extends State<SearchPage>
 
   Widget _buildVerificationQuickFiltersRow() {
     return Container(
-      margin: const EdgeInsets.only(bottom: 8),
+      margin: const EdgeInsets.only(bottom: 12),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         child: Row(
           children: [
-            _buildQuickFilterChip(
+            QuickFilterPill(
+              assetPath: 'assets/quick_filters/all_rentals.png',
               label: 'All Rentals',
               selected:
                   !_verifiedOnly && !_docVerifiedOnly && !_gpsVerifiedOnly,
@@ -661,27 +663,30 @@ class _SearchPageState extends State<SearchPage>
                 _applyClientSideFilters();
               },
             ),
-            const SizedBox(width: 8),
-            _buildQuickFilterChip(
-              label: '🛡️ Verified',
+            const SizedBox(width: 10),
+            QuickFilterPill(
+              assetPath: 'assets/quick_filters/verified.png',
+              label: 'Verified',
               selected: _verifiedOnly,
               onTap: () {
                 setState(() => _verifiedOnly = !_verifiedOnly);
                 _fetchFiltered();
               },
             ),
-            const SizedBox(width: 8),
-            _buildQuickFilterChip(
-              label: '📄 Doc Proof',
+            const SizedBox(width: 10),
+            QuickFilterPill(
+              assetPath: 'assets/quick_filters/doc_proof.png',
+              label: 'Doc Proof',
               selected: _docVerifiedOnly,
               onTap: () {
                 setState(() => _docVerifiedOnly = !_docVerifiedOnly);
                 _applyClientSideFilters();
               },
             ),
-            const SizedBox(width: 8),
-            _buildQuickFilterChip(
-              label: '📍 GPS Confirmed',
+            const SizedBox(width: 10),
+            QuickFilterPill(
+              assetPath: 'assets/quick_filters/gps_confirmed.png',
+              label: 'GPS Confirmed',
               selected: _gpsVerifiedOnly,
               onTap: () {
                 setState(() => _gpsVerifiedOnly = !_gpsVerifiedOnly);
@@ -694,32 +699,6 @@ class _SearchPageState extends State<SearchPage>
     );
   }
 
-  Widget _buildQuickFilterChip(
-      {required String label,
-      required bool selected,
-      required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-        decoration: BoxDecoration(
-          color: selected ? AppColors.verified : AppColors.surfaceContainer,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: selected ? AppColors.verified : Colors.white12,
-          ),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : Colors.white70,
-            fontSize: 12,
-            fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-          ),
-        ),
-      ),
-    );
-  }
 
   void _showFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(
