@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -126,6 +128,38 @@ void main() {
 
     test('rethrows other failures without creating a duplicate', () async {
       final requests = stub(put: http.Response('{"error": "Unauthorized"}', 403));
+
+      await expectLater(
+        PropertyDraftService.save(7, {'title': 'Loft'}),
+        throwsA(isA<ApiException>()),
+      );
+      expect(calls(requests), ['PUT /api/properties/7']);
+    });
+
+    // An update may have reached the server even though its answer never came
+    // back. ApiService turns a dropped connection or a timeout into an
+    // ApiException, and the save must stop there: creating the listing again
+    // would leave the landlord with a duplicate.
+    test('rethrows a dropped connection without creating a duplicate', () async {
+      final requests = <http.Request>[];
+      ApiService.client = MockClient((request) async {
+        requests.add(request);
+        throw const SocketException('connection reset');
+      });
+
+      await expectLater(
+        PropertyDraftService.save(7, {'title': 'Loft'}),
+        throwsA(isA<ApiException>()),
+      );
+      expect(calls(requests), ['PUT /api/properties/7']);
+    });
+
+    test('rethrows a timeout without creating a duplicate', () async {
+      final requests = <http.Request>[];
+      ApiService.client = MockClient((request) async {
+        requests.add(request);
+        throw TimeoutException('no answer');
+      });
 
       await expectLater(
         PropertyDraftService.save(7, {'title': 'Loft'}),
