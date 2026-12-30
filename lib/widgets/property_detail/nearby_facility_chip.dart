@@ -6,9 +6,13 @@ import 'package:roost_app/utils/maps_navigation.dart';
 
 /// One nearby place (supermarket / pharmacy / mall / hospital / school /
 /// bus station / bank / restaurant / police / gas station / major road)
-/// as a tappable pill: category icon + "600m from TRM Mall". Tapping opens
-/// Google Maps directions to it. Localized, screen-reader friendly, and
-/// safe for long names (wraps to two lines, then ellipsizes).
+/// as a tappable full-width pill: a round category icon, the place name and
+/// its distance ("600m"). Tapping opens Google Maps directions to it.
+///
+/// Screen readers hear one button with the category spelled out, for example
+/// "Mall, 600m from TRM Mall", since the icon is the only visible category.
+/// Localized, and safe for long names (wraps to two lines, then ellipsizes)
+/// and large text.
 class NearbyFacilityChip extends StatelessWidget {
   final NearbyFacility facility;
 
@@ -44,60 +48,101 @@ class NearbyFacilityChip extends StatelessWidget {
         _ => l10n.nearbyFacilityCategoryOther,
       };
 
-  static String _label(AppLocalizations l10n, NearbyFacility f) {
+  static String _distance(AppLocalizations l10n, NearbyFacility f) {
     // Round first, then pick the unit: 999.6m must read "1.0km", not "1000m".
     final meters = f.distanceMeters.round();
-    final distance = meters < 1000
+    return meters < 1000
         ? l10n.nearbyFacilityDistanceMeters(meters)
         : l10n.nearbyFacilityDistanceKm((f.distanceMeters / 1000).toStringAsFixed(1));
-    return l10n.nearbyFacilityLabel(distance, f.name);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final label = _label(l10n, facility);
+    final label = l10n.nearbyFacilityLabel(_distance(l10n, facility), facility.name);
     final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
-      side: const BorderSide(color: AppColors.grey700),
+      borderRadius: BorderRadius.circular(32),
+      side: BorderSide(color: AppColors.glassBorder),
     );
     return Semantics(
       button: true,
       label: '${_categoryLabel(l10n, facility.category)}, $label',
       excludeSemantics: true,
       child: Material(
-        color: AppColors.surfaceRaised,
-        shape: shape,
-        child: InkWell(
-          customBorder: shape,
-          onTap: () => launchGoogleMapsNavigation(
-            context,
-            lat: facility.latitude,
-            lng: facility.longitude,
+        type: MaterialType.transparency,
+        child: Ink(
+          decoration: ShapeDecoration(
+            shape: shape,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.glassSheen, AppColors.glassSheenEnd],
+            ),
           ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 44),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(_icon(facility.category), color: AppColors.grey400, size: 16),
-                  const SizedBox(width: 8),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.grey300, fontSize: 13),
+          child: InkWell(
+            customBorder: shape,
+            onTap: () => launchGoogleMapsNavigation(
+              context,
+              lat: facility.latitude,
+              lng: facility.longitude,
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(10, 8, 16, 8),
+                child: Row(
+                  children: [
+                    _IconBadge(icon: _icon(facility.category)),
+                    const SizedBox(width: 12),
+                    Container(width: 1, height: 28, color: AppColors.glassBorder),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        facility.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    Text(
+                      _distance(l10n, facility),
+                      style: const TextStyle(color: AppColors.grey300, fontSize: 15),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.grey400, size: 22),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The round icon at the start of a row: a dark disc with a hairline ring.
+class _IconBadge extends StatelessWidget {
+  const _IconBadge({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: AppColors.surface,
+        border: Border.all(color: AppColors.glassBorder),
+      ),
+      child: Icon(icon, color: AppColors.white, size: 22),
     );
   }
 }

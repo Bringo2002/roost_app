@@ -34,32 +34,36 @@ Widget _host(Widget child, {Locale locale = const Locale('en'), double? width}) 
 
 void main() {
   group('NearbyFacilityChip label', () {
-    testWidgets('shows metres under 1km', (tester) async {
+    testWidgets('shows the name and the distance in metres under 1km', (tester) async {
       await tester.pumpWidget(_host(NearbyFacilityChip(facility: _facility())));
-      expect(find.text('600m from TRM Mall'), findsOneWidget);
+      expect(find.text('TRM Mall'), findsOneWidget);
+      expect(find.text('600m'), findsOneWidget);
     });
 
     testWidgets('shows km to one decimal from 1km up', (tester) async {
       await tester.pumpWidget(_host(NearbyFacilityChip(
         facility: _facility(name: 'Thika Superhighway', category: 'road', distanceMeters: 1234),
       )));
-      expect(find.text('1.2km from Thika Superhighway'), findsOneWidget);
+      expect(find.text('Thika Superhighway'), findsOneWidget);
+      expect(find.text('1.2km'), findsOneWidget);
     });
 
     testWidgets('999.6m rounds up to 1.0km, never "1000m"', (tester) async {
       await tester.pumpWidget(_host(NearbyFacilityChip(
         facility: _facility(distanceMeters: 999.6),
       )));
-      expect(find.text('1.0km from TRM Mall'), findsOneWidget);
+      expect(find.text('1.0km'), findsOneWidget);
       expect(find.textContaining('1000m'), findsNothing);
     });
 
     testWidgets('is localized to Swahili', (tester) async {
+      final handle = tester.ensureSemantics();
       await tester.pumpWidget(_host(
         NearbyFacilityChip(facility: _facility()),
         locale: const Locale('sw'),
       ));
-      expect(find.text('600m kutoka TRM Mall'), findsOneWidget);
+      expect(find.bySemanticsLabel('Duka kuu, 600m kutoka TRM Mall'), findsOneWidget);
+      handle.dispose();
     });
   });
 
