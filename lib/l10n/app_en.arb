@@ -222,6 +222,10 @@
   "@nearbyFacilitiesSectionTitle": {
     "description": "Heading above the list of nearby places (mall, hospital, major road) on a property page."
   },
+  "nearbyFacilitiesSectionSubtitle": "Places around this property",
+  "@nearbyFacilitiesSectionSubtitle": {
+    "description": "One-line explainer under the \"Nearby\" heading on a property page."
+  },
   "nearbyFacilityCategoryMall": "Mall",
   "@nearbyFacilityCategoryMall": {
     "description": "Screen-reader category name for a nearby shopping mall."
