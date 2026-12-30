@@ -50,6 +50,7 @@ class PublicHostProfilePage extends StatefulWidget {
 class _PublicHostProfilePageState extends State<PublicHostProfilePage> {
   List<Property> _hostProperties = [];
   bool _loading = true;
+  bool _loadFailed = false;
   String? _loadedAvatarUrl;
 
   @override
@@ -74,6 +75,14 @@ class _PublicHostProfilePageState extends State<PublicHostProfilePage> {
     } catch (e) {
       debugPrint('Failed to refresh host avatar for ${widget.hostId}: $e');
     }
+  }
+
+  void _retryHostProperties() {
+    setState(() {
+      _loading = true;
+      _loadFailed = false;
+    });
+    _loadHostProperties();
   }
 
   Future<void> _loadHostProperties() async {
@@ -103,10 +112,12 @@ class _PublicHostProfilePageState extends State<PublicHostProfilePage> {
         _hostProperties = hostProps;
         _loading = false;
       });
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Failed to load listings for host ${widget.hostId}: $e');
       if (!mounted) return;
       setState(() {
         _loading = false;
+        _loadFailed = true;
       });
     }
   }
@@ -396,7 +407,7 @@ class _PublicHostProfilePageState extends State<PublicHostProfilePage> {
                         child: _buildStatTile(
                           icon: Icons.holiday_village_rounded,
                           iconColor: AppColors.white,
-                          value: '${_hostProperties.length}',
+                          value: _loadFailed ? '–' : '${_hostProperties.length}',
                           label: 'Active Listings',
                         ),
                       ),
@@ -474,15 +485,32 @@ class _PublicHostProfilePageState extends State<PublicHostProfilePage> {
                           letterSpacing: 1,
                         ),
                       ),
-                      Text(
-                        '${_hostProperties.length} rentals',
-                        style: TextStyle(color: AppColors.grey400, fontSize: 12),
-                      ),
+                      if (!_loadFailed)
+                        Text(
+                          '${_hostProperties.length} rentals',
+                          style: TextStyle(color: AppColors.grey400, fontSize: 12),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
 
-                  if (_hostProperties.isEmpty)
+                  if (_loadFailed)
+                    Center(
+                      child: Column(
+                        children: [
+                          Text(
+                            "Couldn't load these listings.",
+                            style: TextStyle(color: AppColors.grey400, fontSize: 14),
+                          ),
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: _retryHostProperties,
+                            child: const Text('Retry'),
+                          ),
+                        ],
+                      ),
+                    )
+                  else if (_hostProperties.isEmpty)
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(24),
