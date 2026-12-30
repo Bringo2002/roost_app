@@ -177,6 +177,9 @@ class AppColors {
   /// Tailwind zinc-900: cards, panels and gradient ends.
   static const Color zinc900 = Color(0xFF18181B);
 
+  /// Tailwind zinc-800: the dark label on a light pill.
+  static const Color zinc800 = Color(0xFF27272A);
+
   /// Tailwind slate-800 / slate-900: header gradient stops.
   static const Color slate800 = Color(0xFF1E293B);
   static const Color slate900 = Color(0xFF0F172A);
@@ -190,6 +193,22 @@ class AppColors {
 
   /// Lighter indigo accent (cf. [indigo]) for small icons.
   static const Color indigoLight = Color(0xFF818CF8);
+
+  // Quick filter pills under the search bar (light pills on the black screen)
+  /// Unselected pill border.
+  static const Color pillBorder = Color(0xFFE4E4E7);
+
+  /// Unselected pill fill.
+  static const Color pillFill = Color(0xFFF4F4F5);
+
+  /// Unselected pill label.
+  static const Color pillLabel = zinc800;
+
+  /// Soft glow under a selected pill ([verified] at 30%).
+  static const Color pillGlowSelected = Color(0x4D10B981);
+
+  /// Soft glow under an unselected pill (white at 15%).
+  static const Color pillGlow = Color(0x26FFFFFF);
 
   // --- Remaining accents and surfaces ----------------------------------
   // The long tail of one-off colors, named so no raw hex remains outside

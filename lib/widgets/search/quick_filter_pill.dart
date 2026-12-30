@@ -28,7 +28,7 @@ class QuickFilterPill extends StatelessWidget {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(28),
       side: BorderSide(
-        color: selected ? AppColors.verified : const Color(0xFFE4E4E7),
+        color: selected ? AppColors.verified : AppColors.pillBorder,
         width: selected ? 2 : 1,
       ),
     );
@@ -47,14 +47,14 @@ class QuickFilterPill extends StatelessWidget {
           // comes from a soft light glow instead.
           boxShadow: [
             BoxShadow(
-              color: selected ? const Color(0x4D10B981) : const Color(0x26FFFFFF),
+              color: selected ? AppColors.pillGlowSelected : AppColors.pillGlow,
               blurRadius: 12,
               offset: const Offset(0, 2),
             ),
           ],
         ),
         child: Material(
-          color: selected ? AppColors.white : const Color(0xFFF4F4F5),
+          color: selected ? AppColors.white : AppColors.pillFill,
           shape: shape,
           child: InkWell(
             customBorder: shape,
@@ -76,7 +76,7 @@ class QuickFilterPill extends StatelessWidget {
                     Text(
                       label,
                       style: TextStyle(
-                        color: selected ? AppColors.black : const Color(0xFF27272A),
+                        color: selected ? AppColors.black : AppColors.pillLabel,
                         fontSize: 14,
                         fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                       ),
