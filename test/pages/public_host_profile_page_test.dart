@@ -81,6 +81,30 @@ void main() {
     });
   });
 
+  group('listings', () {
+    testWidgets('says a failed load failed, and loads them on retry', (tester) async {
+      var fail = true;
+      ApiService.client = MockClient((request) async {
+        if (request.url.path.contains('/api/properties/by-owner/')) {
+          return fail ? http.Response('{"error":"nope"}', 500) : http.Response('[]', 200);
+        }
+        return http.Response('{}', 200);
+      });
+      await pumpHost(tester);
+
+      expect(find.text("Couldn't load these listings."), findsOneWidget);
+      expect(find.text('No active listings at the moment.'), findsNothing);
+      expect(find.text('0 rentals'), findsNothing);
+
+      fail = false;
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('No active listings at the moment.'), findsOneWidget);
+      expect(find.text("Couldn't load these listings."), findsNothing);
+    });
+  });
+
   group('report', () {
     testWidgets('opens the report sheet for this host', (tester) async {
       stubHost();
