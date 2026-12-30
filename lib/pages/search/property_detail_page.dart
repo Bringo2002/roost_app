@@ -33,7 +33,7 @@ import 'package:roost_app/widgets/property_detail/hero_media_gallery.dart';
 import 'package:roost_app/widgets/property_detail/fair_price_indicator.dart';
 import 'package:roost_app/widgets/property_detail/listing_caution_card.dart';
 import 'package:roost_app/widgets/property_detail/map_preview_tap_target.dart';
-import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
+import 'package:roost_app/widgets/property_detail/nearby_facilities_section.dart';
 import 'package:roost_app/widgets/property_detail/property_bottom_bar.dart';
 import 'package:roost_app/widgets/property_detail/quick_stats_row.dart';
 import 'package:roost_app/widgets/property_detail/report_sheet.dart';
@@ -548,16 +548,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
 
           if (p.nearbyFacilities.isNotEmpty) ...[
             const SizedBox(height: 24),
-            SectionHeader(l10n.nearbyFacilitiesSectionTitle),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final facility in p.nearbyFacilities)
-                  NearbyFacilityChip(facility: facility),
-              ],
-            ),
+            NearbyFacilitiesSection(facilities: p.nearbyFacilities),
           ],
         ],
       ),

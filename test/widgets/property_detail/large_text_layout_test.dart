@@ -16,6 +16,7 @@ import 'package:roost_app/widgets/property_detail/free_viewings_banner.dart';
 import 'package:roost_app/widgets/property_detail/listing_caution_card.dart';
 import 'package:roost_app/widgets/property_detail/market_price_index_card.dart';
 import 'package:roost_app/widgets/property_detail/move_in_cost_calculator_card.dart';
+import 'package:roost_app/widgets/property_detail/nearby_facilities_section.dart';
 import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
 import 'package:roost_app/widgets/property_detail/property_bottom_bar.dart';
 import 'package:roost_app/widgets/property_detail/quick_stats_row.dart';
@@ -128,6 +129,27 @@ final _sections = <_Section>[
         latitude: -1.29,
         longitude: 36.79,
       ),
+    ),
+  ),
+  _Section(
+    'NearbyFacilitiesSection',
+    () => const NearbyFacilitiesSection(
+      facilities: [
+        NearbyFacility(
+          name: 'Yaya Centre Shopping Mall',
+          category: 'mall',
+          distanceMeters: 154,
+          latitude: -1.29,
+          longitude: 36.79,
+        ),
+        NearbyFacility(
+          name: 'The Very Long Named Regional Referral and Teaching Hospital',
+          category: 'hospital',
+          distanceMeters: 1734,
+          latitude: -1.3,
+          longitude: 36.8,
+        ),
+      ],
     ),
   ),
 ];
