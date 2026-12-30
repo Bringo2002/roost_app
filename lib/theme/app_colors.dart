@@ -69,6 +69,13 @@ class AppColors {
   /// Hairline border that goes with [glassFill].
   static Color glassBorder = white.withValues(alpha: 0.14);
 
+  /// Bright corner of the soft diagonal sheen across a dark glass row (the
+  /// Nearby places list). Runs to [glassSheenEnd].
+  static Color glassSheen = white.withValues(alpha: 0.09);
+
+  /// Quiet end of the sheen that starts at [glassSheen].
+  static Color glassSheenEnd = white.withValues(alpha: 0.02);
+
   /// Counter pill over the full-screen photo viewer. Heavier than the glass
   /// pair above; the two are kept distinct because unifying them would be a
   /// visible design change. Equal to `Colors.black54`.
