@@ -152,7 +152,15 @@ class _SearchPageState extends State<SearchPage>
   // results list's PropertyCard -- lost in an earlier revert alongside
   // unrelated results-list layout changes it got bundled with.
   Future<void> _toggleFavorite(int id) async {
-    await FavoritesService.toggle(id);
+    try {
+      await FavoritesService.toggle(id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.favoriteUpdateFailed)),
+      );
+      return;
+    }
     final favIds = await FavoritesService.getFavoriteIds();
     if (!mounted) return;
     setState(() {

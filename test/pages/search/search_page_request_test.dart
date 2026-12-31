@@ -289,4 +289,20 @@ void main() {
     await run(tester);
     expect(find.text('No properties found'), findsOneWidget);
   });
+
+  testWidgets('says so when saving a favorite fails', (tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    // The stub answers the save request with a 404.
+    ApiService.client = client((_) async => [listing(1, 'Sunrise Court')]);
+    await tester.pumpWidget(host());
+    await run(tester);
+
+    await tester.tap(find.byIcon(Icons.favorite_border));
+    await run(tester);
+
+    expect(find.text("Couldn't update your favorites. Please try again."), findsOneWidget);
+    expect(find.byIcon(Icons.favorite_border), findsOneWidget);
+  });
 }
