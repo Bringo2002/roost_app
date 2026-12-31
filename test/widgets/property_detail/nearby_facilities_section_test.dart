@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/widgets/property_detail/nearby_facilities_section.dart';
-import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
+import 'package:roost_app/widgets/property_detail/nearby_facility_row.dart';
 
 NearbyFacility _facility(String name, String category, double distanceMeters) {
   return NearbyFacility(
@@ -37,7 +37,7 @@ void main() {
 
     expect(find.text('Nearby'), findsOneWidget);
     expect(find.text('Places around this property'), findsOneWidget);
-    expect(find.byType(NearbyFacilityChip), findsNWidgets(3));
+    expect(find.byType(NearbyFacilityRow), findsNWidgets(3));
   });
 
   testWidgets('keeps the order it was given', (tester) async {
@@ -54,7 +54,7 @@ void main() {
     await tester.pumpWidget(_host(const NearbyFacilitiesSection(facilities: [])));
 
     expect(find.text('Nearby'), findsNothing);
-    expect(find.byType(NearbyFacilityChip), findsNothing);
+    expect(find.byType(NearbyFacilityRow), findsNothing);
   });
 
   testWidgets('is localized to Swahili', (tester) async {

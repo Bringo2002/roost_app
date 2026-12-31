@@ -17,7 +17,7 @@ import 'package:roost_app/widgets/property_detail/listing_caution_card.dart';
 import 'package:roost_app/widgets/property_detail/market_price_index_card.dart';
 import 'package:roost_app/widgets/property_detail/move_in_cost_calculator_card.dart';
 import 'package:roost_app/widgets/property_detail/nearby_facilities_section.dart';
-import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
+import 'package:roost_app/widgets/property_detail/nearby_facility_row.dart';
 import 'package:roost_app/widgets/property_detail/property_bottom_bar.dart';
 import 'package:roost_app/widgets/property_detail/quick_stats_row.dart';
 import 'package:roost_app/widgets/property_detail/trust_verification_card.dart';
@@ -120,8 +120,8 @@ final _sections = <_Section>[
     () => FreeViewingsBanner(controller: PropertyDetailController(property: _property())),
   ),
   _Section(
-    'NearbyFacilityChip',
-    () => const NearbyFacilityChip(
+    'NearbyFacilityRow',
+    () => const NearbyFacilityRow(
       facility: NearbyFacility(
         name: 'Yaya Centre Shopping Mall',
         category: 'mall',

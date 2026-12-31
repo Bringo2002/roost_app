@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
-import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
+import 'package:roost_app/widgets/property_detail/nearby_facility_row.dart';
 
 NearbyFacility _facility({
   String name = 'TRM Mall',
@@ -33,15 +33,15 @@ Widget _host(Widget child, {Locale locale = const Locale('en'), double? width}) 
 }
 
 void main() {
-  group('NearbyFacilityChip label', () {
+  group('NearbyFacilityRow label', () {
     testWidgets('shows the name and the distance in metres under 1km', (tester) async {
-      await tester.pumpWidget(_host(NearbyFacilityChip(facility: _facility())));
+      await tester.pumpWidget(_host(NearbyFacilityRow(facility: _facility())));
       expect(find.text('TRM Mall'), findsOneWidget);
       expect(find.text('600m'), findsOneWidget);
     });
 
     testWidgets('shows km to one decimal from 1km up', (tester) async {
-      await tester.pumpWidget(_host(NearbyFacilityChip(
+      await tester.pumpWidget(_host(NearbyFacilityRow(
         facility: _facility(name: 'Thika Superhighway', category: 'road', distanceMeters: 1234),
       )));
       expect(find.text('Thika Superhighway'), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
     });
 
     testWidgets('999.6m rounds up to 1.0km, never "1000m"', (tester) async {
-      await tester.pumpWidget(_host(NearbyFacilityChip(
+      await tester.pumpWidget(_host(NearbyFacilityRow(
         facility: _facility(distanceMeters: 999.6),
       )));
       expect(find.text('1.0km'), findsOneWidget);
@@ -59,7 +59,7 @@ void main() {
     testWidgets('is localized to Swahili', (tester) async {
       final handle = tester.ensureSemantics();
       await tester.pumpWidget(_host(
-        NearbyFacilityChip(facility: _facility()),
+        NearbyFacilityRow(facility: _facility()),
         locale: const Locale('sw'),
       ));
       expect(find.bySemanticsLabel('Duka kuu, 600m kutoka TRM Mall'), findsOneWidget);
@@ -67,7 +67,7 @@ void main() {
     });
   });
 
-  group('NearbyFacilityChip icon', () {
+  group('NearbyFacilityRow icon', () {
     testWidgets('uses a category-specific icon', (tester) async {
       const expected = {
         'mall': Icons.shopping_bag_outlined,
@@ -77,29 +77,29 @@ void main() {
       };
       for (final entry in expected.entries) {
         await tester.pumpWidget(_host(
-          NearbyFacilityChip(key: ValueKey(entry.key), facility: _facility(category: entry.key)),
+          NearbyFacilityRow(key: ValueKey(entry.key), facility: _facility(category: entry.key)),
         ));
         expect(find.byIcon(entry.value), findsOneWidget, reason: entry.key);
       }
     });
   });
 
-  group('NearbyFacilityChip accessibility and layout', () {
+  group('NearbyFacilityRow accessibility and layout', () {
     testWidgets('announces category and distance as one button', (tester) async {
       final handle = tester.ensureSemantics();
-      await tester.pumpWidget(_host(NearbyFacilityChip(facility: _facility())));
+      await tester.pumpWidget(_host(NearbyFacilityRow(facility: _facility())));
       expect(find.bySemanticsLabel('Mall, 600m from TRM Mall'), findsOneWidget);
       handle.dispose();
     });
 
     testWidgets('tap target is at least 44px tall', (tester) async {
-      await tester.pumpWidget(_host(NearbyFacilityChip(facility: _facility())));
-      expect(tester.getSize(find.byType(NearbyFacilityChip)).height, greaterThanOrEqualTo(44));
+      await tester.pumpWidget(_host(NearbyFacilityRow(facility: _facility())));
+      expect(tester.getSize(find.byType(NearbyFacilityRow)).height, greaterThanOrEqualTo(44));
     });
 
     testWidgets('a very long name wraps instead of overflowing', (tester) async {
       await tester.pumpWidget(_host(
-        NearbyFacilityChip(
+        NearbyFacilityRow(
           facility: _facility(
             name: 'The Very Long Named Regional Referral and Teaching Hospital of Nairobi West',
             category: 'hospital',
@@ -108,7 +108,7 @@ void main() {
         width: 200,
       ));
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(NearbyFacilityChip)).width, lessThanOrEqualTo(200));
+      expect(tester.getSize(find.byType(NearbyFacilityRow)).width, lessThanOrEqualTo(200));
     });
   });
 }

@@ -13,10 +13,10 @@ import 'package:roost_app/utils/maps_navigation.dart';
 /// "Mall, 600m from TRM Mall", since the icon is the only visible category.
 /// Localized, and safe for long names (wraps to two lines, then ellipsizes)
 /// and large text.
-class NearbyFacilityChip extends StatelessWidget {
+class NearbyFacilityRow extends StatelessWidget {
   final NearbyFacility facility;
 
-  const NearbyFacilityChip({super.key, required this.facility});
+  const NearbyFacilityRow({super.key, required this.facility});
 
   static IconData _icon(String category) => switch (category) {
         'supermarket' => Icons.local_grocery_store_outlined,

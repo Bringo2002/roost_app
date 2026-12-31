@@ -3,10 +3,10 @@ import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
-import 'package:roost_app/widgets/property_detail/nearby_facility_chip.dart';
+import 'package:roost_app/widgets/property_detail/nearby_facility_row.dart';
 
 /// The "Nearby" block on the listing page: a header (pin badge, title and a
-/// one-line explainer) above one [NearbyFacilityChip] row per place, in the
+/// one-line explainer) above one [NearbyFacilityRow] row per place, in the
 /// order given (the caller passes them nearest first). Draws nothing for an
 /// empty list.
 class NearbyFacilitiesSection extends StatelessWidget {
@@ -81,7 +81,7 @@ class NearbyFacilitiesSection extends StatelessWidget {
         for (final facility in facilities)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: NearbyFacilityChip(facility: facility),
+            child: NearbyFacilityRow(facility: facility),
           ),
       ],
     );
