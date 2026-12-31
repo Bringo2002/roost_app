@@ -50,7 +50,7 @@ class NearbyPlacesService {
 
   /// Place types to query and their mapping to [NearbyFacility.category].
   /// Each entry is `(Google Places type, category key)`. The category key
-  /// drives the icon and label in [NearbyFacilityChip].
+  /// drives the icon and label in [NearbyFacilityRow].
   static const List<(String, String)> _placeTypes = [
     ('supermarket', 'supermarket'),
     ('pharmacy', 'pharmacy'),
