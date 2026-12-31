@@ -132,6 +132,21 @@ final _sections = <_Section>[
     ),
   ),
   _Section(
+    'NearbyFacilitiesSection with a Show all button',
+    () => NearbyFacilitiesSection(
+      facilities: [
+        for (var i = 0; i < 7; i++)
+          NearbyFacility(
+            name: 'Place number $i with a fairly long name',
+            category: 'school',
+            distanceMeters: 150.0 * (i + 1),
+            latitude: -1.29,
+            longitude: 36.79,
+          ),
+      ],
+    ),
+  ),
+  _Section(
     'NearbyFacilitiesSection',
     () => const NearbyFacilitiesSection(
       facilities: [

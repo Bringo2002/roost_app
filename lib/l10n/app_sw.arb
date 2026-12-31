@@ -46,6 +46,8 @@
   "heroGalleryUnmuteVideo": "Washa sauti ya video",
   "nearbyFacilitiesSectionTitle": "Karibu",
   "nearbyFacilitiesSectionSubtitle": "Maeneo yanayozunguka mali hii",
+  "nearbyFacilitiesShowAll": "Onyesha zote {count}",
+  "nearbyFacilitiesShowFewer": "Onyesha chache",
   "nearbyFacilityCategoryMall": "Duka kuu",
   "nearbyFacilityCategoryHospital": "Hospitali",
   "nearbyFacilityCategoryRoad": "Barabara kuu",
