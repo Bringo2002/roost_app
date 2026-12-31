@@ -67,8 +67,6 @@ class PropertyDraftService {
         } else {
           rethrow;
         }
-      } catch (_) {
-        // Fall back to POST if unknown client-side error
       }
       // Read outside the try above: a malformed verification must surface as
       // an error, not be mistaken for a failed update and POSTed again as a
