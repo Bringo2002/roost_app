@@ -9,6 +9,7 @@
   "propertyCardWorthCheckingBadge": "Inafaa kuangaliwa",
   "propertyCardAddToFavorites": "Ongeza kwenye vipendwa",
   "propertyCardRemoveFromFavorites": "Ondoa kwenye vipendwa",
+  "favoriteUpdateFailed": "Imeshindikana kusasisha vipendwa. Tafadhali jaribu tena.",
   "propertyCardCurrentlyTaken": "imechukuliwa kwa sasa",
   "propertyCardBathCount": "{count, plural, one {bafu {count}} other {bafu {count}}}",
   "propertyCardNoPhoneNumber": "Hakuna nambari ya simu inayopatikana kwa tangazo hili",

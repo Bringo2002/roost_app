@@ -37,6 +37,10 @@
   "@propertyCardRemoveFromFavorites": {
     "description": "Accessibility label for the favorite (heart) button when the property is currently saved."
   },
+  "favoriteUpdateFailed": "Couldn't update your favorites. Please try again.",
+  "@favoriteUpdateFailed": {
+    "description": "Snackbar shown when saving or removing a favorite fails and the heart button reverts."
+  },
   "propertyCardCurrentlyTaken": "currently taken",
   "@propertyCardCurrentlyTaken": {
     "description": "Fragment appended to the property card's overall accessibility summary when the listing is unavailable."
