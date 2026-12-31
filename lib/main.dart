@@ -799,7 +799,15 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
   }
 
   Future<void> _toggleFavorite(int id) async {
-    await FavoritesService.toggle(id);
+    try {
+      await FavoritesService.toggle(id);
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.favoriteUpdateFailed)),
+      );
+      return;
+    }
     await _loadFavorites();
   }
 
