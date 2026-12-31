@@ -134,9 +134,29 @@ class PropertySearch {
   static final RegExp _bareBig = RegExp(r'\b(\d{4,7})\b(?!\s*(?:sq|sqft|m2|sqm|km|m\b))');
 
   // ── House type patterns ───────────────────────────────────────────
+  /// Common mistypings of the number in front of "bedroom". A list, not a
+  /// distance check: "for" is one letter from "four".
+  static const Map<String, int> _mistypedNumbers = {
+    'oned': 1,
+    'onne': 1,
+    'onr': 1,
+    'twoo': 2,
+    'tow': 2,
+    'thre': 3,
+    'threee': 3,
+    'fuor': 4,
+  };
+
+  // "bedroom(s)" with the usual slips: bedrom, bedrooom, bedroon, bedrm.
+  static const String _bedroomWord = r'(?:bed\s?r+o{0,3}[mn]s?|bdrms?|beds?)';
+
   static final RegExp _bedrooms = RegExp(
-    r'\b(\d|one|two|three|four|five|six)\s*(?:bed\s?rooms?|bedrms?|bdrms?|brs?|beds?|bhk)\b(?:\s*(?:and above|plus|or more))?',
+    r'\b(\d|one|two|three|four|five|six|oned|onne|onr|twoo|tow|threee|thre|fuor)\s*(?:' +
+        _bedroomWord +
+        r'|brs?|bhk)\b(?:\s*(?:and above|plus|or more))?',
   );
+  // "bedrooms" with no number asks for nothing in particular.
+  static final RegExp _looseBedroom = RegExp(r'\b' + _bedroomWord + r'\b');
   static final RegExp _bedsitter = RegExp(r'\b(?:bed\s?sit{1,2}(?:er)?s?|single\s+rooms?)\b');
   static final RegExp _studio = RegExp(r'\bstudios?\b');
   static final RegExp _unfurnished = RegExp(r'\b(?:unfurnished|(?:not|non)\s+furnished)\b');
@@ -242,7 +262,7 @@ class PropertySearch {
     final bed = _bedrooms.firstMatch(t);
     if (bed != null) {
       final w = bed[1]!;
-      final n = _wordNumbers[w] ?? int.parse(w);
+      final n = _wordNumbers[w] ?? _mistypedNumbers[w] ?? int.parse(w);
       if (n >= 1) houseType = n == 1 ? '1BR' : (n == 2 ? '2BR' : '3BR+');
       t = t.replaceRange(bed.start, bed.end, ' ');
     } else {
@@ -259,6 +279,9 @@ class PropertySearch {
         }
       }
     }
+
+    // Left in, the word would have to appear in the listing's own text.
+    t = t.replaceAll(_looseBedroom, ' ');
 
     // "unfurnished" must be checked first: it is NOT "furnished".
     var unfurnished = false;
