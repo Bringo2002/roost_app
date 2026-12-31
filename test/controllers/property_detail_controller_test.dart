@@ -146,8 +146,9 @@ void main() {
       final seen = <bool>[];
       controller.addListener(() => seen.add(controller.isFavorite));
 
-      await controller.toggleFavorite();
+      final saved = await controller.toggleFavorite();
 
+      expect(saved, isFalse);
       expect(seen, [true, false]);
       expect(controller.isFavorite, isFalse);
     });

@@ -85,8 +85,10 @@ class PropertyDetailController extends ChangeNotifier {
     }
   }
 
-  Future<void> toggleFavorite() async {
-    if (property.id == null || _togglingFavorite) return;
+  /// Saves or unsaves the listing. Returns false if the request failed and
+  /// the change was rolled back.
+  Future<bool> toggleFavorite() async {
+    if (property.id == null || _togglingFavorite) return true;
     _togglingFavorite = true;
     // Optimistic flip -- favoriting should feel instant. Rolled back
     // below if the request actually fails.
@@ -94,9 +96,11 @@ class PropertyDetailController extends ChangeNotifier {
     notifyListeners();
     try {
       await FavoritesService.toggle(property.id!);
+      return true;
     } catch (_) {
       isFavorite = !isFavorite;
       notifyListeners();
+      return false;
     } finally {
       _togglingFavorite = false;
     }

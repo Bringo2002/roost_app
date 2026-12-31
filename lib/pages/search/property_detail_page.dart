@@ -203,6 +203,14 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
     }
   }
 
+  Future<void> _toggleFavorite() async {
+    final saved = await _controller.toggleFavorite();
+    if (saved || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.favoriteUpdateFailed)),
+    );
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -375,7 +383,7 @@ class _PropertyDetailPageState extends State<PropertyDetailPage> with SingleTick
                           : AppLocalizations.of(context)!.propertyCardAddToFavorites,
                       onTap: () {
                         HapticFeedback.lightImpact();
-                        _controller.toggleFavorite();
+                        _toggleFavorite();
                       },
                       child: TweenAnimationBuilder<double>(
                         key: ValueKey(_controller.isFavorite),
