@@ -6,21 +6,40 @@ import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/widgets/property_detail/nearby_facility_row.dart';
 
 /// The "Nearby" block on the listing page: a header (pin badge, title and a
-/// one-line explainer) above one [NearbyFacilityRow] row per place, in the
-/// order given (the caller passes them nearest first). Draws nothing for an
-/// empty list.
-class NearbyFacilitiesSection extends StatelessWidget {
+/// one-line explainer) above one [NearbyFacilityRow] per place, nearest first.
+/// Only the nearest [collapsedCount] show at first; a "Show all" button reveals
+/// the rest. Draws nothing for an empty list.
+class NearbyFacilitiesSection extends StatefulWidget {
   const NearbyFacilitiesSection({super.key, required this.facilities});
 
   final List<NearbyFacility> facilities;
 
+  /// How many places show before the rest sit behind "Show all".
+  static const int collapsedCount = 5;
+
+  @override
+  State<NearbyFacilitiesSection> createState() => _NearbyFacilitiesSectionState();
+}
+
+class _NearbyFacilitiesSectionState extends State<NearbyFacilitiesSection> {
   /// Above this text scale the header drops its decorative rule, so the title
   /// keeps the whole line instead of sharing it.
   static const double _ruleMaxTextScale = 1.3;
 
+  bool _expanded = false;
+
   @override
   Widget build(BuildContext context) {
-    if (facilities.isEmpty) return const SizedBox.shrink();
+    if (widget.facilities.isEmpty) return const SizedBox.shrink();
+
+    // The caller's order is not guaranteed (the server's list and the Google
+    // top-up are joined), so sort here: the cap must keep the nearest places.
+    final ordered = [...widget.facilities]
+      ..sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+    final canCollapse = ordered.length > NearbyFacilitiesSection.collapsedCount;
+    final visible = canCollapse && !_expanded
+        ? ordered.take(NearbyFacilitiesSection.collapsedCount).toList()
+        : ordered;
 
     final l10n = AppLocalizations.of(context)!;
     final showRule = MediaQuery.textScalerOf(context).scale(1) <= _ruleMaxTextScale;
@@ -78,10 +97,24 @@ class NearbyFacilitiesSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        for (final facility in facilities)
+        for (final facility in visible)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: NearbyFacilityRow(facility: facility),
+          ),
+        if (canCollapse)
+          TextButton.icon(
+            onPressed: () => setState(() => _expanded = !_expanded),
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.grey300,
+              minimumSize: const Size.fromHeight(48),
+            ),
+            icon: Icon(_expanded ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+            label: Text(
+              _expanded
+                  ? l10n.nearbyFacilitiesShowFewer
+                  : l10n.nearbyFacilitiesShowAll(ordered.length),
+            ),
           ),
       ],
     );

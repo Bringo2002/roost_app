@@ -226,6 +226,19 @@
   "@nearbyFacilitiesSectionSubtitle": {
     "description": "One-line explainer under the \"Nearby\" heading on a property page."
   },
+  "nearbyFacilitiesShowAll": "Show all {count}",
+  "@nearbyFacilitiesShowAll": {
+    "description": "Button under the nearest places that reveals the rest, e.g. \"Show all 9\".",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nearbyFacilitiesShowFewer": "Show fewer",
+  "@nearbyFacilitiesShowFewer": {
+    "description": "Button that folds the Nearby list back to the nearest places."
+  },
   "nearbyFacilityCategoryMall": "Mall",
   "@nearbyFacilityCategoryMall": {
     "description": "Screen-reader category name for a nearby shopping mall."
