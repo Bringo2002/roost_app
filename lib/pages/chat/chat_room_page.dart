@@ -502,18 +502,15 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   }
 
   Future<void> _deleteMessage(Message message) async {
-    try {
-      final success = await ChatService.deleteMessage(message.id);
-      if (!mounted) return;
-      if (success) {
-        setState(() {
-          _messages.removeWhere((m) => m.id == message.id);
-        });
-      }
-    } catch (e) {
-      if (!mounted) return;
+    final success = await ChatService.deleteMessage(message.id);
+    if (!mounted) return;
+    if (success) {
+      setState(() {
+        _messages.removeWhere((m) => m.id == message.id);
+      });
+    } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete message: $e')),
+        const SnackBar(content: Text('Failed to delete message. Please try again.')),
       );
     }
   }
