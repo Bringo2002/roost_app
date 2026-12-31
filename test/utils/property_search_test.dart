@@ -36,6 +36,23 @@ void main() {
       }
     });
 
+    test('mistyped bedroom queries are still understood', () {
+      for (final q in ['oned bedrooms 20000', 'one bedrom 20000', '1 bedroon 20000']) {
+        final i = PropertySearch.parse(q);
+        expect(i.houseType, '1BR', reason: q);
+        expect(i.maxPrice, 20000, reason: q);
+        expect(i.tokens, isEmpty, reason: q);
+      }
+      expect(PropertySearch.parse('tow bed room kilimani').houseType, '2BR');
+    });
+
+    test('bedroom with no number is not a required word', () {
+      final i = PropertySearch.parse('bedrooms in kilimani');
+      expect(i.houseType, isNull);
+      expect(i.tokens, ['kilimani']);
+      expect(PropertySearch.parse('bed sitter').houseType, 'BEDSITTER');
+    });
+
     test('bedroom phrasings map to canonical house types', () {
       expect(PropertySearch.parse('2-bedroom').houseType, '2BR');
       expect(PropertySearch.parse('2 br').houseType, '2BR');
