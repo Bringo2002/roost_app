@@ -720,7 +720,9 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
   Future<void> _fetchProperties(
       {bool loadMore = false, RefreshTrace? trace}) async {
     if (loadMore) {
-      if (!_hasMore || _loadingMore) return;
+      // While a fresh fetch is in flight, the next page would belong to the
+      // list it is about to replace, and could be appended to the new one.
+      if (!_hasMore || _loadingMore || _isRefreshing) return;
       setState(() => _loadingMore = true);
     } else {
       _fetchGeneration++;
