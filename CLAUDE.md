@@ -127,14 +127,20 @@ flutter run -d <DEVICE_ID>
 
 ```bash
 # Android App Bundle (Play Store upload)
-flutter build appbundle --release
+flutter build appbundle --release --dart-define=PLACES_API_KEY=<key>
 
 # Android APK (direct install / sideloading)
-flutter build apk --release
+flutter build apk --release --dart-define=PLACES_API_KEY=<key>
 
 # iOS (requires macOS + Xcode + valid signing)
-flutter build ios --release
+flutter build ios --release --dart-define=PLACES_API_KEY=<key>
 ```
+
+`PLACES_API_KEY` is the Google Places key for the Nearby section's client-side
+top-up. It is never committed. A build without it still compiles and runs, but
+that top-up is silently off, so listings show only the places the backend
+stored. Use the same flag with `flutter run` when you want it on a debug build.
+How to restrict the key is documented on `NearbyPlacesService`.
 
 ### Testing
 
