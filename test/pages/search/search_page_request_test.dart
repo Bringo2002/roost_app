@@ -305,4 +305,40 @@ void main() {
     expect(find.text("Couldn't update your favorites. Please try again."), findsOneWidget);
     expect(find.byIcon(Icons.favorite_border), findsOneWidget);
   });
+
+  testWidgets('scrolling during a new search does not page the old one', (tester) async {
+    final pending = Completer<List<Map<String, dynamic>>>();
+    final page = [for (var i = 1; i <= 20; i++) listing(i, 'Listing $i')];
+    ApiService.client = client((url) async =>
+        url.queryParameters['q'] == 'kilimani' && url.queryParameters['page'] == '0'
+            ? await pending.future
+            : page);
+    await tester.pumpWidget(host());
+    await run(tester);
+
+    Future<void> scrollToEnd() async {
+      final controller = tester
+          .widgetList<ListView>(find.byType(ListView))
+          .firstWhere((list) => list.controller != null)
+          .controller!;
+      controller.jumpTo(0);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await run(tester);
+    }
+
+    Iterable<Uri> nextPages() =>
+        filterRequests.where((url) => url.queryParameters['page'] == '1');
+
+    await tester.enterText(box, 'Kilimani');
+    await run(tester);
+    await scrollToEnd();
+    expect(nextPages(), isEmpty);
+
+    // Once the new search has answered, scrolling pages it as usual.
+    pending.complete(page);
+    await run(tester);
+    await scrollToEnd();
+    expect(nextPages().map((url) => url.queryParameters['q']), contains('kilimani'));
+    await tester.pump(const Duration(seconds: 11));
+  });
 }

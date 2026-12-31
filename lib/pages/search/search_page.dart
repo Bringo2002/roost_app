@@ -384,7 +384,9 @@ class _SearchPageState extends State<SearchPage>
 
   Future<void> _fetchPage({required bool loadMore, RefreshTrace? trace}) async {
     if (loadMore) {
-      if (!_hasMore || _loadingMore) return;
+      // While a fresh fetch is in flight, the next page would belong to the
+      // list it is about to replace, and could be appended to the new one.
+      if (!_hasMore || _loadingMore || _isRefreshing) return;
       setState(() => _loadingMore = true);
     } else {
       // Fresh fetch: increment generation so in-flight older requests
