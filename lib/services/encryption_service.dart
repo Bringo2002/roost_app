@@ -177,7 +177,7 @@ class EncryptionService {
         ),
         type: KeyPairType.x25519,
       );
-      await _registerIfServerHasNoKey(storedPublic);
+      await _registerIfServerKeyDiffers(storedPublic);
       return;
     }
 
@@ -224,16 +224,17 @@ class EncryptionService {
     }
   }
 
-  /// A device can hold a keypair the server has no record of (a database
-  /// move, a reset account, an upload that failed on first run). Without
-  /// this, that account stays unreachable until a reinstall. Only fills in
-  /// a missing key, so two devices on one account never overwrite each
-  /// other. Best effort: any failure is left for the next launch.
-  static Future<void> _registerIfServerHasNoKey(String publicKeyBase64) async {
+  /// The server can hold no key, or a key this device does not have (another
+  /// device signed in to the account, or an upload failed on first run).
+  /// Partners then encrypt to a key this device cannot use, so the device in
+  /// use takes over. With two devices on one account, the one started last
+  /// holds the account's key. Best effort: any failure is left for the next
+  /// launch.
+  static Future<void> _registerIfServerKeyDiffers(String publicKeyBase64) async {
     try {
       final me = await ApiService.get('/api/users/me');
       final serverKey = me is Map ? me['publicKey'] as String? : null;
-      if (serverKey != null && serverKey.isNotEmpty) return;
+      if (serverKey == publicKeyBase64) return;
       await ApiService.put('/api/users/public-key', {'publicKey': publicKeyBase64});
     } catch (e) {
       debugPrint('Could not register the chat key, will retry next launch: $e');

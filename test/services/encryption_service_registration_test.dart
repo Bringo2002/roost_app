@@ -92,9 +92,20 @@ void main() {
     );
   });
 
-  test('never overwrites a key the server already has', () async {
-    await storeKeypairOnDevice();
-    final requests = serverHoldsKey('server-key');
+  test('a device replaces a server key that is not its own', () async {
+    final stored = await storeKeypairOnDevice();
+    final requests = serverHoldsKey('another-device-key');
+
+    await EncryptionService.ensureInitialized();
+
+    final puts = requests.where((r) => r.method == 'PUT').toList();
+    expect(puts, hasLength(1));
+    expect(jsonDecode(puts.single.body)['publicKey'], stored);
+  });
+
+  test('uploads nothing when the server already has this device\'s key', () async {
+    final stored = await storeKeypairOnDevice();
+    final requests = serverHoldsKey(stored);
 
     await EncryptionService.ensureInitialized();
 
