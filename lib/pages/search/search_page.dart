@@ -2,25 +2,20 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:roost_app/models/place.dart';
 import 'package:roost_app/models/property.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/country_service.dart';
 import 'package:roost_app/services/location_service.dart';
 import 'package:roost_app/services/listing_event_service.dart';
-import 'package:roost_app/services/search_destination_service.dart';
 import 'package:roost_app/services/search_intent_api_service.dart';
 import 'package:roost_app/utils/feed_diagnostics.dart';
 import 'package:roost_app/utils/property_sorter.dart';
-import 'package:roost_app/utils/search_area.dart';
 import 'package:roost_app/utils/search_sort_params.dart';
 import 'package:roost_app/utils/property_search.dart';
 import 'package:roost_app/utils/search_request.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
-import 'package:roost_app/widgets/search/destination_bar.dart';
-import 'package:roost_app/widgets/search/destination_picker_sheet.dart';
 import 'package:roost_app/widgets/search/quick_filter_pill.dart';
 import 'package:roost_app/widgets/search/sort_picker.dart';
 import 'package:roost_app/services/favorites_service.dart';
@@ -102,19 +97,6 @@ class _SearchPageState extends State<SearchPage>
   Position? _userPosition;
   String? _userNeighborhood;
 
-  /// The place the user chose to search in, or null to search around them.
-  /// Saved on the device (SearchDestinationService) and changed only by the
-  /// user, never by a GPS fix.
-  Place? _destination;
-
-  /// The position this search is about: the chosen destination if there is
-  /// one, else the user's location. The request, the nearest-first order and
-  /// the distance on each listing all read it from here.
-  SearchArea? get _searchArea => resolveSearchArea(
-    destination: _destination,
-    gpsLatitude: _userPosition?.latitude,
-    gpsLongitude: _userPosition?.longitude,
-  );
   Timer? _debounceTimer;
 
   // The normalized search text of the latest fresh request, and of the one the
@@ -148,20 +130,6 @@ class _SearchPageState extends State<SearchPage>
       FeedRefreshType.coldStart,
       feedName: 'search',
     );
-    // The saved destination decides what the very first fetch searches, so
-    // it is read before anything else.
-    final destination = await SearchDestinationService.load();
-    if (!mounted) return;
-    if (destination != null) {
-      setState(() => _destination = destination);
-      // The search is about the chosen place, so it need not wait for a GPS
-      // fix. Location still loads afterwards, for "near you" if they go back.
-      trace.markFeedTriggered();
-      unawaited(_loadUserLocation());
-      await _fetchFiltered(trace: trace);
-      trace.finish();
-      return;
-    }
     final position = await LocationService.getCurrentPosition().timeout(
       const Duration(seconds: 3),
       onTimeout: () => null,
@@ -297,14 +265,6 @@ class _SearchPageState extends State<SearchPage>
       return;
     }
 
-    if (_destination != null) {
-      // The search is about the place the user chose, so where the phone is
-      // does not change it. Just remember the fix, for going back to it.
-      setState(() => _userPosition = position);
-      unawaited(_resolveNeighborhood(position));
-      return;
-    }
-
     final trace = FeedDiagnostics.startRefresh(
       FeedRefreshType.locationChange,
       feedName: 'search',
@@ -328,28 +288,6 @@ class _SearchPageState extends State<SearchPage>
     trace.finish();
   }
 
-  /// Opens the destination picker and applies what the user chose: a place to
-  /// search in, or back to searching around them. The choice is saved first,
-  /// so it is still there after a restart.
-  Future<void> _chooseDestination() async {
-    final choice = await showDestinationPicker(
-      context,
-      hasDestination: _destination != null,
-    );
-    if (choice == null || !mounted) return;
-    final place = choice.place;
-    if (place == null) {
-      await SearchDestinationService.clear();
-    } else {
-      await SearchDestinationService.save(place);
-    }
-    if (!mounted) return;
-    setState(() => _destination = place);
-    // The list is about to be replaced by a different area's listings.
-    if (_scrollController.hasClients) _scrollController.jumpTo(0);
-    await _fetchFiltered();
-  }
-
   /// Resolves the neighborhood name in the background. Updates the search
   /// hint placeholder when it finishes — never blocks the feed fetch.
   Future<void> _resolveNeighborhood(Position position) async {
@@ -358,12 +296,12 @@ class _SearchPageState extends State<SearchPage>
     setState(() => _userNeighborhood = neighborhood);
   }
 
-  /// Distance from the search position (the chosen place, else the user) to
+  /// Distance from the user to
   /// [p] in km, or null if either it or the property's coordinates are unknown. Never falls back
   /// to a default coordinate -- an unknown distance stays unknown rather
   /// than being sorted as if the property were at (0, 0).
   double? _distanceKmTo(Property p) {
-    final area = _searchArea;
+    final area = _userPosition;
     final lat = p.latitude;
     final lng = p.longitude;
     if (area == null || lat == null || lng == null) return null;
@@ -413,7 +351,7 @@ class _SearchPageState extends State<SearchPage>
     // first by default, or the order chosen in the filter sheet. The
     // position goes with every order, to bound the area searched. See
     // searchSortParams.
-    final area = _searchArea;
+    final area = _userPosition;
     params.addAll(
       searchSortParams(_sort, lat: area?.latitude, lng: area?.longitude),
     );
@@ -654,8 +592,8 @@ class _SearchPageState extends State<SearchPage>
   void _sortResults() {
     _results = PropertySorter.sort(
       _results,
-      userLat: _searchArea?.latitude,
-      userLng: _searchArea?.longitude,
+      userLat: _userPosition?.latitude,
+      userLng: _userPosition?.longitude,
       prefHouseType: _houseType,
       // Any explicit order, or a text query (ranked by relevance, then
       // distance): the server's order IS the display order.
@@ -1114,7 +1052,7 @@ class _SearchPageState extends State<SearchPage>
                       const SizedBox(height: 10),
                       SortPicker(
                         selected: _sort,
-                        hasPosition: _searchArea != null,
+                        hasPosition: _userPosition != null,
                         onChanged: (value) =>
                             setSheetState(() => _sort = value),
                       ),
@@ -1238,8 +1176,7 @@ class _SearchPageState extends State<SearchPage>
                               focusNode: _searchFocusNode,
                               hintText: CountryService.config
                                   .getDynamicSearchHint(
-                                    _destination?.shortName ??
-                                        _userNeighborhood,
+                                    _userNeighborhood,
                                   ),
                               onSubmitted: (_) => _onSearchSubmitted(),
                               onClear: () {
@@ -1260,33 +1197,6 @@ class _SearchPageState extends State<SearchPage>
                               ),
                             ),
                           _buildVerificationQuickFiltersRow(),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 4),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: Align(
-                                    alignment: Alignment.centerLeft,
-                                    child: DestinationBar(
-                                      destination: _destination,
-                                      hasCurrentLocation: _userPosition != null,
-                                      onTap: _chooseDestination,
-                                    ),
-                                  ),
-                                ),
-                                TextButton(
-                                  onPressed: () {
-                                    _searchCtrl.clear();
-                                    _resetFilters();
-                                  },
-                                  child: const Text('Reset',
-                                      style: TextStyle(
-                                          color: Colors.grey, fontSize: 12)),
-                                ),
-                              ],
-                            ),
-                          ),
                         ],
                       )
                     : const SizedBox.shrink(),
