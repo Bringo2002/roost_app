@@ -205,18 +205,13 @@ class AppColors {
   static const Color headerTop = Color(0xFFE4E4E4);
   static const Color headerBottom = white;
 
-  // Quick filter pills under the search bar (light 3D pills on the black screen)
-  /// Lit end of a pill face: the top when raised, the bottom when sunk.
-  static const Color pillFaceLight = white;
+  // Quick filter pills under the search bar (soft 3D pills on the header)
+  static const Color pillRaisedTop = Color(0xFFF4F4F4);
+  static const Color pillRaisedBottom = Color(0xFFFDFDFD);
+  static const Color pillSunkTop = Color(0xFFD6D6D6);
+  static const Color pillSunkBottom = Color(0xFFE6E6E6);
 
-  /// Shaded end of a pill face.
-  static const Color pillFaceShade = Color(0xFFDCDCE0);
-
-  /// Side wall visible under a raised pill. Gives the depth, because a dark
-  /// drop shadow cannot be seen on the black screen.
-  static const Color pillEdge = Color(0xFF85858E);
-
-  /// Pill label.
+  /// Pill label, and the ink of the other controls on the light header.
   static const Color pillLabel = zinc800;
 
   // --- Remaining accents and surfaces ----------------------------------

@@ -653,64 +653,61 @@ class _SearchPageState extends State<SearchPage>
   }
 
   Widget _buildVerificationQuickFiltersRow() {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-        child: Row(
-          children: [
-            QuickFilterPill(
-              assetPath: 'assets/quick_filters/all_rentals.png',
-              label: 'All Rentals',
-              selected:
-                  !_verifiedOnly && !_docVerifiedOnly && !_gpsVerifiedOnly,
-              onTap: () {
-                setState(() {
-                  _verifiedOnly = false;
-                  _docVerifiedOnly = false;
-                  _gpsVerifiedOnly = false;
-                });
-                _applyClientSideFilters();
-              },
-            ),
-            const SizedBox(width: 10),
-            QuickFilterPill(
-              assetPath: 'assets/quick_filters/verified.png',
-              label: 'Verified',
-              selected: _verifiedOnly,
-              onTap: () {
-                setState(() => _verifiedOnly = !_verifiedOnly);
-                _fetchFiltered();
-              },
-            ),
-            const SizedBox(width: 10),
-            QuickFilterPill(
-              assetPath: 'assets/quick_filters/doc_proof.png',
-              label: 'Doc Proof',
-              selected: _docVerifiedOnly,
-              onTap: () {
-                setState(() => _docVerifiedOnly = !_docVerifiedOnly);
-                _applyClientSideFilters();
-              },
-            ),
-            const SizedBox(width: 10),
-            QuickFilterPill(
-              assetPath: 'assets/quick_filters/gps_confirmed.png',
-              label: 'GPS Confirmed',
-              selected: _gpsVerifiedOnly,
-              onTap: () {
-                setState(() => _gpsVerifiedOnly = !_gpsVerifiedOnly);
-                _applyClientSideFilters();
-              },
-            ),
-          ],
-        ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      // Room below for the pills' shadows, which the scroll view would clip.
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+      child: Row(
+        children: [
+          QuickFilterPill(
+            assetPath: 'assets/quick_filters/all_rentals.png',
+            label: 'All Rentals',
+            selected:
+                !_verifiedOnly && !_docVerifiedOnly && !_gpsVerifiedOnly,
+            onTap: () {
+              setState(() {
+                _verifiedOnly = false;
+                _docVerifiedOnly = false;
+                _gpsVerifiedOnly = false;
+              });
+              _applyClientSideFilters();
+            },
+          ),
+          const SizedBox(width: 10),
+          QuickFilterPill(
+            assetPath: 'assets/quick_filters/verified.png',
+            label: 'Verified',
+            selected: _verifiedOnly,
+            onTap: () {
+              setState(() => _verifiedOnly = !_verifiedOnly);
+              _fetchFiltered();
+            },
+          ),
+          const SizedBox(width: 10),
+          QuickFilterPill(
+            assetPath: 'assets/quick_filters/doc_proof.png',
+            label: 'Doc Proof',
+            selected: _docVerifiedOnly,
+            onTap: () {
+              setState(() => _docVerifiedOnly = !_docVerifiedOnly);
+              _applyClientSideFilters();
+            },
+          ),
+          const SizedBox(width: 10),
+          QuickFilterPill(
+            assetPath: 'assets/quick_filters/gps_confirmed.png',
+            label: 'GPS Confirmed',
+            selected: _gpsVerifiedOnly,
+            onTap: () {
+              setState(() => _gpsVerifiedOnly = !_gpsVerifiedOnly);
+              _applyClientSideFilters();
+            },
+          ),
+        ],
       ),
     );
   }
-
 
   void _showFilterBottomSheet(BuildContext context) {
     showModalBottomSheet(

@@ -53,31 +53,37 @@ void main() {
         onTap: () {},
       ));
 
-  double labelTop(WidgetTester tester) => tester.getTopLeft(find.text('Verified')).dy;
+  double sunk(WidgetTester tester) => tester
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((paint) => paint.painter)
+      .whereType<PillSurfacePainter>()
+      .single
+      .sunk;
 
-  testWidgets('sinks when selected without changing height', (tester) async {
+  testWidgets('is pressed in when selected, without changing size',
+      (tester) async {
     await tester.pumpWidget(pill(selected: false));
-    final raisedTop = labelTop(tester);
+    expect(sunk(tester), 0);
     final height = tester.getSize(find.byType(QuickFilterPill)).height;
 
     await tester.pumpWidget(pill(selected: true));
     await tester.pumpAndSettle();
 
-    expect(labelTop(tester), raisedTop + QuickFilterPill.depth);
+    expect(sunk(tester), 1);
     expect(tester.getSize(find.byType(QuickFilterPill)).height, height);
   });
 
-  testWidgets('sinks while held and rises on release', (tester) async {
+  testWidgets('is pressed in while held and rises on release', (tester) async {
     await tester.pumpWidget(pill(selected: false));
-    final raisedTop = labelTop(tester);
 
-    final gesture = await tester.startGesture(tester.getCenter(find.text('Verified')));
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.text('Verified')));
     await tester.pump(const Duration(milliseconds: 200));
     await tester.pump(const Duration(milliseconds: 200));
-    expect(labelTop(tester), raisedTop + QuickFilterPill.depth);
+    expect(sunk(tester), 1);
 
     await gesture.up();
     await tester.pumpAndSettle();
-    expect(labelTop(tester), raisedTop);
+    expect(sunk(tester), 0);
   });
 }
