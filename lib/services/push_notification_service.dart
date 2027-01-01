@@ -12,6 +12,7 @@ import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
 import 'package:roost_app/services/chat_navigation.dart';
 import 'package:roost_app/services/navigator_key.dart';
+import 'package:roost_app/services/notification_destination.dart';
 import 'package:roost_app/services/notification_inbox_api.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/utils/availability_prompt.dart';
@@ -193,6 +194,7 @@ class PushNotificationService {
           context: (context != null && context.mounted) ? context : null,
           onTap: () => _navigateForPayload(
             message.data,
+            title: message.notification?.title,
             body: message.notification?.body,
           ),
         ).then((_) => sync()),
@@ -256,7 +258,11 @@ class PushNotificationService {
       payload: message.data,
     );
     unawaited(sync());
-    _navigateForPayload(message.data, body: message.notification?.body);
+    _navigateForPayload(
+      message.data,
+      title: message.notification?.title,
+      body: message.notification?.body,
+    );
   }
 
   /// Central routing logic: decides which screen to open based on the
@@ -264,6 +270,7 @@ class PushNotificationService {
   /// foreground banner "VIEW" actions.
   static void _navigateForPayload(
     Map<String, dynamic> data, {
+    String? title,
     String? body,
   }) {
     // Chat messages → open conversation
@@ -283,6 +290,18 @@ class PushNotificationService {
       return;
     }
 
+    // Applications and account notices
+    final overlay = navigatorKey.currentState?.overlay?.context;
+    if (overlay != null &&
+        NotificationDestination.open(
+          overlay,
+          data,
+          title: title ?? 'Roost',
+          body: body ?? '',
+        )) {
+      return;
+    }
+
     final type = data['type'] as String? ?? '';
     final propertyId = data['propertyId'] as String?;
 
@@ -292,7 +311,6 @@ class PushNotificationService {
       'listing_under_review', 'listing_kept_hidden', 'listing_restored',
       'listing_needs_changes', 'listing_marked_rented',
       'availability_confirmed',
-      'application_received',
     };
 
     if (propertyTypes.contains(type) && propertyId != null) {
