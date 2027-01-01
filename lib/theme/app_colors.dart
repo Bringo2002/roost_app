@@ -201,21 +201,19 @@ class AppColors {
   /// Lighter indigo accent (cf. [indigo]) for small icons.
   static const Color indigoLight = Color(0xFF818CF8);
 
-  // Quick filter pills under the search bar (light pills on the black screen)
-  /// Unselected pill border.
-  static const Color pillBorder = Color(0xFFE4E4E7);
+  // Quick filter pills under the search bar (light 3D pills on the black screen)
+  /// Lit end of a pill face: the top when raised, the bottom when sunk.
+  static const Color pillFaceLight = white;
 
-  /// Unselected pill fill.
-  static const Color pillFill = Color(0xFFF4F4F5);
+  /// Shaded end of a pill face.
+  static const Color pillFaceShade = Color(0xFFDCDCE0);
 
-  /// Unselected pill label.
+  /// Side wall visible under a raised pill. Gives the depth, because a dark
+  /// drop shadow cannot be seen on the black screen.
+  static const Color pillEdge = Color(0xFF85858E);
+
+  /// Pill label.
   static const Color pillLabel = zinc800;
-
-  /// Soft glow under a selected pill ([verified] at 30%).
-  static const Color pillGlowSelected = Color(0x4D10B981);
-
-  /// Soft glow under an unselected pill (white at 15%).
-  static const Color pillGlow = Color(0x26FFFFFF);
 
   // --- Remaining accents and surfaces ----------------------------------
   // The long tail of one-off colors, named so no raw hex remains outside
