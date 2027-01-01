@@ -1,6 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:roost_app/l10n/generated/app_localizations.dart';
 import 'package:roost_app/config.dart';
 import 'package:roost_app/services/account_deletion_service.dart';
 import 'package:roost_app/services/api_service.dart';
@@ -55,7 +56,9 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> _loadProfile() async {
-    final notifEnabled = await PushNotificationService.isEnabled();
+    final notifEnabled =
+        await PushNotificationService.isEnabled() &&
+        !await PushNotificationService.isBlocked();
     if (!mounted) return;
     setState(() {
       _loading = true;
@@ -695,12 +698,16 @@ class _ProfilePageState extends State<ProfilePage> {
                         activeThumbColor: Colors.white,
                         onChanged: (val) async {
                           final messenger = ScaffoldMessenger.of(context);
+                          final blocked = AppLocalizations.of(context)!.notificationsBlocked;
                           setState(() => _notificationsEnabled = val);
-                          await PushNotificationService.setEnabled(val);
+                          final on = await PushNotificationService.setEnabled(val);
+                          if (mounted) setState(() => _notificationsEnabled = on);
                           messenger.hideCurrentSnackBar();
                           messenger.showSnackBar(
                             SnackBar(
-                              content: Text(val ? 'Push notifications enabled' : 'Push notifications disabled'),
+                              content: Text(val
+                                  ? (on ? 'Push notifications enabled' : blocked)
+                                  : 'Push notifications disabled'),
                               duration: const Duration(seconds: 2),
                             ),
                           );

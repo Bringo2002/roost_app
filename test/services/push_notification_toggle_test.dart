@@ -54,4 +54,14 @@ void main() {
 
     expect(sent, 'this-phone');
   });
+
+  test('a refused permission is reported, and the choice is kept', () async {
+    PushNotificationService.requestPermissionOverride = () async => false;
+    addTearDown(
+      () => PushNotificationService.requestPermissionOverride = null,
+    );
+
+    expect(await PushNotificationService.setEnabled(true), isFalse);
+    expect(await PushNotificationService.isEnabled(), isTrue);
+  });
 }

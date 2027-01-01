@@ -1157,5 +1157,9 @@
   "availabilityRented": "Marked as rented. Your listing is hidden from search.",
   "@availabilityRented": {
     "description": "Availability sheet opened from a landlord notification."
+  },
+  "notificationsBlocked": "Notifications are blocked. Allow them for Roost in your phone settings.",
+  "@notificationsBlocked": {
+    "description": "Shown when the phone refuses notification permission."
   }
 }
