@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:roost_app/services/notification_destination.dart';
 import 'package:roost_app/services/push_notification_service.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/chat_navigation.dart';
@@ -88,6 +89,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
         propertyId: promptId,
         details: item.body,
       );
+      return;
+    }
+    if (NotificationDestination.open(
+      context,
+      payload,
+      title: item.title,
+      body: item.body,
+    )) {
       return;
     }
     final partnerId = ChatNotification.partnerIdFrom(payload);
