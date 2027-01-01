@@ -103,6 +103,12 @@ class ChatService {
     final response = await ApiService.get('/api/chat/history/$userId?$query');
     if (response is! List) return [];
 
+    // Opening a conversation: the partner may have a new key since last time,
+    // and anything encrypted with the old one would be unreadable to them.
+    if (beforeId == null && afterId == null) {
+      EncryptionService.forgetPartnerKey(userId);
+    }
+
     final messages = response.map((json) => Message.fromJson(json)).toList();
     for (final message in messages) {
       final cachedContent = _decryptedContentCache[message.id];
@@ -114,7 +120,10 @@ class ChatService {
           message.content,
           message.nonce,
         );
-        _decryptedContentCache[message.id] = message.content;
+        // A failure is not cached, so the next load tries again.
+        if (!EncryptionService.isPlaceholder(message.content)) {
+          _decryptedContentCache[message.id] = message.content;
+        }
       }
 
       if (message.hasAttachment) {

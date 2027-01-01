@@ -59,6 +59,25 @@ class SecureMessagingSetupException implements Exception {
 class EncryptionService {
   EncryptionService._();
 
+  /// Shown for a message the keys on this device cannot open.
+  static const String undecryptableText = '🔒 Sent from another device';
+
+  /// Shown for a message that could not be decrypted right now, for example
+  /// because the partner's key could not be fetched.
+  static const String unavailableText =
+      "🔒 Couldn't load this message. Reopen the chat to try again.";
+
+  /// Whether [text] stands in for a message that was not decrypted.
+  static bool isPlaceholder(String text) =>
+      text == undecryptableText || text == unavailableText;
+
+  /// How long a fetched partner key is trusted before a failed decryption
+  /// asks for it again. Without a limit, a screen of old messages would make
+  /// one request each and hit the server's rate limit.
+  @visibleForTesting
+  static Duration keyRecheckInterval = _defaultKeyRecheckInterval;
+  static const Duration _defaultKeyRecheckInterval = Duration(minutes: 1);
+
   // resetOnError tells the plugin to catch its own KeyStoreException/
   // BadPaddingException internally and wipe+recreate the underlying
   // encrypted preferences file rather than throwing. This is Android's
@@ -87,6 +106,7 @@ class EncryptionService {
 
   static final Map<int, SecretKey> _sharedSecretCache = {};
   static final Map<int, String> _remotePublicKeyCache = {};
+  static final Map<int, DateTime> _keyFetchedAt = {};
 
   /// Loads the on-device keypair *for the currently signed-in account*,
   /// generating and uploading a new one on first run for that account.
@@ -121,6 +141,8 @@ class EncryptionService {
     _initInFlight = null;
     _sharedSecretCache.clear();
     _remotePublicKeyCache.clear();
+    _keyFetchedAt.clear();
+    keyRecheckInterval = _defaultKeyRecheckInterval;
   }
 
   static Future<void> _ensureInitialized() async {
@@ -137,6 +159,7 @@ class EncryptionService {
     _keyPair = null;
     _sharedSecretCache.clear();
     _remotePublicKeyCache.clear();
+    _keyFetchedAt.clear();
     _activeEmail = email;
 
     final privateKeyStorageKey = 'e2ee_private_key:$email';
@@ -267,8 +290,8 @@ class EncryptionService {
 
   /// Decrypts a message from/to [otherUserId]. Returns the original
   /// [content] unchanged if [nonce] is null or empty (a pre-E2EE plaintext
-  /// message from before this feature shipped), and a friendly placeholder
-  /// if decryption fails for any other reason (key mismatch, corruption).
+  /// message from before this feature shipped), [undecryptableText] if the
+  /// keys do not open it, and [unavailableText] if it could not be tried.
   static Future<String> decryptFrom(
     int otherUserId,
     String content,
@@ -277,12 +300,17 @@ class EncryptionService {
     if (nonce == null || nonce.isEmpty) {
       return content;
     }
-    final bytes = await decryptBytesFrom(otherUserId, content, nonce);
-    if (bytes == null) return '🔒 Sent from another device';
     try {
-      return utf8.decode(bytes);
-    } catch (_) {
-      return '🔒 Sent from another device';
+      return utf8.decode(await _decrypt(otherUserId, content, nonce));
+    } on SecretBoxAuthenticationError {
+      return undecryptableText;
+    } on FormatException {
+      return undecryptableText;
+    } on RecipientKeyUnavailableException {
+      return undecryptableText;
+    } catch (e) {
+      debugPrint('Could not decrypt a message from $otherUserId: $e');
+      return unavailableText;
     }
   }
 
@@ -295,25 +323,62 @@ class EncryptionService {
     String nonce,
   ) async {
     try {
-      await ensureInitialized();
-      final secretKey = await _sharedSecretWith(otherUserId);
-
-      final combined = base64Decode(content);
-      if (combined.length <= _macLength) return null;
-
-      final cipherText = combined.sublist(0, combined.length - _macLength);
-      final mac = combined.sublist(combined.length - _macLength);
-
-      final secretBox = SecretBox(
-        cipherText,
-        nonce: base64Decode(nonce),
-        mac: Mac(mac),
-      );
-
-      return await _cipher.decrypt(secretBox, secretKey: secretKey);
-    } catch (_) {
+      return await _decrypt(otherUserId, content, nonce);
+    } catch (e) {
+      debugPrint('Could not decrypt a file from $otherUserId: $e');
       return null;
     }
+  }
+
+  /// Drops the cached key of [otherUserId], so the next message to or from
+  /// them uses the one the server holds now.
+  static void forgetPartnerKey(int otherUserId) {
+    _sharedSecretCache.remove(otherUserId);
+    _remotePublicKeyCache.remove(otherUserId);
+  }
+
+  static Future<List<int>> _decrypt(
+    int otherUserId,
+    String content,
+    String nonce,
+  ) async {
+    await ensureInitialized();
+
+    final combined = base64Decode(content);
+    if (combined.length <= _macLength) {
+      throw const FormatException('Ciphertext is too short');
+    }
+    final secretBox = SecretBox(
+      combined.sublist(0, combined.length - _macLength),
+      nonce: base64Decode(nonce),
+      mac: Mac(combined.sublist(combined.length - _macLength)),
+    );
+
+    final secretKey = await _sharedSecretWith(otherUserId);
+    try {
+      return await _cipher.decrypt(secretBox, secretKey: secretKey);
+    } on SecretBoxAuthenticationError {
+      if (!await _refreshPartnerKey(otherUserId)) rethrow;
+      return _cipher.decrypt(
+        secretBox,
+        secretKey: await _sharedSecretWith(otherUserId),
+      );
+    }
+  }
+
+  /// Fetches the partner's key again if the cached one is old enough to have
+  /// been replaced. Returns whether it changed.
+  static Future<bool> _refreshPartnerKey(int otherUserId) async {
+    final fetchedAt = _keyFetchedAt[otherUserId];
+    if (fetchedAt != null &&
+        DateTime.now().difference(fetchedAt) < keyRecheckInterval) {
+      return false;
+    }
+    final previous = _remotePublicKeyCache[otherUserId];
+    final current = await _fetchPartnerKey(otherUserId);
+    if (current == previous) return false;
+    _sharedSecretCache.remove(otherUserId);
+    return true;
   }
 
   /// Derives (and caches) the shared secret with [otherUserId]. X25519
@@ -340,14 +405,17 @@ class EncryptionService {
 
   static Future<List<int>> _remotePublicKeyBytes(int otherUserId) async {
     final cached = _remotePublicKeyCache[otherUserId];
-    if (cached != null) return base64Decode(cached);
+    return base64Decode(cached ?? await _fetchPartnerKey(otherUserId));
+  }
 
+  static Future<String> _fetchPartnerKey(int otherUserId) async {
     final response = await ApiService.get('/api/users/$otherUserId/public-key');
     final key = response is Map ? response['publicKey'] as String? : null;
     if (key == null || key.isEmpty) {
       throw RecipientKeyUnavailableException();
     }
     _remotePublicKeyCache[otherUserId] = key;
-    return base64Decode(key);
+    _keyFetchedAt[otherUserId] = DateTime.now();
+    return key;
   }
 }
