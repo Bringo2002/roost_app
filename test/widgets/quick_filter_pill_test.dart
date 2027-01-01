@@ -45,4 +45,39 @@ void main() {
     )));
     expect(tester.getSize(find.byType(QuickFilterPill)).height, greaterThanOrEqualTo(44));
   });
+
+  Widget pill({required bool selected}) => host(QuickFilterPill(
+        assetPath: 'assets/quick_filters/verified.png',
+        label: 'Verified',
+        selected: selected,
+        onTap: () {},
+      ));
+
+  double labelTop(WidgetTester tester) => tester.getTopLeft(find.text('Verified')).dy;
+
+  testWidgets('sinks when selected without changing height', (tester) async {
+    await tester.pumpWidget(pill(selected: false));
+    final raisedTop = labelTop(tester);
+    final height = tester.getSize(find.byType(QuickFilterPill)).height;
+
+    await tester.pumpWidget(pill(selected: true));
+    await tester.pumpAndSettle();
+
+    expect(labelTop(tester), raisedTop + QuickFilterPill.depth);
+    expect(tester.getSize(find.byType(QuickFilterPill)).height, height);
+  });
+
+  testWidgets('sinks while held and rises on release', (tester) async {
+    await tester.pumpWidget(pill(selected: false));
+    final raisedTop = labelTop(tester);
+
+    final gesture = await tester.startGesture(tester.getCenter(find.text('Verified')));
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(labelTop(tester), raisedTop + QuickFilterPill.depth);
+
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(labelTop(tester), raisedTop);
+  });
 }
