@@ -382,13 +382,32 @@ class PushNotificationService {
   static Future<void> unregisterTokenFromBackend({
     bool signOutOnRefusal = true,
   }) async {
+    // Names this device, so the account's other devices keep their pushes.
+    // Without it the backend removes them all.
+    final token = await _deviceToken();
     try {
       await ApiService.delete(
         '/api/users/me/fcm-token',
         signOutOnRefusal: signOutOnRefusal,
+        extraHeaders: {if (token != null) 'X-Device-Token': token},
       ).timeout(const Duration(seconds: 3));
     } catch (e) {
       debugPrint('PushNotificationService: failed to unregister FCM token: $e');
+    }
+  }
+
+  /// Stands in for the token Firebase would give, in tests.
+  @visibleForTesting
+  static set debugDeviceToken(String? token) => _fcmToken = token;
+
+  static Future<String?> _deviceToken() async {
+    try {
+      return _fcmToken ??= await FirebaseMessaging.instance.getToken().timeout(
+        const Duration(seconds: 3),
+      );
+    } catch (e) {
+      debugPrint('PushNotificationService: no device token: $e');
+      return null;
     }
   }
 

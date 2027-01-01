@@ -219,13 +219,14 @@ class ApiService {
   static Future<dynamic> delete(
     String endpoint, {
     bool signOutOnRefusal = true,
+    Map<String, String> extraHeaders = const {},
   }) async {
     return _safeRequest(
       () async {
         final headers = await _getHeaders();
         return client.delete(
           Uri.parse('${AppConfig.baseUrl}$endpoint'),
-          headers: headers,
+          headers: {...headers, ...extraHeaders},
         );
       },
       method: 'DELETE',
