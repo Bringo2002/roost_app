@@ -201,6 +201,10 @@ class AppColors {
   /// Lighter indigo accent (cf. [indigo]) for small icons.
   static const Color indigoLight = Color(0xFF818CF8);
 
+  // Light search header (status bar, search bar and quick filters)
+  static const Color headerTop = Color(0xFFE4E4E4);
+  static const Color headerBottom = white;
+
   // Quick filter pills under the search bar (light 3D pills on the black screen)
   /// Lit end of a pill face: the top when raised, the bottom when sunk.
   static const Color pillFaceLight = white;

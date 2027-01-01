@@ -17,6 +17,7 @@ import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
 import 'package:roost_app/widgets/search/quick_filter_pill.dart';
+import 'package:roost_app/widgets/search/search_header_surface.dart';
 import 'package:roost_app/widgets/search/sort_picker.dart';
 import 'package:roost_app/services/favorites_service.dart';
 import 'package:roost_app/l10n/generated/app_localizations.dart';
@@ -1094,10 +1095,7 @@ class _SearchPageState extends State<SearchPage>
   /// reader) and an InkWell with a 52x52 hit target instead of a bare
   /// GestureDetector.
   Widget _buildFilterButton() {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(14),
-      side: const BorderSide(color: AppColors.border),
-    );
+    const shape = CircleBorder();
     final l10n = AppLocalizations.of(context)!;
     final label = _activeFilterCount > 0
         ? l10n.searchFiltersActive(_activeFilterCount)
@@ -1106,8 +1104,10 @@ class _SearchPageState extends State<SearchPage>
       button: true,
       label: label,
       child: Material(
-        color: AppColors.surfaceRaised,
+        color: AppColors.white,
         shape: shape,
+        elevation: 4,
+        shadowColor: AppColors.black.withValues(alpha: 0.4),
         child: InkWell(
           customBorder: shape,
           onTap: () => _showFilterBottomSheet(context),
@@ -1117,7 +1117,7 @@ class _SearchPageState extends State<SearchPage>
             child: Stack(
               alignment: Alignment.center,
               children: [
-                const Icon(Icons.tune, color: AppColors.white),
+                const Icon(Icons.tune, color: AppColors.pillLabel),
                 if (_activeFilterCount > 0)
                   Positioned(
                     right: 10,
@@ -1128,11 +1128,11 @@ class _SearchPageState extends State<SearchPage>
                         height: 16,
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(
-                            color: AppColors.white, shape: BoxShape.circle),
+                            color: AppColors.black, shape: BoxShape.circle),
                         child: Text(
                           '$_activeFilterCount',
                           style: const TextStyle(
-                              color: AppColors.black,
+                              color: AppColors.white,
                               fontSize: 10,
                               fontWeight: FontWeight.bold),
                         ),
@@ -1157,50 +1157,55 @@ class _SearchPageState extends State<SearchPage>
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
+        // The header draws under the status bar and pads itself.
+        top: false,
         child: Column(
           children: [
-            AnimatedSize(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 200),
-                opacity: _isHeaderVisible ? 1.0 : 0.0,
-                child: _isHeaderVisible
-                    ? Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.all(16),
-                            child: RoostSearchBar(
-                              controller: _searchCtrl,
-                              focusNode: _searchFocusNode,
-                              hintText: CountryService.config
-                                  .getDynamicSearchHint(
-                                    _userNeighborhood,
-                                  ),
-                              onSubmitted: (_) => _onSearchSubmitted(),
-                              onClear: () {
-                                _debounceTimer?.cancel();
-                                _searchTextChanged();
-                              },
-                              trailing: _buildFilterButton(),
-                            ),
-                          ),
-                          if (_aiSearchLoading)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 16),
-                              child: LinearProgressIndicator(
-                                minHeight: 2,
-                                backgroundColor: AppColors.divider,
-                                valueColor:
-                                    AlwaysStoppedAnimation(AppColors.white),
+            SearchHeaderSurface(
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: _isHeaderVisible ? 1.0 : 0.0,
+                  child: _isHeaderVisible
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: RoostSearchBar(
+                                controller: _searchCtrl,
+                                focusNode: _searchFocusNode,
+                                hintText: CountryService.config
+                                    .getDynamicSearchHint(
+                                      _userNeighborhood,
+                                    ),
+                                onSubmitted: (_) => _onSearchSubmitted(),
+                                onClear: () {
+                                  _debounceTimer?.cancel();
+                                  _searchTextChanged();
+                                },
+                                trailing: _buildFilterButton(),
+                                elevated: true,
                               ),
                             ),
-                          _buildVerificationQuickFiltersRow(),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
+                            if (_aiSearchLoading)
+                              const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 16),
+                                child: LinearProgressIndicator(
+                                  minHeight: 2,
+                                  backgroundColor: Colors.transparent,
+                                  valueColor:
+                                      AlwaysStoppedAnimation(AppColors.black),
+                                ),
+                              ),
+                            _buildVerificationQuickFiltersRow(),
+                          ],
+                        )
+                      : const SizedBox.shrink(),
+                ),
+                ),
             ),
             // Subtle inline refresh indicator when previous results
             // are still visible during a location-change or manual
