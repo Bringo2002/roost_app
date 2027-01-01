@@ -40,4 +40,18 @@ void main() {
 
     expect(await PushNotificationService.isEnabled(), isTrue);
   });
+
+  test('unregistering names only this device', () async {
+    PushNotificationService.debugDeviceToken = 'this-phone';
+    addTearDown(() => PushNotificationService.debugDeviceToken = null);
+    String? sent;
+    ApiService.client = MockClient((request) async {
+      sent = request.headers['X-Device-Token'];
+      return http.Response('{}', 200);
+    });
+
+    await PushNotificationService.unregisterTokenFromBackend();
+
+    expect(sent, 'this-phone');
+  });
 }
