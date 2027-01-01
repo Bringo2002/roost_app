@@ -239,5 +239,6 @@
   "availabilityStillAvailable": "Bado linapatikana",
   "availabilityMarkRented": "Weka kama limepangishwa",
   "availabilityConfirmed": "Imethibitishwa. Tangazo lako linaonekana kuwa linapatikana.",
-  "availabilityRented": "Limewekwa kama limepangishwa. Halionekani kwenye utafutaji."
+  "availabilityRented": "Limewekwa kama limepangishwa. Halionekani kwenye utafutaji.",
+  "notificationsBlocked": "Arifa zimezuiwa. Ziruhusu kwa Roost katika mipangilio ya simu yako."
 }

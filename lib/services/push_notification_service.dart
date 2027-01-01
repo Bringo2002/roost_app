@@ -215,15 +215,40 @@ class PushNotificationService {
     }
   }
 
-  /// Asks for permission, registers this device's token and follows its
-  /// rotations. Failures are logged, never thrown.
-  static Future<void> _registerDevice() async {
+  /// Stands in for the system permission prompt, in tests.
+  @visibleForTesting
+  static Future<bool> Function()? requestPermissionOverride;
+
+  static Future<bool> _requestPermission() async {
+    final override = requestPermissionOverride;
+    if (override != null) return override();
+    final settings = await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    return settings.authorizationStatus != AuthorizationStatus.denied;
+  }
+
+  /// Whether the phone's settings refuse this app's notifications.
+  static Future<bool> isBlocked() async {
     try {
-      await FirebaseMessaging.instance.requestPermission(
-        alert: true,
-        badge: true,
-        sound: true,
-      );
+      final settings = await FirebaseMessaging.instance
+          .getNotificationSettings();
+      return settings.authorizationStatus == AuthorizationStatus.denied;
+    } catch (e) {
+      debugPrint('PushNotificationService: permission unknown: $e');
+      return false;
+    }
+  }
+
+  /// Asks for permission, registers this device's token and follows its
+  /// rotations. Returns false when permission is refused. Failures are
+  /// logged, never thrown.
+  static Future<bool> _registerDevice() async {
+    var allowed = true;
+    try {
+      allowed = await _requestPermission();
 
       _fcmToken = await FirebaseMessaging.instance.getToken();
       await registerTokenWithBackend(_fcmToken);
@@ -241,6 +266,7 @@ class PushNotificationService {
     } catch (e) {
       debugPrint('PushNotificationService: device registration failed: $e');
     }
+    return allowed;
   }
 
   static StreamSubscription<String>? _tokenRefreshSub;
@@ -349,19 +375,18 @@ class PushNotificationService {
   }
 
   /// Enables or disables push notifications for current user
-  static Future<void> setEnabled(bool enabled) async {
+  /// Returns whether notifications can now arrive.
+  static Future<bool> setEnabled(bool enabled) async {
     final key = await _getEnabledKey();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(key, enabled);
-    if (enabled) {
-      await _registerDevice();
-      return;
-    }
+    if (enabled) return _registerDevice();
     // Android shows background pushes itself, so the server has to stop
     // sending them. A local flag alone cannot.
     await _tokenRefreshSub?.cancel();
     _tokenRefreshSub = null;
     await unregisterTokenFromBackend();
+    return false;
   }
 
   /// Sends device FCM token to `/api/users/me/fcm-token`
