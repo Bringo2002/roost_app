@@ -13,6 +13,7 @@ import 'package:roost_app/models/message.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/theme/app_text_styles.dart';
 import 'package:roost_app/pages/chat/video_player_page.dart';
+import 'package:roost_app/services/encryption_service.dart';
 import 'package:roost_app/services/link_preview_service.dart';
 
 class MessageBubble extends StatefulWidget {
@@ -267,7 +268,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                             if (hasText)
                               Text(
                                 widget.message.content,
-                                style: widget.message.content == '🔒 Sent from another device'
+                                style: EncryptionService.isPlaceholder(widget.message.content)
                                     ? TextStyle(color: Colors.grey[500], fontSize: 13)
                                     : AppTextStyles.body.copyWith(
                                         color: widget.isMe ? AppColors.black : AppColors.textPrimary,
