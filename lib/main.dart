@@ -271,21 +271,28 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: _currentIndex == 2
-          ? AppBar(
-              title: const Text('Messages'),
-              backgroundColor: AppColors.background,
-              elevation: 0,
-            )
-          : null,
-      body: SafeArea(
-        top: _currentIndex == 0 || _currentIndex == 2,
-        bottom: false,
-        child: IndexedStack(index: _currentIndex, children: _pages),
+    // Light status bar icons by default. Without this, the dark icons set by
+    // the search header would stay after switching to a black tab.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light.copyWith(
+        statusBarColor: Colors.transparent,
       ),
-      bottomNavigationBar: _buildPlainBar(),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: _currentIndex == 2
+            ? AppBar(
+                title: const Text('Messages'),
+                backgroundColor: AppColors.background,
+                elevation: 0,
+              )
+            : null,
+        body: SafeArea(
+          top: _currentIndex == 0 || _currentIndex == 2,
+          bottom: false,
+          child: IndexedStack(index: _currentIndex, children: _pages),
+        ),
+        bottomNavigationBar: _buildPlainBar(),
+      ),
     );
   }
 

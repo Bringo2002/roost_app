@@ -33,6 +33,7 @@ class RoostSearchBar extends StatefulWidget {
     this.onSubmitted,
     this.onClear,
     this.trailing,
+    this.elevated = false,
   });
 
   final TextEditingController controller;
@@ -52,6 +53,9 @@ class RoostSearchBar extends StatefulWidget {
   /// outside this widget's own decoration so it reads as a separate
   /// tappable control rather than part of the field itself.
   final Widget? trailing;
+
+  /// White, pill-shaped and shadowed, for use on a light surface.
+  final bool elevated;
 
   @override
   State<RoostSearchBar> createState() => _RoostSearchBarState();
@@ -95,6 +99,13 @@ class _RoostSearchBarState extends State<RoostSearchBar> {
 
   @override
   Widget build(BuildContext context) {
+    final elevated = widget.elevated;
+    final textColor = elevated ? AppColors.pillLabel : AppColors.white;
+    final hintColor = elevated ? AppColors.pillLabel : AppColors.grey400;
+    final iconColor = elevated ? AppColors.pillLabel : AppColors.grey500;
+    final idleBorder = elevated ? Colors.transparent : AppColors.border;
+    final focusBorder = textColor.withValues(alpha: 0.5);
+
     return Row(
       children: [
         Expanded(
@@ -102,45 +113,66 @@ class _RoostSearchBarState extends State<RoostSearchBar> {
             duration: _focusAnimation,
             constraints: const BoxConstraints(minHeight: _minHeight),
             decoration: BoxDecoration(
-              color: AppColors.surfaceRaised,
-              borderRadius: BorderRadius.circular(AppRadii.input),
+              color: elevated ? AppColors.white : AppColors.surfaceRaised,
+              borderRadius: BorderRadius.circular(
+                elevated ? 28 : AppRadii.input,
+              ),
+              boxShadow: elevated
+                  ? [
+                      BoxShadow(
+                        color: AppColors.black.withValues(alpha: 0.14),
+                        blurRadius: 18,
+                        offset: const Offset(0, 5),
+                      ),
+                    ]
+                  : null,
               // Constant width: only the colour animates, so focusing
               // never changes layout.
               border: Border.all(
-                color: _focused ? AppColors.white.withValues(alpha: 0.5) : AppColors.border,
+                color: _focused ? focusBorder : idleBorder,
                 width: 1,
               ),
             ),
             child: Row(
               children: [
                 const SizedBox(width: 14),
-                const Icon(Icons.search, color: AppColors.grey500, size: 20),
+                Icon(Icons.search, color: iconColor, size: 20),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: TextField(
-                    controller: widget.controller,
-                    focusNode: widget.focusNode,
-                    textInputAction: TextInputAction.search,
-                    keyboardType: TextInputType.text,
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    onSubmitted: widget.onSubmitted,
-                    onTapOutside: (_) => widget.focusNode.unfocus(),
-                    style: const TextStyle(color: AppColors.white, fontSize: _fontSize),
-                    decoration: InputDecoration(
-                      hintText: widget.hintText,
-                      // grey400 on surfaceRaised is ~6.5:1 (WCAG AA needs 4.5:1);
-                      // the previous grey600 was ~2.8:1.
-                      hintStyle: const TextStyle(color: AppColors.grey400, fontSize: _fontSize),
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      focusedErrorBorder: InputBorder.none,
-                      contentPadding: EdgeInsets.zero,
-                      isDense: true,
+                  child: TextSelectionTheme(
+                    // The app theme's selection colour is white, which would
+                    // be invisible on the white bar.
+                    data: TextSelectionThemeData(
+                      cursorColor: textColor,
+                      selectionColor: textColor.withValues(alpha: 0.2),
+                      selectionHandleColor: textColor,
+                    ),
+                    child: TextField(
+                      controller: widget.controller,
+                      focusNode: widget.focusNode,
+                      textInputAction: TextInputAction.search,
+                      keyboardType: TextInputType.text,
+                      autocorrect: false,
+                      enableSuggestions: false,
+                      onSubmitted: widget.onSubmitted,
+                      onTapOutside: (_) => widget.focusNode.unfocus(),
+                      style: TextStyle(color: textColor, fontSize: _fontSize),
+                      cursorColor: textColor,
+                      decoration: InputDecoration(
+                        hintText: widget.hintText,
+                        // grey400 on surfaceRaised is ~6.5:1 (WCAG AA needs 4.5:1);
+                        // the previous grey600 was ~2.8:1.
+                        hintStyle: TextStyle(color: hintColor, fontSize: _fontSize),
+                        filled: false,
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        focusedErrorBorder: InputBorder.none,
+                        contentPadding: EdgeInsets.zero,
+                        isDense: true,
+                      ),
                     ),
                   ),
                 ),
@@ -158,7 +190,7 @@ class _RoostSearchBarState extends State<RoostSearchBar> {
                           minWidth: _clearTargetSize,
                           minHeight: _clearTargetSize,
                         ),
-                        icon: const Icon(Icons.close, color: AppColors.grey500, size: 18),
+                        icon: Icon(Icons.close, color: iconColor, size: 18),
                         onPressed: () {
                           widget.controller.clear();
                           widget.onClear?.call();
