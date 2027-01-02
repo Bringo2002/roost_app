@@ -126,6 +126,16 @@ void main() {
     expect(messages.single.content, 'hello');
   });
 
+  test('an edited message shows its new text on the next load', () async {
+    history = [await incoming(7600, 'before the edit', partner)];
+    await ChatService.getChatHistory(partnerId);
+
+    history = [await incoming(7600, 'after the edit', partner)];
+    final messages = await ChatService.getChatHistory(partnerId);
+
+    expect(messages.single.content, 'after the edit');
+  });
+
   test('opening the chat picks up a new partner key', () async {
     history = [await incoming(7200, 'before', partner)];
     await ChatService.getChatHistory(partnerId);

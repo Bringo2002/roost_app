@@ -34,7 +34,8 @@ class ChatService {
   /// from R2 from scratch, which both wastes bandwidth and, for images,
   /// visibly "flickers" the UI as a fresh byte array gets re-decoded into
   /// a new image every few seconds even though nothing changed.
-  static final Map<int, String> _decryptedContentCache = {};
+  /// Text keeps the nonce it was decrypted from: an edit changes the nonce.
+  static final Map<int, ({String? nonce, String text})> _decryptedContentCache = {};
   static final Map<int, _CachedAttachment> _decryptedAttachmentCache = {};
 
   static Future<List<User>> getActiveChats() async {
@@ -111,9 +112,9 @@ class ChatService {
 
     final messages = response.map((json) => Message.fromJson(json)).toList();
     for (final message in messages) {
-      final cachedContent = _decryptedContentCache[message.id];
-      if (cachedContent != null) {
-        message.content = cachedContent;
+      final cached = _decryptedContentCache[message.id];
+      if (cached != null && cached.nonce == message.nonce) {
+        message.content = cached.text;
       } else if (message.content.isNotEmpty || message.nonce != null) {
         message.content = await EncryptionService.decryptFrom(
           userId,
@@ -122,7 +123,7 @@ class ChatService {
         );
         // A failure is not cached, so the next load tries again.
         if (!EncryptionService.isPlaceholder(message.content)) {
-          _decryptedContentCache[message.id] = message.content;
+          _decryptedContentCache[message.id] = (nonce: message.nonce, text: message.content);
         }
       }
 
@@ -320,7 +321,7 @@ class ChatService {
 
     final message = Message.fromJson(response);
     message.content = content;
-    _decryptedContentCache[message.id] = content;
+    _decryptedContentCache[message.id] = (nonce: message.nonce, text: content);
     return message;
   }
 
@@ -378,7 +379,7 @@ class ChatService {
     message.attachmentMimeType = mimeType;
     message.attachmentSizeBytes = fileBytes.length;
 
-    _decryptedContentCache[message.id] = resolvedCaption;
+    _decryptedContentCache[message.id] = (nonce: message.nonce, text: resolvedCaption);
     _decryptedAttachmentCache[message.id] = _CachedAttachment(
       bytes: fileBytes,
       fileName: fileName,
@@ -407,7 +408,7 @@ class ChatService {
 
     final message = Message.fromJson(response);
     message.content = newContent;
-    _decryptedContentCache[messageId] = newContent;
+    _decryptedContentCache[messageId] = (nonce: message.nonce, text: newContent);
     return message;
   }
 
