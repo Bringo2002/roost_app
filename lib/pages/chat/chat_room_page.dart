@@ -977,13 +977,26 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     );
   }
 
+  /// The partner's number as the server last sent it with a message. The user
+  /// this page was opened with can predate the first reply, or come from a
+  /// listing or profile that has no number.
+  String? get _partnerPhone {
+    for (final message in _messages.reversed) {
+      for (final user in [message.sender, message.recipient]) {
+        final phone = user.phone;
+        if (user.id == widget.partner.id && phone != null && phone.isNotEmpty) return phone;
+      }
+    }
+    return _livePartner.phone;
+  }
+
   /// Tapping the chat header opens contact info -- name, phone, and
   /// online/last-seen -- the same pattern as WhatsApp/Telegram/iMessage,
   /// rather than crowding the header itself with anything beyond name
   /// and status.
   void _showContactInfo() {
     final online = _livePartner.isOnline;
-    final phone = _livePartner.phone;
+    final phone = _partnerPhone;
     showModalBottomSheet(
       context: context,
       backgroundColor: AppColors.surfaceContainer,
@@ -1028,7 +1041,10 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
                 if (phone != null && phone.isNotEmpty)
                   _ContactInfoRow(icon: Icons.phone_outlined, label: phone)
                 else
-                  _ContactInfoRow(icon: Icons.phone_outlined, label: 'No phone number on file'),
+                  _ContactInfoRow(
+                    icon: Icons.phone_outlined,
+                    label: "No number to show. Numbers appear only after you've both sent a message.",
+                  ),
               ],
             ),
           ),
