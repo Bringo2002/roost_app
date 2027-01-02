@@ -131,11 +131,11 @@ class FairPriceIndicator extends StatelessWidget {
               children: [
                 Text(
                   l10n.propertyDetailFairPriceCheaper,
-                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 10),
+                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
                 ),
                 Text(
                   l10n.propertyDetailFairPriceMoreExpensive,
-                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 10),
+                  style: const TextStyle(color: AppColors.textTertiary, fontSize: 11),
                 ),
               ],
             ),

@@ -454,7 +454,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                         child: Text(
                           '$unreadCount',
-                          style: const TextStyle(color: AppColors.black, fontSize: 9, fontWeight: FontWeight.bold),
+                          style: const TextStyle(color: AppColors.black, fontSize: 11, fontWeight: FontWeight.bold),
                         ),
                       ),
                     ),

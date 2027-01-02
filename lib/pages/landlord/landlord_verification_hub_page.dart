@@ -614,7 +614,7 @@ class _LandlordVerificationHubPageState
                                   'VERIFIED',
                                   style: TextStyle(
                                       color: AppColors.verifiedLight,
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w800),
                                 ),
                               ],
@@ -753,7 +753,7 @@ class _LandlordVerificationHubPageState
             tag.label,
             style: TextStyle(
               color: foreground,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.w600,
             ),
           ),

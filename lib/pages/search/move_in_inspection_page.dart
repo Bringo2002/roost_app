@@ -437,7 +437,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
                     ? AppColors.grey300
                     : isActive
                         ? AppColors.white
-                        : AppColors.grey700,
+                        : AppColors.grey400,
               ),
             ),
           );
@@ -637,7 +637,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
           title,
           style: const TextStyle(
             color: AppColors.textTertiary,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
           ),
@@ -861,7 +861,7 @@ class _InspectionItemCard extends StatelessWidget {
                               c.label,
                               style: TextStyle(
                                 color: selected ? AppColors.white : AppColors.textTertiary,
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
                               textAlign: TextAlign.center,
@@ -887,7 +887,7 @@ class _InspectionItemCard extends StatelessWidget {
               maxLines: 2,
               decoration: InputDecoration(
                 hintText: 'Describe the issue...',
-                hintStyle: const TextStyle(color: AppColors.grey600, fontSize: 13),
+                hintStyle: const TextStyle(color: AppColors.grey400, fontSize: 13),
                 filled: true,
                 fillColor: AppColors.black,
                 contentPadding: const EdgeInsets.all(12),
@@ -1128,7 +1128,7 @@ class _RoomSummaryCard extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.bold),
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.bold),
       ),
     );
   }

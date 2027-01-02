@@ -95,7 +95,7 @@ class ChatTile extends StatelessWidget {
                               '${summary.unreadCount}',
                               style: AppTextStyles.chipLabel.copyWith(
                                 color: AppColors.black,
-                                fontSize: 10,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -180,7 +180,7 @@ class _RolePill extends StatelessWidget {
         role.toUpperCase(),
         style: AppTextStyles.chipLabel.copyWith(
           color: AppColors.textTertiary,
-          fontSize: 10,
+          fontSize: 11,
         ),
       ),
     );

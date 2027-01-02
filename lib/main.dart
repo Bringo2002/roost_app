@@ -384,7 +384,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     int badgeCount = 0,
   }) {
     final selected = _currentIndex == index;
-    final color = selected ? AppColors.white : AppColors.grey700;
+    final color = selected ? AppColors.white : AppColors.grey400;
     return Expanded(
       child: InkWell(
         onTap: () {
@@ -450,7 +450,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           count > 99 ? '99+' : '$count',
           style: const TextStyle(
             color: AppColors.black,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
           textAlign: TextAlign.center,
@@ -916,7 +916,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
                           unreadCount > 9 ? '9+' : '$unreadCount',
                           style: const TextStyle(
                             color: AppColors.black,
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,
@@ -1016,7 +1016,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
                           Text(
                             _error ?? 'No properties found',
                             style: TextStyle(
-                              color: Colors.grey[600],
+                              color: Colors.grey[500],
                               fontSize: 16,
                             ),
                           ),

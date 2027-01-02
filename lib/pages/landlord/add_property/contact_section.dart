@@ -317,7 +317,7 @@ extension _ContactSection on _AddPropertyPageState {
                       : Icons.check_circle_outline,
                   color: _noViewingFeePledge
                       ? AppColors.landlordAccent
-                      : Colors.grey[600],
+                      : Colors.grey[500],
                   size: 22,
                 ),
                 const SizedBox(width: 12),
@@ -368,7 +368,7 @@ extension _ContactSection on _AddPropertyPageState {
                 style: TextStyle(
                     color: descLen > maxDesc * 0.9
                         ? AppColors.warning
-                        : Colors.grey[600],
+                        : Colors.grey[500],
                     fontSize: 11),
               ),
             ),

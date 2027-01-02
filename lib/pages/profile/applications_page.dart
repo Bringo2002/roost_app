@@ -160,7 +160,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
                                         Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text('Submitted on', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+                                            Text('Submitted on', style: TextStyle(color: Colors.grey[500], fontSize: 11)),
                                             const SizedBox(height: 2),
                                             Text(dateStr, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                                           ],
@@ -168,7 +168,7 @@ class _ApplicationsPageState extends State<ApplicationsPage> {
                                         Column(
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           children: [
-                                            Text('Rent', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+                                            Text('Rent', style: TextStyle(color: Colors.grey[500], fontSize: 11)),
                                             const SizedBox(height: 2),
                                             Text(
                                               CountryService.pricePerMonthFor(property.country, property.price),

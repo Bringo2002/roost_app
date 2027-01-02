@@ -174,7 +174,7 @@ class _PhoneVerificationPageState extends State<PhoneVerificationPage> {
                         style: const TextStyle(color: Colors.white),
                         decoration: InputDecoration(
                           hintText: '712 345 678',
-                          hintStyle: TextStyle(color: Colors.grey[600]),
+                          hintStyle: TextStyle(color: Colors.grey[500]),
                           filled: true,
                           fillColor: AppColors.surfaceContainer,
                           border: OutlineInputBorder(
@@ -194,7 +194,7 @@ class _PhoneVerificationPageState extends State<PhoneVerificationPage> {
                   textAlign: TextAlign.center,
                   decoration: InputDecoration(
                     hintText: '000000',
-                    hintStyle: TextStyle(color: Colors.grey[700], letterSpacing: 8),
+                    hintStyle: TextStyle(color: Colors.grey[500], letterSpacing: 8),
                     filled: true,
                     fillColor: AppColors.surfaceContainer,
                     border: OutlineInputBorder(

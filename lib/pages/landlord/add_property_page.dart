@@ -672,7 +672,7 @@ class _AddPropertyPageState extends State<AddPropertyPage> {
             Text(
               'Step ${_step + 1} of ${_stepLabels.length}',
               style: TextStyle(
-                  color: Colors.grey[600],
+                  color: Colors.grey[500],
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.2),

@@ -1594,7 +1594,7 @@ class _NewMessagesDivider extends StatelessWidget {
               'NEW MESSAGES',
               style: TextStyle(
                 color: AppColors.white,
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.bold,
                 letterSpacing: 1.0,
               ),

@@ -185,7 +185,7 @@ class _MyInspectionsPageState extends State<MyInspectionsPage> {
                             const SizedBox(height: 6),
                             Text(
                               'Start one from any property\'s detail page',
-                              style: TextStyle(color: AppColors.grey600, fontSize: 12),
+                              style: TextStyle(color: AppColors.grey400, fontSize: 12),
                               textAlign: TextAlign.center,
                             ),
                           ],
@@ -250,7 +250,7 @@ class _MyInspectionsPageState extends State<MyInspectionsPage> {
                 ],
               ),
             ),
-            Icon(Icons.chevron_right, color: AppColors.grey600, size: 20),
+            Icon(Icons.chevron_right, color: AppColors.grey400, size: 20),
           ],
         ),
       ),

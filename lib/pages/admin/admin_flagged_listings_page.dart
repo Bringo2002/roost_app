@@ -160,7 +160,7 @@ class _AdminFlaggedListingsPageState extends State<AdminFlaggedListingsPage> {
                                               hidden ? 'Hidden' : 'Still live',
                                               style: TextStyle(
                                                 color: hidden ? AppColors.destructive : AppColors.warning,
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
@@ -356,7 +356,7 @@ class _ReportsSheetState extends State<_ReportsSheet> {
                                       child: Text(reason, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                                     ),
                                     if (createdAt != null)
-                                      Text(DateFormat('dd MMM').format(createdAt), style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+                                      Text(DateFormat('dd MMM').format(createdAt), style: TextStyle(color: Colors.grey[500], fontSize: 11)),
                                   ],
                                 ),
                                 if (details != null && details.toString().trim().isNotEmpty) ...[
@@ -364,7 +364,7 @@ class _ReportsSheetState extends State<_ReportsSheet> {
                                   Text(details.toString(), style: TextStyle(color: Colors.grey[400], fontSize: 13)),
                                 ],
                                 const SizedBox(height: 4),
-                                Text('Reported by $reporterName', style: TextStyle(color: Colors.grey[600], fontSize: 11)),
+                                Text('Reported by $reporterName', style: TextStyle(color: Colors.grey[500], fontSize: 11)),
                               ],
                             ),
                           );

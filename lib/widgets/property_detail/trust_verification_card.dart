@@ -348,7 +348,7 @@ class _ManagementRoleBadge extends StatelessWidget {
         property.managementRoleLabel(AppLocalizations.of(context)!),
         style: TextStyle(
           color: endorsed ? AppColors.black : AppColors.grey400,
-          fontSize: 10,
+          fontSize: 11,
           fontWeight: FontWeight.w700,
         ),
       ),

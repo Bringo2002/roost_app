@@ -53,7 +53,7 @@ class _NearbyFacilitiesSectionState extends State<NearbyFacilitiesSection> {
         l10n.nearbyFacilitiesSectionTitle,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.sectionHeader.copyWith(fontSize: 24),
+        style: AppTextStyles.sectionHeader.copyWith(fontSize: 18),
       ),
     );
 
@@ -65,7 +65,7 @@ class _NearbyFacilitiesSectionState extends State<NearbyFacilitiesSection> {
             const _PinBadge(),
             const SizedBox(width: 12),
             ExcludeSemantics(
-              child: Container(width: 1, height: 44, color: AppColors.glassBorder),
+              child: Container(width: 1, height: 32, color: AppColors.glassBorder),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -89,17 +89,17 @@ class _NearbyFacilitiesSectionState extends State<NearbyFacilitiesSection> {
                   const SizedBox(height: 2),
                   Text(
                     l10n.nearbyFacilitiesSectionSubtitle,
-                    style: const TextStyle(color: AppColors.textTertiary, fontSize: 13),
+                    style: const TextStyle(color: AppColors.textTertiary, fontSize: 12),
                   ),
                 ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         for (final facility in visible)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+            padding: const EdgeInsets.only(bottom: 8),
             child: NearbyFacilityRow(facility: facility),
           ),
         if (canCollapse)
@@ -129,14 +129,14 @@ class _PinBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return ExcludeSemantics(
       child: Container(
-        width: 56,
-        height: 56,
+        width: 40,
+        height: 40,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: AppColors.surface,
           border: Border.all(color: AppColors.glassBorder),
         ),
-        child: const Icon(Icons.location_on_rounded, color: AppColors.white, size: 28),
+        child: const Icon(Icons.location_on_rounded, color: AppColors.white, size: 20),
       ),
     );
   }

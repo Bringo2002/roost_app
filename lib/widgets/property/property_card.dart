@@ -459,7 +459,7 @@ class _PropertyCardState extends State<PropertyCard> {
                       padding: const EdgeInsets.only(top: 2),
                       child: Row(
                         children: [
-                          const Icon(Icons.apartment_rounded, color: AppColors.grey600, size: 13),
+                          const Icon(Icons.apartment_rounded, color: AppColors.grey400, size: 13),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
@@ -534,7 +534,7 @@ class _PropertyCardState extends State<PropertyCard> {
                             property.type.toUpperCase(),
                             style: const TextStyle(
                               color: AppColors.white,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.bold,
                               letterSpacing: 0.5,
                             ),
@@ -563,7 +563,7 @@ class _PropertyCardState extends State<PropertyCard> {
                         property.managementRoleLabel(l10n),
                         style: TextStyle(
                           color: property.landlordEndorsed ? AppColors.black : AppColors.grey400,
-                          fontSize: 9,
+                          fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

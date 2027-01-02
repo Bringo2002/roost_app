@@ -952,7 +952,7 @@ class _SearchPageState extends State<SearchPage>
                             Text('TRUST & VERIFICATION TIERS',
                                 style: TextStyle(
                                     color: AppColors.verifiedLight,
-                                    fontSize: 10,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.bold,
                                     letterSpacing: 1)),
                             SizedBox(height: 6),
@@ -1131,7 +1131,7 @@ class _SearchPageState extends State<SearchPage>
                           '$_activeFilterCount',
                           style: const TextStyle(
                               color: AppColors.black,
-                              fontSize: 10,
+                              fontSize: 11,
                               fontWeight: FontWeight.bold),
                         ),
                       ),
