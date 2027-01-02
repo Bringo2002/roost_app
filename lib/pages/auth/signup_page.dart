@@ -256,7 +256,7 @@ class _SignupPageState extends State<SignupPage> {
                   Expanded(child: Divider(color: Colors.grey[900])),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Text('OR', style: TextStyle(color: Colors.grey[600], fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Text('OR', style: TextStyle(color: Colors.grey[500], fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                   Expanded(child: Divider(color: Colors.grey[900])),
                 ],

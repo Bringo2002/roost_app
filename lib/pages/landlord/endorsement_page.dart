@@ -208,7 +208,7 @@ class _EndorsementPageState extends State<EndorsementPage> {
                           ),
                           decoration: InputDecoration(
                             hintText: 'e.g. 7f9a8b3c...',
-                            hintStyle: TextStyle(color: Colors.grey[600]),
+                            hintStyle: TextStyle(color: Colors.grey[500]),
                             filled: true,
                             fillColor: AppColors.surfaceContainerHigh,
                             contentPadding: const EdgeInsets.symmetric(

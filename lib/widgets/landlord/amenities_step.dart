@@ -84,7 +84,7 @@ class AmenitiesStep extends StatelessWidget {
                 child: Row(
                   children: [
                     Icon(a.icon,
-                        size: 20, color: on ? a.color : Colors.grey[600]),
+                        size: 20, color: on ? a.color : Colors.grey[500]),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -170,7 +170,7 @@ class AmenitiesStep extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.stars_outlined, color: Colors.grey[600], size: 20),
+                Icon(Icons.stars_outlined, color: Colors.grey[500], size: 20),
                 const SizedBox(width: 12),
                 Text(
                   'No custom amenities added yet',

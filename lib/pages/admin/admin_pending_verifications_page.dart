@@ -604,7 +604,7 @@ class _AuditCard extends StatelessWidget {
       children: [
         Text(
           _formatRelativeTime(property.listedAt),
-          style: TextStyle(color: Colors.grey[600], fontSize: 11),
+          style: TextStyle(color: Colors.grey[500], fontSize: 11),
         ),
         ElevatedButton.icon(
           onPressed: busy ? null : onInspect,

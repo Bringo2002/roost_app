@@ -127,7 +127,7 @@ class _ContactRow extends StatelessWidget {
                     const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.location_on, color: AppColors.grey600, size: 11),
+                        Icon(Icons.location_on, color: AppColors.grey400, size: 11),
                         SizedBox(width: 2),
                         Flexible(
                           child: Text('Lives on-site', style: TextStyle(color: AppColors.textTertiary, fontSize: 11)),

@@ -453,7 +453,7 @@ extension _PhotosSection on _AddPropertyPageState {
                   'Natural light & landscape shots of\neach room get the most views',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      color: Colors.grey[600], fontSize: 12.5, height: 1.4),
+                      color: Colors.grey[500], fontSize: 12.5, height: 1.4),
                 ),
                 if (_errors.containsKey('photos')) ...[
                   const SizedBox(height: 10),
@@ -580,7 +580,7 @@ extension _PhotosSection on _AddPropertyPageState {
         const SizedBox(height: 6),
         Text(
           'A short walkthrough helps renters picture the space',
-          style: TextStyle(color: Colors.grey[600], fontSize: 12.5),
+          style: TextStyle(color: Colors.grey[500], fontSize: 12.5),
         ),
         const SizedBox(height: 14),
         if (_uploadingVideo)

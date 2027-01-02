@@ -225,12 +225,12 @@ class AboutRoostPage extends StatelessWidget {
             // Footer / Copyright
             Text(
               '© ${DateTime.now().year} Roost Technologies Ltd.',
-              style: TextStyle(color: Colors.grey[600], fontSize: 12, fontWeight: FontWeight.w500),
+              style: TextStyle(color: Colors.grey[500], fontSize: 12, fontWeight: FontWeight.w500),
             ),
             const SizedBox(height: 4),
             Text(
               'All rights reserved.',
-              style: TextStyle(color: Colors.grey[700], fontSize: 11),
+              style: TextStyle(color: Colors.grey[500], fontSize: 11),
             ),
 
             const SizedBox(height: 24),

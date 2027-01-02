@@ -359,7 +359,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
   InputDecoration _inputDecoration({required String hint, Widget? suffix}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: Colors.grey[600], fontSize: 14),
+      hintStyle: TextStyle(color: Colors.grey[500], fontSize: 14),
       filled: true,
       fillColor: AppColors.surfaceContainer,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),

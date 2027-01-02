@@ -609,7 +609,7 @@ class _ExpenseRow extends StatelessWidget {
                   child: Text(
                     amount,
                     style: const TextStyle(
-                      color: AppColors.grey600,
+                      color: AppColors.grey400,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),

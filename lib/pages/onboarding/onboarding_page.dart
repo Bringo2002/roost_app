@@ -1325,7 +1325,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                 Text(
                   property.houseType.replaceAll('_', ' '),
                   style: TextStyle(
-                    color: Colors.grey[600],
+                    color: Colors.grey[500],
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1452,7 +1452,7 @@ class _OnboardingPageState extends State<OnboardingPage>
               Expanded(child: Divider(color: Colors.grey[900])),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Text('OR', style: TextStyle(color: Colors.grey[600], fontSize: 12, fontWeight: FontWeight.bold)),
+                child: Text('OR', style: TextStyle(color: Colors.grey[500], fontSize: 12, fontWeight: FontWeight.bold)),
               ),
               Expanded(child: Divider(color: Colors.grey[900])),
             ],

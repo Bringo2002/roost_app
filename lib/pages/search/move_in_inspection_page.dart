@@ -437,7 +437,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
                     ? AppColors.grey300
                     : isActive
                         ? AppColors.white
-                        : AppColors.grey700,
+                        : AppColors.grey400,
               ),
             ),
           );
@@ -887,7 +887,7 @@ class _InspectionItemCard extends StatelessWidget {
               maxLines: 2,
               decoration: InputDecoration(
                 hintText: 'Describe the issue...',
-                hintStyle: const TextStyle(color: AppColors.grey600, fontSize: 13),
+                hintStyle: const TextStyle(color: AppColors.grey400, fontSize: 13),
                 filled: true,
                 fillColor: AppColors.black,
                 contentPadding: const EdgeInsets.all(12),

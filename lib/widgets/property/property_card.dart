@@ -459,7 +459,7 @@ class _PropertyCardState extends State<PropertyCard> {
                       padding: const EdgeInsets.only(top: 2),
                       child: Row(
                         children: [
-                          const Icon(Icons.apartment_rounded, color: AppColors.grey600, size: 13),
+                          const Icon(Icons.apartment_rounded, color: AppColors.grey400, size: 13),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(

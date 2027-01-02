@@ -61,7 +61,7 @@ class ReviewStep extends StatelessWidget {
             'this property is available for rent.',
             textAlign: TextAlign.center,
             style:
-                TextStyle(color: Colors.grey[700], fontSize: 11, height: 1.5),
+                TextStyle(color: Colors.grey[500], fontSize: 11, height: 1.5),
           ),
         ),
         const SizedBox(height: 8),

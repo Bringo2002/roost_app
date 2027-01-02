@@ -446,9 +446,9 @@ class _MarketPriceIndexCardState extends State<MarketPriceIndexCard>
         const SizedBox(height: 6),
         Row(
           children: [
-            Expanded(child: Text(l10n.marketPriceGaugeLower, textAlign: TextAlign.start, style: const TextStyle(color: AppColors.grey600, fontSize: 11))),
-            Expanded(child: Text(l10n.marketPriceGaugeAverage, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.grey600, fontSize: 11))),
-            Expanded(child: Text(l10n.marketPriceGaugeHigher, textAlign: TextAlign.end, style: const TextStyle(color: AppColors.grey600, fontSize: 11))),
+            Expanded(child: Text(l10n.marketPriceGaugeLower, textAlign: TextAlign.start, style: const TextStyle(color: AppColors.grey400, fontSize: 11))),
+            Expanded(child: Text(l10n.marketPriceGaugeAverage, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.grey400, fontSize: 11))),
+            Expanded(child: Text(l10n.marketPriceGaugeHigher, textAlign: TextAlign.end, style: const TextStyle(color: AppColors.grey400, fontSize: 11))),
           ],
         ),
       ],
