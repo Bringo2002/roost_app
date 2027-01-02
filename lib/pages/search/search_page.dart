@@ -16,6 +16,7 @@ import 'package:roost_app/utils/search_request.dart';
 import 'package:roost_app/theme/app_colors.dart';
 import 'package:roost_app/widgets/common/roost_search_bar.dart';
 import 'package:roost_app/widgets/property/property_card.dart';
+import 'package:roost_app/widgets/search/quick_filter_icon.dart';
 import 'package:roost_app/widgets/search/quick_filter_pill.dart';
 import 'package:roost_app/widgets/search/sort_picker.dart';
 import 'package:roost_app/services/favorites_service.dart';
@@ -660,7 +661,7 @@ class _SearchPageState extends State<SearchPage>
       child: Row(
         children: [
           QuickFilterPill(
-            assetPath: 'assets/quick_filters/all_rentals.png',
+            icon: QuickFilterIcon.home,
             label: 'All Rentals',
             selected:
                 !_verifiedOnly && !_docVerifiedOnly && !_gpsVerifiedOnly,
@@ -675,7 +676,7 @@ class _SearchPageState extends State<SearchPage>
           ),
           const SizedBox(width: 10),
           QuickFilterPill(
-            assetPath: 'assets/quick_filters/verified.png',
+            icon: QuickFilterIcon.shield,
             label: 'Verified',
             selected: _verifiedOnly,
             onTap: () {
@@ -685,8 +686,8 @@ class _SearchPageState extends State<SearchPage>
           ),
           const SizedBox(width: 10),
           QuickFilterPill(
-            assetPath: 'assets/quick_filters/doc_proof.png',
-            label: 'Doc Proof',
+            icon: QuickFilterIcon.document,
+            label: 'Docs Verified',
             selected: _docVerifiedOnly,
             onTap: () {
               setState(() => _docVerifiedOnly = !_docVerifiedOnly);
@@ -695,8 +696,8 @@ class _SearchPageState extends State<SearchPage>
           ),
           const SizedBox(width: 10),
           QuickFilterPill(
-            assetPath: 'assets/quick_filters/gps_confirmed.png',
-            label: 'GPS Confirmed',
+            icon: QuickFilterIcon.pin,
+            label: 'On-site Verified',
             selected: _gpsVerifiedOnly,
             onTap: () {
               setState(() => _gpsVerifiedOnly = !_gpsVerifiedOnly);
