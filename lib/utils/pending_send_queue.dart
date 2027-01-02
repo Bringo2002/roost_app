@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:roost_app/models/message.dart';
+import 'package:roost_app/services/encryption_service.dart';
 
 /// Where an unconfirmed outgoing message currently stands.
 enum PendingStatus { sending, failed }
@@ -20,6 +21,9 @@ class PendingMessage {
 
   /// The message being replied to, if any.
   final int? replyToMessageId;
+
+  /// The same on every attempt, which is how the server recognises a retry.
+  final List<int> nonce = EncryptionService.newNonce();
 
   PendingStatus status = PendingStatus.sending;
 
