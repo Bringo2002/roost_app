@@ -157,6 +157,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
         _pollNewMessages();
         _checkTypingStatus();
         if (_pollTicks++ % 6 == 0) _refreshPresence();
+        if (_pollTicks % 3 == 0 && _messages.isNotEmpty) _refreshRecentMessages();
       },
     )..start();
   }
@@ -301,21 +302,34 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     }
   }
 
-  /// Refreshes the most recent page and merges it into whatever's already
-  /// loaded, updating in place by message id. Used after actions that
-  /// mutate an existing message (e.g. reactions) rather than create a new
-  /// one -- an afterId poll wouldn't see those changes since the message
-  /// id itself isn't new.
+  /// Re-reads the latest page and brings the loaded messages in line with it.
+  /// The poll only asks for messages newer than the last one, so without this
+  /// an edit, deletion, reaction or read receipt from the other person would
+  /// not show until the chat was reopened. New messages are left to the poll,
+  /// which also marks them read.
   Future<void> _refreshRecentMessages() async {
+    // A message that arrives while the request is out is not in its answer,
+    // and must not be taken for a deleted one.
+    final asked = {for (final m in _messages) m.id};
     try {
       final recent = await ChatService.getChatHistory(widget.partner.id);
       if (!mounted) return;
+      // A short page is the whole conversation. A full one says nothing about
+      // the messages older than it.
+      final coveredFrom = recent.length < ChatService.kHistoryPageSize ? 0 : recent.first.id;
+      final byId = {for (final m in recent) m.id: m};
       setState(() {
-        final byId = {for (final m in _messages) m.id: m};
-        for (final m in recent) {
-          byId[m.id] = m;
+        final merged = <Message>[];
+        for (final shown in _messages) {
+          final fresh = byId[shown.id];
+          if (fresh != null) {
+            fresh.attachmentLoadFailed = fresh.attachmentLoadFailed || shown.attachmentLoadFailed;
+            merged.add(fresh);
+          } else if (!asked.contains(shown.id) || shown.id < coveredFrom) {
+            merged.add(shown);
+          }
         }
-        _messages = byId.values.toList()..sort((a, b) => a.timestamp.compareTo(b.timestamp));
+        _messages = merged;
       });
       _loadAttachments();
     } catch (_) {
