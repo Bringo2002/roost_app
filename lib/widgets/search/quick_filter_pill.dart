@@ -21,7 +21,7 @@ class QuickFilterPill extends StatefulWidget {
   });
 
   /// How far a raised face stands above its edge.
-  static const double depth = 4;
+  static const double depth = 3;
 
   final QuickFilterIcon icon;
   final String label;
@@ -51,69 +51,77 @@ class _QuickFilterPillState extends State<QuickFilterPill> {
       label: widget.label,
       onTap: widget.onTap,
       excludeSemantics: true,
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            top: QuickFilterPill.depth,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.pillEdge,
-                borderRadius: _radius,
-              ),
-            ),
-          ),
-          AnimatedPadding(
-            duration: duration,
-            curve: Curves.easeOut,
-            padding: EdgeInsets.only(
-              top: sink,
-              bottom: QuickFilterPill.depth - sink,
-            ),
-            child: AnimatedContainer(
-              duration: duration,
-              curve: Curves.easeOut,
-              decoration: BoxDecoration(
-                color: selected ? AppColors.pillFacePressed : AppColors.pillFace,
-                borderRadius: _radius,
-                border: Border.all(color: AppColors.pillRim, width: 1.5),
-              ),
-              child: Material(
-                type: MaterialType.transparency,
-                child: InkWell(
-                  borderRadius: _radius,
-                  onTap: widget.onTap,
-                  onHighlightChanged: (held) => setState(() => _held = held),
-                  child: _buildContent(),
+      // The pill looks small; the padding keeps a comfortable tap target.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                top: QuickFilterPill.depth,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: AppColors.pillEdge,
+                    borderRadius: _radius,
+                  ),
                 ),
               ),
-            ),
+              AnimatedPadding(
+                duration: duration,
+                curve: Curves.easeOut,
+                padding: EdgeInsets.only(
+                  top: sink,
+                  bottom: QuickFilterPill.depth - sink,
+                ),
+                child: AnimatedContainer(
+                  duration: duration,
+                  curve: Curves.easeOut,
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.pillFacePressed : AppColors.pillFace,
+                    borderRadius: _radius,
+                    border: Border.all(color: AppColors.pillRim, width: 1.5),
+                  ),
+                  child: Material(
+                    type: MaterialType.transparency,
+                    child: InkWell(
+                      borderRadius: _radius,
+                      onTap: widget.onTap,
+                      onHighlightChanged: (held) => setState(() => _held = held),
+                      child: _buildContent(),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildContent() {
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 37),
+      constraints: const BoxConstraints(minHeight: 31),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(11, 0, 13, 0),
+        padding: const EdgeInsets.fromLTRB(9, 0, 11, 0),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             CustomPaint(
-              size: const Size.square(18),
+              size: const Size.square(15),
               painter: QuickFilterIconPainter(
                 icon: widget.icon,
                 color: AppColors.pillInk,
               ),
             ),
-            const SizedBox(width: 7),
+            const SizedBox(width: 6),
             Text(
               widget.label,
               style: const TextStyle(
                 color: AppColors.pillInk,
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
             ),
