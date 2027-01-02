@@ -60,6 +60,7 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
       widget.partner.id,
       p.text,
       replyToMessageId: p.replyToMessageId,
+      nonce: p.nonce,
     ),
     onSent: _onPendingSent,
     errorText: chatSendErrorMessage,

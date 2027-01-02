@@ -257,26 +257,35 @@ class EncryptionService {
     );
   }
 
+  /// A fresh nonce for [encryptFor], for a caller that may have to encrypt
+  /// the same message again.
+  static List<int> newNonce() => _cipher.newNonce();
+
   /// Encrypts [plaintext] for [otherUserId]. Throws
   /// [RecipientKeyUnavailableException] if that user hasn't published a
   /// public key yet.
+  ///
+  /// Pass [nonce] only to encrypt the very same [plaintext] again: a nonce
+  /// must never cover two different messages.
   static Future<({String content, String nonce})> encryptFor(
     int otherUserId,
-    String plaintext,
-  ) async {
-    return encryptBytesFor(otherUserId, utf8.encode(plaintext));
+    String plaintext, {
+    List<int>? nonce,
+  }) async {
+    return encryptBytesFor(otherUserId, utf8.encode(plaintext), nonce: nonce);
   }
 
   /// Byte-level version of [encryptFor], used for both message text and
   /// file attachments so both go through the exact same cipher path.
   static Future<({String content, String nonce})> encryptBytesFor(
     int otherUserId,
-    List<int> bytes,
-  ) async {
+    List<int> bytes, {
+    List<int>? nonce,
+  }) async {
     await ensureInitialized();
     final secretKey = await _sharedSecretWith(otherUserId);
 
-    final secretBox = await _cipher.encrypt(bytes, secretKey: secretKey);
+    final secretBox = await _cipher.encrypt(bytes, secretKey: secretKey, nonce: nonce);
 
     final combined = Uint8List.fromList([
       ...secretBox.cipherText,

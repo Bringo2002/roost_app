@@ -301,12 +301,16 @@ class ChatService {
   ///
   /// [replyToMessageId] optionally references the ID of a message being
   /// replied to.
+  ///
+  /// A retry of a message passes the [nonce] of the first attempt, so that a
+  /// server which already saved it returns that one instead of a second copy.
   static Future<Message?> sendMessage(
     int recipientId,
     String content, {
     int? replyToMessageId,
+    List<int>? nonce,
   }) async {
-    final encrypted = await EncryptionService.encryptFor(recipientId, content);
+    final encrypted = await EncryptionService.encryptFor(recipientId, content, nonce: nonce);
     final payload = <String, dynamic>{
       'recipientId': recipientId,
       'content': encrypted.content,
