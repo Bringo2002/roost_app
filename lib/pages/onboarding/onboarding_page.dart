@@ -990,7 +990,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                                   ),
                                   child: Text(
                                     badge,
-                                    style: TextStyle(color: Colors.grey[400], fontSize: 10, fontWeight: FontWeight.w600),
+                                    style: TextStyle(color: Colors.grey[400], fontSize: 11, fontWeight: FontWeight.w600),
                                   ),
                                 ),
                               ],
@@ -1326,7 +1326,7 @@ class _OnboardingPageState extends State<OnboardingPage>
                   property.houseType.replaceAll('_', ' '),
                   style: TextStyle(
                     color: Colors.grey[600],
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

@@ -111,7 +111,7 @@ class _ContactRow extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: AppColors.white, borderRadius: BorderRadius.circular(4)),
-                      child: const Text('Endorsed', style: TextStyle(color: AppColors.black, fontSize: 9, fontWeight: FontWeight.w700)),
+                      child: const Text('Endorsed', style: TextStyle(color: AppColors.black, fontSize: 11, fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ],
@@ -130,7 +130,7 @@ class _ContactRow extends StatelessWidget {
                         Icon(Icons.location_on, color: AppColors.grey600, size: 11),
                         SizedBox(width: 2),
                         Flexible(
-                          child: Text('Lives on-site', style: TextStyle(color: AppColors.textTertiary, fontSize: 10)),
+                          child: Text('Lives on-site', style: TextStyle(color: AppColors.textTertiary, fontSize: 11)),
                         ),
                       ],
                     ),

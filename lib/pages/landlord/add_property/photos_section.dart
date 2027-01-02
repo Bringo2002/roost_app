@@ -524,7 +524,7 @@ extension _PhotosSection on _AddPropertyPageState {
                           child: const Text('Cover',
                               style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 9,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.bold)),
                         ),
                       ),
@@ -572,7 +572,7 @@ extension _PhotosSection on _AddPropertyPageState {
               child: const Text('Optional',
                   style: TextStyle(
                       color: Colors.white54,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w600)),
             ),
           ],

@@ -49,7 +49,7 @@ class FreeViewingsBanner extends StatelessWidget {
                 SizedBox(height: 2),
                 Text(
                   'Roost prohibits charging for property viewings. Report any fees.',
-                  style: TextStyle(color: AppColors.grey400, fontSize: 10.5),
+                  style: TextStyle(color: AppColors.grey400, fontSize: 11),
                 ),
               ],
             ),
@@ -74,7 +74,7 @@ class FreeViewingsBanner extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.padded,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                textStyle: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+                textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
               ),
               child: const Text('Report'),
             ),

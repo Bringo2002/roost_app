@@ -637,7 +637,7 @@ class _MoveInInspectionPageState extends State<MoveInInspectionPage> {
           title,
           style: const TextStyle(
             color: AppColors.textTertiary,
-            fontSize: 10.5,
+            fontSize: 11,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
           ),
@@ -861,7 +861,7 @@ class _InspectionItemCard extends StatelessWidget {
                               c.label,
                               style: TextStyle(
                                 color: selected ? AppColors.white : AppColors.textTertiary,
-                                fontSize: 9,
+                                fontSize: 11,
                                 fontWeight: FontWeight.bold,
                               ),
                               textAlign: TextAlign.center,
@@ -1128,7 +1128,7 @@ class _RoomSummaryCard extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: TextStyle(color: fg, fontSize: 10, fontWeight: FontWeight.bold),
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.bold),
       ),
     );
   }

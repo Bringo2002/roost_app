@@ -450,7 +450,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
           count > 99 ? '99+' : '$count',
           style: const TextStyle(
             color: AppColors.black,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.bold,
           ),
           textAlign: TextAlign.center,
@@ -916,7 +916,7 @@ class _PropertyFeedPageState extends State<_PropertyFeedPage>
                           unreadCount > 9 ? '9+' : '$unreadCount',
                           style: const TextStyle(
                             color: AppColors.black,
-                            fontSize: 9,
+                            fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
                           textAlign: TextAlign.center,

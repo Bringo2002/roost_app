@@ -316,7 +316,7 @@ class _MessageBubbleState extends State<MessageBubble> with SingleTickerProvider
                                         '$count',
                                         style: TextStyle(
                                           color: active ? AppColors.white : AppColors.textSecondary,
-                                          fontSize: 10,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -555,7 +555,7 @@ class _VideoAttachmentPreview extends StatelessWidget {
                   if (sizeLabel.isNotEmpty)
                     Text(
                       sizeLabel,
-                      style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 10),
+                      style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11),
                     ),
                 ],
               ),
@@ -778,11 +778,11 @@ class _VoiceMessagePlayerState extends State<_VoiceMessagePlayer> {
                   children: [
                     Text(
                       _formatDuration(_position),
-                      style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 10),
+                      style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11),
                     ),
                     Text(
                       _formatDuration(_duration),
-                      style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 10),
+                      style: TextStyle(color: fg.withValues(alpha: 0.6), fontSize: 11),
                     ),
                   ],
                 ),

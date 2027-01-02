@@ -406,7 +406,7 @@ extension _VerificationSection on _AddPropertyPageState {
                       Text(
                         'Name on doc: ${result.extractedName}',
                         style: TextStyle(
-                            color: Colors.grey[500], fontSize: 10),
+                            color: Colors.grey[500], fontSize: 11),
                       ),
                     ],
                   ],

@@ -368,7 +368,7 @@ class LandlordPropertyCard extends StatelessWidget {
                                     : 'Send Link',
                                 style: const TextStyle(
                                   color: Colors.black,
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.w800,
                                 ),
                               ),
@@ -469,7 +469,7 @@ class LandlordPropertyCard extends StatelessWidget {
           'DRAFT',
           style: TextStyle(
               color: AppColors.warning,
-              fontSize: 10,
+              fontSize: 11,
               fontWeight: FontWeight.bold),
         ),
       );
@@ -491,7 +491,7 @@ class LandlordPropertyCard extends StatelessWidget {
               'VERIFIED',
               style: TextStyle(
                   color: AppColors.verified,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold),
             ),
           ],
@@ -510,7 +510,7 @@ class LandlordPropertyCard extends StatelessWidget {
         'LIVE',
         style: TextStyle(
             color: AppColors.textSecondary,
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: FontWeight.bold),
       ),
     );
@@ -530,7 +530,7 @@ class LandlordPropertyCard extends StatelessWidget {
         style: TextStyle(
           color: property.available ? AppColors.accent : AppColors.textTertiary,
           fontWeight: FontWeight.w800,
-          fontSize: 10,
+          fontSize: 11,
         ),
       ),
     );

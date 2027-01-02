@@ -478,7 +478,7 @@ class _ProofBadge extends StatelessWidget {
               label,
               style: TextStyle(
                 color: isDone ? AppColors.verifiedLight : Colors.white54,
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: FontWeight.w600,
               ),
               overflow: TextOverflow.ellipsis,
@@ -1003,7 +1003,7 @@ class _AuditDocumentSheetState extends State<_AuditDocumentSheet>
                   l10n.auditScreeningNotRecorded,
                   style: const TextStyle(
                     color: Colors.white54,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

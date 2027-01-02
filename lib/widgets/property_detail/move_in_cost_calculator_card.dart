@@ -253,7 +253,7 @@ ${l10n.moveInSummaryFooter}
                           l10n.moveInBreakdownHeading.toUpperCase(),
                           style: const TextStyle(
                             color: AppColors.textTertiary,
-                            fontSize: 10.5,
+                            fontSize: 11,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.2,
                           ),
@@ -451,7 +451,7 @@ class _TotalPanel extends StatelessWidget {
                   label.toUpperCase(),
                   style: const TextStyle(
                     color: AppColors.grey400,
-                    fontSize: 10,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.8,
                   ),
@@ -504,7 +504,7 @@ class _TotalPanel extends StatelessWidget {
                     AppLocalizations.of(context)!.moveInExcludesElectricity,
                     style: const TextStyle(
                       color: AppColors.textTertiary,
-                      fontSize: 10,
+                      fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
                   ),

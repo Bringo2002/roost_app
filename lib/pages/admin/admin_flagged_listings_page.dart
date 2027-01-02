@@ -160,7 +160,7 @@ class _AdminFlaggedListingsPageState extends State<AdminFlaggedListingsPage> {
                                               hidden ? 'Hidden' : 'Still live',
                                               style: TextStyle(
                                                 color: hidden ? AppColors.destructive : AppColors.warning,
-                                                fontSize: 10,
+                                                fontSize: 11,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
