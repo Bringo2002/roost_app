@@ -51,6 +51,28 @@ void main() {
       queue.dispose();
     });
 
+    test('disposing stops the messages still waiting', () async {
+      final gate = Completer<Message?>();
+      final attempted = <String>[];
+      final queue = PendingSendQueue(
+        send: (p) {
+          attempted.add(p.text);
+          return gate.future;
+        },
+        onSent: (_) {},
+        errorText: (e) => 'unused',
+      );
+
+      queue.add('one');
+      queue.add('two');
+      await pumpEventQueue();
+      queue.dispose();
+      gate.complete(null);
+      await pumpEventQueue();
+
+      expect(attempted, ['one']);
+    });
+
     test('a null result counts as not sent', () async {
       final queue = PendingSendQueue(
         send: (p) async => null,

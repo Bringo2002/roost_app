@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/auth_service.dart';
+import 'package:roost_app/services/chat_outbox.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -41,6 +42,14 @@ void main() {
     await Future.wait([AuthService.logout(), AuthService.logout()]);
 
     expect(unregisterCalls, 1);
+  });
+
+  test('signing out drops unsent chat messages', () async {
+    final before = ChatOutbox.forPartner(2);
+
+    await AuthService.logout();
+
+    expect(ChatOutbox.forPartner(2), isNot(same(before)));
   });
 
   test('a later sign-out still runs', () async {
