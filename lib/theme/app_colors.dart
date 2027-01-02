@@ -201,17 +201,13 @@ class AppColors {
   /// Lighter indigo accent (cf. [indigo]) for small icons.
   static const Color indigoLight = Color(0xFF818CF8);
 
-  // Light search header (status bar, search bar and quick filters)
-  static const Color headerTop = Color(0xFFE4E4E4);
-  static const Color headerBottom = white;
-
-  // Quick filter pills under the search bar (soft 3D pills on the header)
+  // Quick filter pills under the search bar (soft 3D pills)
   static const Color pillRaisedTop = Color(0xFFF4F4F4);
   static const Color pillRaisedBottom = Color(0xFFFDFDFD);
   static const Color pillSunkTop = Color(0xFFD6D6D6);
   static const Color pillSunkBottom = Color(0xFFE6E6E6);
 
-  /// Pill label, and the ink of the other controls on the light header.
+  /// Pill label.
   static const Color pillLabel = zinc800;
 
   // --- Remaining accents and surfaces ----------------------------------
