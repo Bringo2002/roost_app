@@ -12,6 +12,7 @@ import 'package:roost_app/widgets/common/full_screen_image_gallery.dart';
 import 'package:roost_app/pages/auth/welcome_page.dart';
 import 'package:roost_app/pages/landlord/landlord_dashboard_page.dart';
 import 'package:roost_app/main.dart' show userRoleNotifier;
+import 'package:roost_app/widgets/profile/organisations_menu_tile.dart';
 import 'package:roost_app/widgets/common/host_celebration_overlay.dart';
 import 'package:roost_app/pages/landlord/landlord_verification_hub_page.dart';
 import 'package:roost_app/pages/landlord/endorsement_page.dart';
@@ -604,6 +605,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   ),
                   child: Column(
                     children: [
+                      // Leads the group and draws its own divider underneath.
+                      const OrganisationsMenuTile(),
                       if (isLandlord) ...[
                         ListTile(
                           leading: const Icon(Icons.shield_outlined, color: AppColors.white),
