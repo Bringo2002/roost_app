@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:roost_app/models/organisation.dart';
 import 'package:roost_app/pages/organisation/create_organisation_page.dart';
+import 'package:roost_app/pages/organisation/invitations_page.dart';
 import 'package:roost_app/pages/organisation/organisation_detail_page.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/services/organisation_service.dart';
@@ -62,10 +63,28 @@ class _OrganisationsPageState extends State<OrganisationsPage> {
     await _load(fromStart: true);
   }
 
+  Future<void> _openInvitations() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const InvitationsPage()),
+    );
+    // Accepting one adds an organisation to this list.
+    if (mounted) await _load(fromStart: true);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Organisations')),
+      appBar: AppBar(
+        title: const Text('Organisations'),
+        actions: [
+          TextButton(
+            key: const Key('invitations-button'),
+            onPressed: _openInvitations,
+            child: const Text('Invitations'),
+          ),
+        ],
+      ),
       body: _buildBody(),
     );
   }
