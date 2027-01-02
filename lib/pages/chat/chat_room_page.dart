@@ -233,24 +233,26 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
   /// loaded and appends them, instead of re-fetching (and re-decrypting)
   /// the entire conversation every 5 seconds.
   Future<void> _pollNewMessages() async {
-    if (_messages.isEmpty) {
-      // Nothing loaded yet (e.g. a brand new conversation) -- fall back
-      // to a normal initial-style fetch so the first incoming message
-      // still appears without waiting for a manual refresh.
-      await _loadInitialMessages();
-      return;
-    }
-
+    // With nothing loaded there is no id to poll after, so ask for the latest
+    // page. Not through _loadInitialMessages: that shows a spinner and reports
+    // errors, which an empty chat would then do on every tick.
     try {
-      final newMessages = await ChatService.getChatHistory(
+      final fetched = await ChatService.getChatHistory(
         widget.partner.id,
-        afterId: _messages.last.id,
+        afterId: _messages.isEmpty ? null : _messages.last.id,
       );
-      if (!mounted || newMessages.isEmpty) return;
+      if (!mounted) return;
+      // A message sent while this request was out is already on screen.
+      final shown = {for (final m in _messages) m.id};
+      final newMessages = fetched.where((m) => !shown.contains(m.id)).toList();
+      if (newMessages.isEmpty) return;
 
       ChatService.markAsRead(widget.partner.id);
 
       setState(() {
+        if (_messages.isEmpty) {
+          _hasMoreHistory = newMessages.length >= ChatService.kHistoryPageSize;
+        }
         _messages = [..._messages, ...newMessages];
       });
       _scrollToBottom();
