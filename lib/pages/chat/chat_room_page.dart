@@ -9,6 +9,7 @@ import 'package:roost_app/models/user.dart';
 import 'package:roost_app/models/message.dart';
 import 'package:roost_app/services/api_service.dart';
 import 'package:roost_app/utils/polling_timer.dart';
+import 'package:roost_app/services/chat_outbox.dart';
 import 'package:roost_app/services/chat_service.dart';
 import 'package:roost_app/services/user_safety_service.dart';
 import 'package:roost_app/services/auth_service.dart';
@@ -55,16 +56,9 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
 
   /// Plain-text messages waiting for the server. Shown after the confirmed
   /// messages so a send feels instant and a failed one is never lost.
-  late final PendingSendQueue _pendingQueue = PendingSendQueue(
-    send: (p) => ChatService.sendMessage(
-      widget.partner.id,
-      p.text,
-      replyToMessageId: p.replyToMessageId,
-      nonce: p.nonce,
-    ),
-    onSent: _onPendingSent,
-    errorText: chatSendErrorMessage,
-  )..addListener(_onPendingChanged);
+  late final PendingSendQueue _pendingQueue = ChatOutbox.forPartner(widget.partner.id)
+    ..onSent = _onPendingSent
+    ..addListener(_onPendingChanged);
 
   // Telegram Messaging features
   Message? _replyToMessage;
@@ -117,7 +111,8 @@ class _ChatRoomPageState extends State<ChatRoomPage> {
     _scrollController.dispose();
     _searchController.dispose();
     _poller?.stop();
-    _pendingQueue.dispose();
+    _pendingQueue.removeListener(_onPendingChanged);
+    if (_pendingQueue.onSent == _onPendingSent) _pendingQueue.onSent = null;
     _recordTimer?.cancel();
     _audioRecorder.dispose();
     super.dispose();

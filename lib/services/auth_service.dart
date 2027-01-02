@@ -10,6 +10,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:roost_app/config.dart';
 import 'package:roost_app/services/api_error_reporting.dart';
+import 'package:roost_app/services/chat_outbox.dart';
 import 'package:roost_app/services/crash_reporter.dart';
 import 'package:roost_app/services/push_notification_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -743,6 +744,7 @@ class AuthService {
   static Future<void> _logout() async {
     // First, so crash reports stop naming this account even if storage fails.
     CrashReporting.setUserId(null);
+    ChatOutbox.clear();
     // Needs the token, so it has to come before the delete below.
     await PushNotificationService.unregisterTokenFromBackend(
       signOutOnRefusal: false,

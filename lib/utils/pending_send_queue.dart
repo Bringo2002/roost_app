@@ -38,24 +38,25 @@ class PendingMessage {
 /// connection never costs the user what they typed.
 class PendingSendQueue extends ChangeNotifier {
   /// [send] performs one delivery; it throws, or returns null, on failure.
-  /// [onSent] receives the message the server confirmed. [errorText] turns
-  /// a thrown error into the text shown to the user.
+  /// [errorText] turns a thrown error into the text shown to the user.
   PendingSendQueue({
     required Future<Message?> Function(PendingMessage) send,
-    required void Function(Message) onSent,
+    this.onSent,
     required String Function(Object) errorText,
   })  : _send = send,
-        _onSent = onSent,
         _errorText = errorText;
 
   static const String _notConfirmed = 'The message was not sent. Please try again.';
 
   final Future<Message?> Function(PendingMessage) _send;
-  final void Function(Message) _onSent;
   final String Function(Object) _errorText;
 
+  /// Receives each message the server confirmed. Set by the screen showing
+  /// the conversation, and null while none is.
+  void Function(Message)? onSent;
+
   final List<PendingMessage> _items = [];
-  Future<void> _tail = Future<void>.value();
+  Future<void>? _tail;
   int _nextId = 1;
   bool _disposed = false;
 
@@ -102,10 +103,12 @@ class PendingSendQueue extends ChangeNotifier {
   }
 
   void _enqueue(PendingMessage item) {
-    _tail = _tail.then((_) => _deliver(item));
+    _tail = (_tail ?? Future<void>.value()).then((_) => _deliver(item));
   }
 
   Future<void> _deliver(PendingMessage item) async {
+    // A disposed queue belongs to an account that has signed out.
+    if (_disposed) return;
     Message? sent;
     String? failure;
     try {
@@ -117,7 +120,7 @@ class PendingSendQueue extends ChangeNotifier {
     if (_disposed) return;
     if (sent != null) {
       _items.remove(item);
-      _onSent(sent);
+      onSent?.call(sent);
     } else {
       item.status = PendingStatus.failed;
       item.error = failure;
