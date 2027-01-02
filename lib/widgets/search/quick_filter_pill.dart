@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:roost_app/theme/app_colors.dart';
 
 /// A soft 3D pill with a leading 3D icon and a label, used for the quick
-/// filters under the search bar (the Airbnb "All / Homes / ..." look). It is
-/// designed for a light surface.
+/// filters under the search bar (the Airbnb "All / Homes / ..." look).
 ///
 /// Unselected, it is raised: lit along the top rim, shaded along the bottom and
 /// casting a shadow. Held or selected, it is pressed into the surface, with the
