@@ -58,7 +58,8 @@ class _ActiveChatsPageState extends State<ActiveChatsPage> {
       
       // Decrypt previews client-side
       for (final summary in conversations) {
-        if (summary.lastMessageContent != null) {
+        // A message with only an attachment carries empty text, not none.
+        if (summary.lastMessageContent?.isNotEmpty ?? false) {
           try {
             final plaintext = await EncryptionService.decryptFrom(
               summary.partner.id,
