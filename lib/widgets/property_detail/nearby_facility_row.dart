@@ -87,15 +87,15 @@ class NearbyFacilityRow extends StatelessWidget {
               lng: facility.longitude,
             ),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 64),
+              constraints: const BoxConstraints(minHeight: 48),
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(10, 8, 16, 8),
+                padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
                 child: Row(
                   children: [
                     _IconBadge(icon: _icon(facility.category)),
-                    const SizedBox(width: 12),
-                    Container(width: 1, height: 28, color: AppColors.glassBorder),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
+                    Container(width: 1, height: 20, color: AppColors.glassBorder),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         facility.name,
@@ -103,7 +103,7 @@ class NearbyFacilityRow extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.white,
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -111,10 +111,10 @@ class NearbyFacilityRow extends StatelessWidget {
                     const SizedBox(width: 12),
                     Text(
                       _distance(l10n, facility),
-                      style: const TextStyle(color: AppColors.grey300, fontSize: 15),
+                      style: const TextStyle(color: AppColors.grey300, fontSize: 13),
                     ),
                     const SizedBox(width: 6),
-                    const Icon(Icons.chevron_right_rounded, color: AppColors.grey400, size: 22),
+                    const Icon(Icons.chevron_right_rounded, color: AppColors.grey400, size: 18),
                   ],
                 ),
               ),
@@ -135,14 +135,14 @@ class _IconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 44,
-      height: 44,
+      width: 34,
+      height: 34,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppColors.surface,
         border: Border.all(color: AppColors.glassBorder),
       ),
-      child: Icon(icon, color: AppColors.white, size: 22),
+      child: Icon(icon, color: AppColors.white, size: 17),
     );
   }
 }
